@@ -13,6 +13,11 @@ coverage/
 # Vercel
 .vercel/
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+
 # Sistema operacional e editores
 .DS_Store
 Thumbs.db

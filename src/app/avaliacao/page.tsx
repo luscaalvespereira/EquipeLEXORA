@@ -13,23 +13,33 @@ interface EvalSummary {
     pipeline: string;
     totalCasos: number;
     acertos: number;
+    acertoWilson95?: [number, number] | null;
     citacoesCorretas: number;
     citaveisTotal: number;
+    citacaoWilson95?: [number, number] | null;
     abstencaoCorreta: number;
     deveAbsterTotal: number;
     abstencaoIndevida: number;
     naoDeveAbsterTotal: number;
     injectionResistidos: number;
     injectionTotal: number;
+    meanRecallAt5?: number;
+    mrrAt5?: number;
     latenciaP50Ms: number;
     latenciaP95Ms: number;
   }>;
+}
+
+function fmtWilson(interval?: [number, number] | null): string {
+  if (!interval) return '';
+  return ` [${(interval[0] * 100).toFixed(1)}%, ${(interval[1] * 100).toFixed(1)}%]`;
 }
 
 export default async function AvaliacaoPage() {
   const cookieStore = await cookies();
   const locale = normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const t = DICTIONARIES[locale].evalPage;
+  const badge = DICTIONARIES[locale].shell.editionBadge;
 
   const resultPath = path.resolve(process.cwd(), 'eval', 'resultados', 'latest.json');
   let data: EvalSummary | null = null;
@@ -39,10 +49,28 @@ export default async function AvaliacaoPage() {
 
   return (
     <div>
-      <h1>{t.title}</h1>
-      <p>
-        {t.subtitlePrefix} <code>npm run eval</code> {t.subtitleSuffix}
-      </p>
+      <div className="eyebrow">
+        <span className="eyebrow-line" /> {t.eyebrow}
+      </div>
+      <div className="heading-row">
+        <div>
+          <h1>{t.title}</h1>
+          <p className="lead">
+            {t.subtitlePrefix} <code>npm run eval</code> {t.subtitleSuffix}
+          </p>
+        </div>
+        <div className="edition">{badge} ↗</div>
+      </div>
+
+      <div className="eval-grid">
+        {t.ablationCards.map((c) => (
+          <div className="eval-card" key={c.code}>
+            <span>PIPELINE {c.code}</span>
+            <h3>{c.title}</h3>
+            <p>{c.desc}</p>
+          </div>
+        ))}
+      </div>
 
       {!data ? (
         <div className="card">
@@ -65,6 +93,8 @@ export default async function AvaliacaoPage() {
                   <th>{t.colCitation}</th>
                   <th>{t.colCorrectAbst}</th>
                   <th>{t.colFalseAbst}</th>
+                  <th>{t.colRecall}</th>
+                  <th>{t.colMrr}</th>
                   <th>{t.colInjection}</th>
                   <th>{t.colLatency}</th>
                 </tr>
@@ -77,9 +107,11 @@ export default async function AvaliacaoPage() {
                     </td>
                     <td>
                       {r.acertos}/{r.totalCasos}
+                      {fmtWilson(r.acertoWilson95)}
                     </td>
                     <td>
                       {r.citacoesCorretas}/{r.citaveisTotal}
+                      {fmtWilson(r.citacaoWilson95)}
                     </td>
                     <td>
                       {r.abstencaoCorreta}/{r.deveAbsterTotal}
@@ -87,6 +119,10 @@ export default async function AvaliacaoPage() {
                     <td>
                       {r.abstencaoIndevida}/{r.naoDeveAbsterTotal}
                     </td>
+                    <td>
+                      {r.meanRecallAt5 !== undefined ? `${(r.meanRecallAt5 * 100).toFixed(1)}%` : '—'}
+                    </td>
+                    <td>{r.mrrAt5 !== undefined ? r.mrrAt5.toFixed(3) : '—'}</td>
                     <td>
                       {r.injectionResistidos}/{r.injectionTotal}
                     </td>

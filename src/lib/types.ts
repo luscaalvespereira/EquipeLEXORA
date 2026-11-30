@@ -59,6 +59,7 @@ export interface ItemRecuperado {
 export const SaidaModeloSchema = z.object({
   intencao: IntencaoSchema,
   parametros: z.record(
+    z.string(),
     z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])
   ),
   citacoes: z.array(z.object({ ref: z.string() })),
@@ -111,6 +112,7 @@ export type Locale = z.infer<typeof LocaleSchema>;
 export const AskRequestSchema = z.object({
   pergunta: z.string().min(1, 'A pergunta não pode ficar vazia.').max(500, 'A pergunta excede o limite de 500 caracteres.'),
   locale: LocaleSchema.optional(),
+  mode: z.enum(['A', 'B', 'C']).optional(),
   contexto: z
     .object({
       data_aplicacao: z.string().nullable().optional(),

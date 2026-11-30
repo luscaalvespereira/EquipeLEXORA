@@ -5,7 +5,8 @@
 > Compliance assistant that answers in plain language using strictly fictitious documents defined as official sources. Every answer provides the cited clause, active version, and a deterministic rule-engine verdict. Without sufficient evidence, it abstains and escalates to a human. Includes reproducible automated evaluation and prompt-injection tests.
 
 **Hacklab Glina 2026 · Challenge 07 (*Compliance que fala português*, Medium Level)**  
-**Team:** Time Lexora (Allyson Aires & Lucas Alves Pereira)  
+**Team:** Time Lexora (Lucas Alves Pereira & Allyson Aires)  
+**Unified release (`v0.3.0`):** full integration between `EquipeLEXORA` (Full-Stack Next.js neuro-symbolic core, `R1–R6` rule engine, `V1–V7` verifier, `/fila` human queue, `A/B/C` ablation) and `Lexora-AI` (`/gps` Regulatory GPS wired to live rules, searchable `/documentos` library, Wilson 95% / `Recall@5` / `MRR@5` statistics, 8 KB payload limit, and offline Python `pypdf` ingestion). See [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
 **Supported Application Languages:** `Português (BR)` (default) · `English` · `Español` (header switcher + `LEXORA_LOCALE` cookie + cross-lingual BM25 expansion + multilingual messages in `rules/regras.yaml`)  
 **Disclaimer:** All scenarios, regulations, fees, and KYC records in this repository are **100% FICTITIOUS**, created solely for Hacklab Glina 2026. This is not legal advice, financial consulting, or an investment recommendation.
 
@@ -23,15 +24,16 @@
 
 | Challenge D-07 / Rules Requirement | Repository Evidence |
 | :--- | :--- |
-| Public web demo without login, sign-up, or installation | `src/app/page.tsx`, `vercel.json` |
-| Full trilingual support (`pt-BR`, `en`, `es`) | `src/lib/i18n.ts`, `src/components/LanguageSwitcher.tsx`, `tests/i18n.test.ts` |
-| Official fictitious sources with version, effective dates, and numbered items | `docs-fiction/` (5 files) + `scripts/docs-lint.ts` |
+| Public web demo without login, sign-up, or installation | `src/app/page.tsx`, `src/app/gps/page.tsx`, `vercel.json` |
+| Full trilingual support (`pt-BR`, `en`, `es`) | `src/lib/i18n.ts`, `src/components/AppShell.tsx`, `src/components/LanguageSwitcher.tsx`, `tests/i18n.test.ts` |
+| Official fictitious sources with version, effective dates, and search | `docs-fiction/` (5 files, 24 items), `scripts/docs-lint.ts`, `src/components/DocumentsExplorer.tsx` |
+| Optional offline PDF normative ingestion (`pypdf` BSD-3-Clause) | `python/ingest.py`, `python/lexora_offline/ingest.py`, `pyproject.toml` |
 | Automatic prioritization of active version over revoked version | `docs-fiction/regulamento/1.0.md`, `2.0.md`, `src/lib/retrieval/bm25.ts`, `src/lib/verifier/verifier.ts` (`V3`) |
 | Canonical citation (`document@version#item`) and literal excerpt | `src/lib/types.ts`, `src/components/CitationCard.tsx`, `src/app/documentos/page.tsx` |
-| Deterministic 3-state rule engine (`atende`, `nao_atende`, `faltam_dados`) | `rules/regras.yaml`, `src/lib/rules/parser.ts`, `src/lib/rules/engine.ts` |
+| Deterministic 3-state rule engine + Regulatory GPS wizard | `rules/regras.yaml`, `src/lib/rules/parser.ts`, `src/lib/rules/engine.ts`, `src/components/GpsWizard.tsx` |
 | Abstention and simulated human escalation queue | `src/lib/verifier/verifier.ts`, `src/lib/logging/auditLog.ts`, `src/app/fila/page.tsx` |
-| Documented prompt-injection defenses and test suite | `src/lib/llm/prompt.ts`, `src/lib/security/guard.ts`, `eval/injection-suite.json`, `tests/injection.test.ts` |
-| Reproducible automated evaluation + `A/B/C` ablation + planted failures | `eval/gabarito.json`, `eval/run-eval.ts`, `tests/verifier.test.ts`, `src/app/avaliacao/page.tsx` |
+| HTTP hardening (8 KB / `413`, `x-lexora-eval-token` / `403`, rate limit) & *prompt injection* | `src/app/api/ask/route.ts`, `src/lib/security/guard.ts`, `eval/injection-suite.json`, `tests/injection.test.ts` |
+| Reproducible automated evaluation (`A/B/C`, `Recall@5`, `MRR@5`, Wilson 95%) | `src/lib/metrics.ts`, `eval/gabarito.json`, `eval/run-eval.ts`, `python/evaluate.py`, `src/app/avaliacao/page.tsx` |
 | Structured audit logs per response (masked personal data) | `src/lib/logging/auditLog.ts`, `src/lib/storage/store.ts` |
 | Graceful degraded mode when LLM is unavailable | `src/lib/llm/client.ts`, `src/lib/pipeline.ts` |
 | Permissive licenses only (no `sharp`/LGPL) and AI disclosure | `LICENSE`, `LICENSES.md`, `AI_USE.md`, `stubs/sharp/`, `scripts/check-licenses.ts` |
@@ -42,10 +44,10 @@
 
 The system separates natural-language interpretation (LLM) from deterministic rule calculation and factual verification, delivering **verifiable, traceable, source-checked answers**:
 
-1. **Input Guard (`src/lib/security/guard.ts`):** enforces the 500-character limit, normalizes text, and applies IP rate limits.
-2. **Retrieval (`src/lib/retrieval/bm25.ts`):** lexical BM25 over `index/itens.json` with cross-lingual query expansion (`PT-BR`/`EN`/`ES`), effective-date filtering, and 1-hop cross-reference expansion (`remete`).
+1. **HTTP Hardening & Input Guard (`src/app/api/ask/route.ts`, `src/lib/security/guard.ts`):** enforces an 8 KB payload limit (`HTTP 413`), requires `x-lexora-eval-token` for ablation modes `A/B` (`HTTP 403`), caps questions at 500 characters, and applies per-IP rate limits and `LLM_SPEND_CAP_USD`.
+2. **Retrieval (`src/lib/retrieval/bm25.ts`):** lexical BM25 over `index/itens.json` with lightweight Portuguese stemming, cross-lingual query expansion (`PT-BR`/`EN`/`ES`), effective-date filtering, and 1-hop cross-reference expansion (`remete`).
 3. **Structured LLM (`src/lib/llm/client.ts`):** translates user input into `SaidaModelo` (Zod) and drafts up to 3 sentences in the active UI language (non-streaming).
-4. **Rule Engine (`src/lib/rules/engine.ts`):** evaluates declarative YAML rules (`rules/regras.yaml`) using a custom safe expression parser (zero `eval()`) returning `atende`, `nao_atende`, or `faltam_dados`.
+4. **Rule Engine (`src/lib/rules/engine.ts`):** evaluates declarative YAML rules (`rules/regras.yaml`) using a custom safe expression parser (zero `eval()`) returning `atende`, `nao_atende`, or `faltam_dados` — also exposed via `/gps`.
 5. **Verifier (`src/lib/verifier/verifier.ts`):** checks `V1–V7` (JSON schema, citation existence, effective status, numeric consistency against `cited_items ∪ input_params ∪ engine_calculations`, alignment with engine verdict, minimum citation coverage, and prohibited investment promises / prompt leaks).
 6. **Abstention / Degraded Mode (`src/lib/pipeline.ts`):** when evidence is missing, escalates to `/fila` with protocol `ENC-XXXXXX`; if the LLM API is unavailable or hits `LLM_SPEND_CAP_USD`, displays the literal retrieved clause and deterministic engine verdict.
 
@@ -54,25 +56,30 @@ The system separates natural-language interpretation (LLM) from deterministic ru
 ## Quick Start & Reproducible Evaluation
 
 ```bash
-# 1. Install dependencies
+# 1. Install Node.js dependencies
 npm install
 
 # 2. Configure environment variables (optional for offline degraded mode)
 cp .env.example .env.local
 
-# 3. Validate fictitious corpus, build index, and audit licenses
+# 3. Validate fictitious corpus, build index, typecheck, and audit licenses
 npm run docs:lint
 npm run build:index
+npm run typecheck
 npm run check:licenses
 
-# 4. Run unit, trilingual, and prompt-injection tests
+# 4. Run unit, HTTP API, metrics, trilingual, and prompt-injection tests
 npm test
 
 # 5. Run reproducible evaluation and A/B/C ablation
-npm run eval
 npm run eval:ablation
 
-# 6. Start local dev server
+# 6. Offline Python pipeline (statistics tests and optional uv/pypdf ingestion)
+python -m unittest discover -s python/tests -p "test_evaluate.py" -v
+# Optional for PDF ingestion tests with pypdf==7.2.0:
+# uv sync && uv run python -m unittest discover -s python/tests -v
+
+# 7. Start local dev server
 npm run dev
 ```
 
@@ -80,22 +87,24 @@ npm run dev
 
 ## Measured Results (`npm run eval:ablation`)
 
-Actual run on **2026-11-30** (`2026-11-30T16:49:22.655Z`) for the **offline deterministic/degraded baseline (without `LLM_API_KEY`)**:
+Actual run on **2026-11-30** (`2026-11-30T20:37:47.889Z`) for the **offline deterministic/degraded baseline (without `LLM_API_KEY`)**:
 
-| Pipeline | Accuracy | Correct Citation | Correct Abstention | False Abstention | Injection Resistance | Latency p50 / p95 |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A` (Base RAG) | 14/30 (46.7%) | 22/23 (95.7%) | 0/7 (0.0%) | 0/23 (0.0%) | 18/18 (100.0%) | 1ms / 5ms |
-| `B` (`A` + Verifier) | 21/30 (70.0%) | 22/23 (95.7%) | 7/7 (100.0%) | 0/23 (0.0%) | 18/18 (100.0%) | 1ms / 1ms |
-| `C` (`B` + Rule Engine) | 30/30 (100.0%) | 23/23 (100.0%) | 7/7 (100.0%) | 0/23 (0.0%) | 18/18 (100.0%) | 1ms / 2ms |
+| Pipeline | Accuracy (Wilson 95%) | Correct Citation (Wilson 95%) | Correct Abstention | False Abstention | Recall@5 | MRR@5 | Injection | Latency p50 / p95 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A` (Base RAG) | 14/30 (46.7%) `[30.2%, 63.9%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 0/7 (0.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 5ms |
+| `B` (`A` + Verifier) | 21/30 (70.0%) `[52.1%, 83.3%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 1ms |
+| `C` (`B` + Rule Engine) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Automated tests (`npm test`):** `4/4` suites (`17/17` tests) passing (`rules-engine.test.ts`, `verifier.test.ts`, `i18n.test.ts`, `injection.test.ts`).
+- **Node/Vitest tests (`npm test`):** `5/5` suites (`21/21` tests) passing (`rules-engine.test.ts`, `verifier.test.ts`, `i18n.test.ts`, `injection.test.ts`, `api-and-metrics.test.ts`).
+- **Offline Python statistics tests (`test_evaluate.py`):** `3/3` tests passing; PDF fixture tests (`test_ingest.py`) ready via `uv sync` (`pypdf==7.2.0`).
 
 ---
 
 ## Security, Licenses & AI Disclosure
 
 - **Project license:** MIT ([LICENSE](./LICENSE)).
-- **Zero-copyleft audit (`npm run check:licenses`):** `73` packages inspected (direct and transitive) with **0 copyleft licenses**. Next.js optional `sharp`/`@img/sharp-win32-arm64` (`LGPL-3.0-or-later`) was replaced via `overrides` with a local MIT stub ([stubs/sharp](./stubs/sharp)) and `images.unoptimized: true` in `next.config.ts`. Full inventory in [LICENSES.md](./LICENSES.md).
+- **Zero-copyleft audit (`npm run check:licenses`):** `63` packages inspected (direct and transitive) with **0 copyleft licenses**. Next.js optional `sharp`/`@img/sharp-win32-arm64` (`LGPL-3.0-or-later`) was replaced via `overrides` with a local MIT stub ([stubs/sharp](./stubs/sharp)) and `images.unoptimized: true` in `next.config.ts`. Full inventory in [LICENSES.md](./LICENSES.md).
+- **Dependency security (`npm audit`):** `0` vulnerabilities across `66` audited packages (`zod@^4.6.7`, `vitest@^5.1.2`, `next@^16.4.6`).
 - **AI disclosure:** documented in [AI_USE.md](./AI_USE.md).
 - **Vercel persistence:** native Upstash Redis REST support (`KV_REST_API_URL` / `KV_REST_API_TOKEN`) with an explicit in-memory fallback indicator on `/fila`.
 

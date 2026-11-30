@@ -1,0 +1,10 @@
+[
+  {
+    "id": "pdf-fixture",
+    "title": "Documento fictício para teste de integração",
+    "issuer": "Equipe Lexora",
+    "version": "teste-1",
+    "sourceUrl": "https://example.org/pdf-fixture",
+    "file": "python/tests/fixtures/two_pages.pdf"
+  }
+]

@@ -1,15 +1,16 @@
 # Inventário Auditado de Licenças de Terceiros (`LICENSES.md`)
 
-- **Data da auditoria:** 2026-11-30T16:49:12.259Z
-- **Total de pacotes inspecionados (diretos e transitivos):** 73
+- **Data da auditoria:** 2026-11-30T20:36:34.344Z
+- **Total de pacotes inspecionados (diretos e transitivos):** 63
 - **Pacotes copyleft bloqueados (`GPL`, `AGPL`, `LGPL`, `SSPL`, `EUPL`):** 0
 
 ## Resumo por Licença
 
 | Licença | Quantidade |
 | :--- | ---: |
-| `MIT` | 64 |
-| `Apache-2.0` | 3 |
+| `MIT` | 50 |
+| `Apache-2.0` | 5 |
+| `MPL-2.0` | 2 |
 | `ISC` | 2 |
 | `Python-2.0` | 1 |
 | `CC-BY-4.0` | 1 |
@@ -25,10 +26,11 @@
 | `@types/react` | `19.3.3` | `MIT` |
 | `@types/react-dom` | `19.3.0` | `MIT` |
 | `js-yaml` | `4.3.2` | `MIT` |
-| `next` | `15.5.29` | `MIT` |
+| `lucide-react` | `0.462.0` | `ISC` |
+| `next` | `16.4.6` | `MIT` |
 | `react` | `19.3.1` | `MIT` |
 | `react-dom` | `19.3.1` | `MIT` |
 | `tsx` | `4.23.15` | `MIT` |
 | `typescript` | `5.9.3` | `Apache-2.0` |
-| `vitest` | `3.2.7` | `MIT` |
-| `zod` | `3.25.76` | `MIT` |
+| `vitest` | `5.1.2` | `MIT` |
+| `zod` | `4.6.7` | `MIT` |

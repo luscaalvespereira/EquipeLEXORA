@@ -32,7 +32,7 @@ const RuleDefSchema = z.object({
     fim: z.string().nullable()
   }),
   entradas: z.array(EntradaDefSchema),
-  constantes: z.record(z.unknown()).optional(),
+  constantes: z.record(z.string(), z.unknown()).optional(),
   regra_entrada: z.string().optional(),
   calculos: z.array(z.object({ nome: z.string(), expr: z.string() })).default([]),
   condicao: z.string(),

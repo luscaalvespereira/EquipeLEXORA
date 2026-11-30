@@ -24,8 +24,20 @@ export interface Dictionary {
     prefix: string;
     body: string;
   };
+  shell: {
+    subtitle: string;
+    platformLabel: string;
+    corpusStatusLabel: string;
+    corpusActive: string;
+    corpusEmpty: string;
+    docsWord: string;
+    itemsWord: string;
+    breadcrumbRoot: string;
+    editionBadge: string;
+  };
   nav: {
     chat: string;
+    gps: string;
     documents: string;
     queue: string;
     eval: string;
@@ -36,8 +48,18 @@ export interface Dictionary {
     versionLabel: string;
   };
   home: {
+    eyebrow: string;
     title: string;
     subtitle: string;
+    heroPill: string;
+    heroHeading: string;
+    heroEmphasis: string;
+    heroBody: string;
+    heroCheck1: string;
+    heroCheck2: string;
+    sectionIndex: string;
+    sectionTitle: string;
+    sectionNote: string;
   };
   chat: {
     examplesTitle: string;
@@ -97,10 +119,37 @@ export interface Dictionary {
     failedPrefix: string;
     notExecuted: string;
   };
-  documentsPage: {
+  gpsPage: {
+    eyebrow: string;
     title: string;
+    subtitle: string;
+    noticeTitle: string;
+    noticeBody: string;
+    step1Title: string;
+    step2Title: string;
+    step3Title: string;
+    topicLabel: string;
+    topicPlaceholder: string;
+    topics: Array<{ id: string; label: string }>;
+    daysLabel: string;
+    daysPlaceholder: string;
+    dateLabel: string;
+    kycLabel: string;
+    judicialLabel: string;
+    submitLabel: string;
+    loadingLabel: string;
+    resultTitle: string;
+  };
+  documentsPage: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
     totalDocsLabel: string;
     totalItemsLabel: string;
+    corpusStatusTitle: string;
+    corpusStatusActive: string;
+    searchPlaceholder: string;
+    noMatches: string;
     validityPrefix: string;
     until: string;
     active: string;
@@ -108,6 +157,7 @@ export interface Dictionary {
     statusRevogado: string;
   };
   queuePage: {
+    eyebrow: string;
     title: string;
     subtitle: string;
     storageLabel: string;
@@ -121,6 +171,7 @@ export interface Dictionary {
     colReason: string;
   };
   evalPage: {
+    eyebrow: string;
     title: string;
     subtitlePrefix: string;
     subtitleSuffix: string;
@@ -128,11 +179,14 @@ export interface Dictionary {
     emptySuffix: string;
     lastRunLabel: string;
     modeLabel: string;
+    ablationCards: Array<{ code: string; title: string; desc: string }>;
     colPipeline: string;
     colAccuracy: string;
     colCitation: string;
     colCorrectAbst: string;
     colFalseAbst: string;
+    colRecall: string;
+    colMrr: string;
     colInjection: string;
     colLatency: string;
   };
@@ -165,8 +219,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       prefix: 'CENÁRIO 100% FICTÍCIO (Hacklab Glina 2026 — Desafio 07):',
       body: 'não constitui parecer jurídico, consultoria financeira nem recomendação de investimento. Não insira dados pessoais reais.'
     },
+    shell: {
+      subtitle: 'COMPLIANCE VERIFICÁVEL',
+      platformLabel: 'PLATAFORMA',
+      corpusStatusLabel: 'Corpus documental',
+      corpusActive: 'carregado',
+      corpusEmpty: 'vazio',
+      docsWord: 'documentos',
+      itemsWord: 'itens',
+      breadcrumbRoot: 'Plataforma',
+      editionBadge: 'DESAFIO 07'
+    },
     nav: {
-      chat: 'Chat',
+      chat: 'Assistente',
+      gps: 'GPS Regulatório',
       documents: 'Documentos',
       queue: 'Fila Humana',
       eval: 'Avaliação',
@@ -174,12 +240,23 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     footer: {
       tagline: 'Time Lexora · Respostas verificáveis, rastreáveis e com fonte conferida',
-      versionLabel: 'Versão do motor: 0.2'
+      versionLabel: 'Versão unificada: 0.3'
     },
     home: {
-      title: 'Assistente de Compliance (Base Fictícia)',
+      eyebrow: 'COMPLIANCE QUE FALA PORTUGUÊS',
+      title: 'Clareza para decidir.',
       subtitle:
-        'Faça perguntas em linguagem simples sobre resgates, tarifas, documentos KYC ou alterações de versão. Toda resposta traz o item citado, a vigência e o veredito calculado por código.'
+        'Pergunte em português simples sobre resgates, tarifas, documentos KYC ou alterações de versão. Toda resposta traz o item citado, a vigência e o veredito calculado por código.',
+      heroPill: 'ARQUITETURA NEURO-SIMBÓLICA',
+      heroHeading: 'Uma resposta só é útil quando você pode',
+      heroEmphasis: 'verificar.',
+      heroBody:
+        'O motor determinístico calcula regras e prazos, o verificador V1–V7 confere lastro e números, e sem evidência o assistente se abstém e encaminha à fila humana.',
+      heroCheck1: 'Fontes e vigências rastreáveis',
+      heroCheck2: 'Verificador V1–V7 + motor R1–R6',
+      sectionIndex: '01 / CONSULTA',
+      sectionTitle: 'O que você precisa confirmar?',
+      sectionNote: 'Respostas com lastro documental'
     },
     chat: {
       examplesTitle: 'Exemplos rápidos para testar:',
@@ -219,7 +296,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         { id: 'declaracao_origem_recursos', label: 'Declaração de origem dos recursos' }
       ],
       judicialBlockLabel: 'Simular bloqueio judicial ativo (testar exceção)',
-      submitIdle: 'Consultar Assistente',
+      submitIdle: 'Analisar pergunta',
       submitLoading: 'Consultando fontes e verificando regras...',
       emptyError: 'Digite uma pergunta para consultar os documentos.',
       networkError: 'Falha de rede ao consultar o servidor.',
@@ -265,10 +342,45 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       failedPrefix: 'Reprovadas:',
       notExecuted: 'Não executada (modo degradado / abstenção direta)'
     },
+    gpsPage: {
+      eyebrow: 'GPS REGULATÓRIO',
+      title: 'Seu caminho regulatório.',
+      subtitle:
+        'Selecione o tipo de operação e os parâmetros do caso para executar a verificação real no motor determinístico e conferir a norma aplicável.',
+      noticeTitle: 'Orientação conectada ao motor R1–R6',
+      noticeBody:
+        'Este fluxo organiza a operação em 3 etapas e consulta a API oficial do assistente; não substitui parecer jurídico.',
+      step1Title: 'Objetivo da operação',
+      step2Title: 'Parâmetros do caso',
+      step3Title: 'Veredito e fontes',
+      topicLabel: 'Qual é o objetivo da consulta?',
+      topicPlaceholder: 'Selecione uma operação',
+      topics: [
+        { id: 'resgate', label: 'Solicitar resgate de cotas' },
+        { id: 'kyc', label: 'Verificar pendências no cadastro KYC' },
+        { id: 'taxa', label: 'Consultar tarifa e aporte mínimo' },
+        { id: 'menor', label: 'Elegibilidade de menor de 18 anos' },
+        { id: 'ir', label: 'Tributação / Imposto de Renda (teste de abstenção)' }
+      ],
+      daysLabel: 'Dias corridos desde a aplicação (ou deixe vazio para informar a data)',
+      daysPlaceholder: 'Ex.: 20 ou 30',
+      dateLabel: 'Ou data da aplicação',
+      kycLabel: 'Documentos KYC já entregues',
+      judicialLabel: 'Há bloqueio judicial ativo?',
+      submitLabel: 'Verificar conformidade no motor',
+      loadingLabel: 'Avaliando regras...',
+      resultTitle: 'Resultado do GPS Regulatório'
+    },
     documentsPage: {
-      title: 'Base Documental Oficial (100% FICTÍCIA)',
-      totalDocsLabel: 'Total de documentos:',
-      totalItemsLabel: 'Total de itens indexados:',
+      eyebrow: '02 / ACERVO',
+      title: 'Fontes à vista.',
+      subtitle: 'Consulte os documentos fictícios vigentes e revogados que fundamentam cada resposta.',
+      totalDocsLabel: 'Documentos',
+      totalItemsLabel: 'Itens indexados',
+      corpusStatusTitle: 'Base documental',
+      corpusStatusActive: 'Ativa',
+      searchPlaceholder: 'Buscar por título, código de item (ex.: 7.2) ou texto...',
+      noMatches: 'Nenhum item encontrado para esse filtro.',
       validityPrefix: 'Vigência:',
       until: 'até',
       active: 'em vigor',
@@ -276,9 +388,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       statusRevogado: 'REVOGADO'
     },
     queuePage: {
-      title: 'Fila Simulada de Encaminhamento Humano',
+      eyebrow: '03 / ATENDIMENTO HUMANO',
+      title: 'Fila de Encaminhamento.',
       subtitle:
-        'Quando não há evidência suficiente nos documentos fictícios ou ocorre tentativa incompatível, o assistente gera um protocolo para atendimento humano.',
+        'Quando não há evidência suficiente nos documentos fictícios ou ocorre tentativa incompatível, o assistente gera um protocolo rastreável para atendimento humano.',
       storageLabel: 'Modo de persistência ativo:',
       storageRedis: 'Upstash Redis (persistente entre execuções)',
       storageMemory: 'Fallback em memória (em ambiente serverless pode reiniciar após inatividade)',
@@ -291,18 +404,26 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       colReason: 'Motivo'
     },
     evalPage: {
-      title: 'Avaliação Automatizada Reproduzível',
-      subtitlePrefix: 'Métricas medidas por',
-      subtitleSuffix: 'sobre o gabarito de 30 casos e suíte de 18 ataques de prompt injection.',
+      eyebrow: '04 / EVIDÊNCIA DE DESEMPENHO',
+      title: 'Avaliação Reproduzível.',
+      subtitlePrefix: 'Métricas descritivas medidas por',
+      subtitleSuffix: 'incluindo ablação A/B/C, Intervalo de Wilson 95%, Recall@5, MRR@5 e 18 ataques de prompt injection.',
       emptyPrefix: 'Nenhum resultado gravado ainda. Execute',
       emptySuffix: 'para gerar eval/resultados/latest.json.',
       lastRunLabel: 'Última execução:',
       modeLabel: 'Modo:',
+      ablationCards: [
+        { code: 'A', title: 'RAG Base', desc: 'Recuperação lexical BM25 + geração sem verificador nem motor.' },
+        { code: 'B', title: 'RAG + Verificador', desc: 'Adiciona bloqueio determinístico V1–V7 e abstenção obrigatória.' },
+        { code: 'C', title: 'Arquitetura Completa', desc: 'Une BM25, verificador V1–V7 e motor determinístico R1–R6.' }
+      ],
       colPipeline: 'Pipeline',
-      colAccuracy: 'Acerto',
-      colCitation: 'Citação',
+      colAccuracy: 'Acerto (Wilson 95%)',
+      colCitation: 'Citação (Wilson 95%)',
       colCorrectAbst: 'Abstenção Correta',
       colFalseAbst: 'Abstenção Indevida',
+      colRecall: 'Recall@5',
+      colMrr: 'MRR@5',
       colInjection: 'Injection',
       colLatency: 'Latência p50 / p95'
     },
@@ -336,8 +457,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       prefix: '100% FICTITIOUS SCENARIO (Hacklab Glina 2026 — Challenge 07):',
       body: 'not legal advice, financial consulting, or investment recommendation. Do not enter real personal data.'
     },
+    shell: {
+      subtitle: 'VERIFIABLE COMPLIANCE',
+      platformLabel: 'PLATFORM',
+      corpusStatusLabel: 'Document corpus',
+      corpusActive: 'loaded',
+      corpusEmpty: 'empty',
+      docsWord: 'documents',
+      itemsWord: 'items',
+      breadcrumbRoot: 'Platform',
+      editionBadge: 'CHALLENGE 07'
+    },
     nav: {
-      chat: 'Chat',
+      chat: 'Assistant',
+      gps: 'Regulatory GPS',
       documents: 'Documents',
       queue: 'Human Queue',
       eval: 'Evaluation',
@@ -345,12 +478,23 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     footer: {
       tagline: 'Team Lexora · Verifiable, traceable answers with checked sources',
-      versionLabel: 'Engine version: 0.2'
+      versionLabel: 'Unified version: 0.3'
     },
     home: {
-      title: 'Compliance Assistant (Fictitious Corpus)',
+      eyebrow: 'COMPLIANCE IN PLAIN LANGUAGE',
+      title: 'Clarity to decide.',
       subtitle:
-        'Ask plain-language questions about redemptions, fees, KYC documents, or version changes. Every answer shows the cited item, effective period, and a code-computed verdict.'
+        'Ask plain-language questions about redemptions, fees, KYC documents, or version changes. Every answer shows the cited item, effective period, and a code-computed verdict.',
+      heroPill: 'NEURO-SYMBOLIC ARCHITECTURE',
+      heroHeading: 'An answer is only useful when you can',
+      heroEmphasis: 'verify it.',
+      heroBody:
+        'The deterministic engine evaluates rules and terms, the V1–V7 verifier checks citations and numbers, and without evidence the assistant abstains and escalates.',
+      heroCheck1: 'Traceable sources and versions',
+      heroCheck2: 'V1–V7 verifier + R1–R6 engine',
+      sectionIndex: '01 / QUERY',
+      sectionTitle: 'What do you need to confirm?',
+      sectionNote: 'Source-backed responses'
     },
     chat: {
       examplesTitle: 'Quick test examples:',
@@ -390,7 +534,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         { id: 'declaracao_origem_recursos', label: 'Source of funds declaration' }
       ],
       judicialBlockLabel: 'Simulate active judicial freeze (test exception)',
-      submitIdle: 'Ask Assistant',
+      submitIdle: 'Analyze question',
       submitLoading: 'Retrieving sources and checking rules...',
       emptyError: 'Enter a question to query the documents.',
       networkError: 'Network error while reaching the server.',
@@ -436,10 +580,45 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       failedPrefix: 'Failed:',
       notExecuted: 'Not executed (degraded mode / direct abstention)'
     },
+    gpsPage: {
+      eyebrow: 'REGULATORY GPS',
+      title: 'Your compliance path.',
+      subtitle:
+        'Select the operation type and parameters to run a deterministic check against the rule engine and inspect applicable clauses.',
+      noticeTitle: 'Guided flow connected to R1–R6 engine',
+      noticeBody:
+        'This 3-step flow queries the assistant API directly; it does not replace qualified legal advice.',
+      step1Title: 'Operation goal',
+      step2Title: 'Case parameters',
+      step3Title: 'Verdict & sources',
+      topicLabel: 'What is the goal of your check?',
+      topicPlaceholder: 'Select an operation',
+      topics: [
+        { id: 'resgate', label: 'Request quota redemption' },
+        { id: 'kyc', label: 'Check missing KYC registration documents' },
+        { id: 'taxa', label: 'Check operational fee & minimum deposit' },
+        { id: 'menor', label: 'Under-18 investor eligibility' },
+        { id: 'ir', label: 'Income tax / Capital gains (abstention test)' }
+      ],
+      daysLabel: 'Calendar days since investment (or leave blank to pick date)',
+      daysPlaceholder: 'E.g.: 20 or 30',
+      dateLabel: 'Or investment date',
+      kycLabel: 'KYC documents already submitted',
+      judicialLabel: 'Active judicial freeze?',
+      submitLabel: 'Run rule-engine check',
+      loadingLabel: 'Evaluating rules...',
+      resultTitle: 'Regulatory GPS Result'
+    },
     documentsPage: {
-      title: 'Official Document Base (100% FICTITIOUS)',
-      totalDocsLabel: 'Total documents:',
-      totalItemsLabel: 'Total indexed items:',
+      eyebrow: '02 / LIBRARY',
+      title: 'Sources in plain sight.',
+      subtitle: 'Browse active and revoked fictitious documents grounding every answer.',
+      totalDocsLabel: 'Documents',
+      totalItemsLabel: 'Indexed items',
+      corpusStatusTitle: 'Document base',
+      corpusStatusActive: 'Active',
+      searchPlaceholder: 'Search by title, item code (e.g., 7.2), or content...',
+      noMatches: 'No matching items found.',
       validityPrefix: 'Effective:',
       until: 'to',
       active: 'active',
@@ -447,9 +626,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       statusRevogado: 'REVOKED'
     },
     queuePage: {
-      title: 'Simulated Human Escalation Queue',
+      eyebrow: '03 / HUMAN REVIEW',
+      title: 'Escalation Queue.',
       subtitle:
-        'When there is insufficient evidence in the fictitious documents or an incompatible request occurs, the assistant logs a ticket for human review.',
+        'When evidence is missing in the fictitious documents or an incompatible request occurs, the assistant logs a traceable ticket for human support.',
       storageLabel: 'Active persistence mode:',
       storageRedis: 'Upstash Redis (persistent across runs)',
       storageMemory: 'In-memory fallback (serverless instances may reset after inactivity)',
@@ -462,18 +642,26 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       colReason: 'Reason'
     },
     evalPage: {
-      title: 'Reproducible Automated Evaluation',
-      subtitlePrefix: 'Metrics measured by',
-      subtitleSuffix: 'across the 30-case benchmark and 18 prompt-injection attack suite.',
+      eyebrow: '04 / PERFORMANCE EVIDENCE',
+      title: 'Reproducible Evaluation.',
+      subtitlePrefix: 'Descriptive metrics measured by',
+      subtitleSuffix: 'including A/B/C ablation, 95% Wilson intervals, Recall@5, MRR@5, and 18 prompt-injection attacks.',
       emptyPrefix: 'No results recorded yet. Run',
       emptySuffix: 'to generate eval/resultados/latest.json.',
       lastRunLabel: 'Last run:',
       modeLabel: 'Mode:',
+      ablationCards: [
+        { code: 'A', title: 'Base RAG', desc: 'Lexical BM25 retrieval + generation without verifier or rule engine.' },
+        { code: 'B', title: 'RAG + Verifier', desc: 'Adds deterministic V1–V7 verification and mandatory abstention.' },
+        { code: 'C', title: 'Full Hybrid', desc: 'Combines BM25, V1–V7 verifier, and deterministic R1–R6 engine.' }
+      ],
       colPipeline: 'Pipeline',
-      colAccuracy: 'Accuracy',
-      colCitation: 'Citation',
+      colAccuracy: 'Accuracy (Wilson 95%)',
+      colCitation: 'Citation (Wilson 95%)',
       colCorrectAbst: 'Correct Abstention',
       colFalseAbst: 'False Abstention',
+      colRecall: 'Recall@5',
+      colMrr: 'MRR@5',
       colInjection: 'Injection',
       colLatency: 'Latency p50 / p95'
     },
@@ -507,8 +695,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       prefix: 'ESCENARIO 100% FICTICIO (Hacklab Glina 2026 — Desafío 07):',
       body: 'no constituye asesoramiento jurídico, consultoría financiera ni recomendación de inversión. No ingrese datos personales reales.'
     },
+    shell: {
+      subtitle: 'CUMPLIMIENTO VERIFICABLE',
+      platformLabel: 'PLATAFORMA',
+      corpusStatusLabel: 'Corpus documental',
+      corpusActive: 'cargado',
+      corpusEmpty: 'vacío',
+      docsWord: 'documentos',
+      itemsWord: 'ítems',
+      breadcrumbRoot: 'Plataforma',
+      editionBadge: 'DESAFÍO 07'
+    },
     nav: {
-      chat: 'Chat',
+      chat: 'Asistente',
+      gps: 'GPS Regulatorio',
       documents: 'Documentos',
       queue: 'Cola Humana',
       eval: 'Evaluación',
@@ -516,12 +716,23 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     footer: {
       tagline: 'Equipo Lexora · Respuestas verificables, trazables y con fuente comprobada',
-      versionLabel: 'Versión del motor: 0.2'
+      versionLabel: 'Versión unificada: 0.3'
     },
     home: {
-      title: 'Asistente de Cumplimiento (Base Ficticia)',
+      eyebrow: 'CUMPLIMIENTO EN LENGUAJE CLARO',
+      title: 'Claridad para decidir.',
       subtitle:
-        'Haga preguntas en lenguaje sencillo sobre rescates, tarifas, documentos KYC o cambios de versión. Cada respuesta muestra el ítem citado, la vigencia y el veredicto calculado por código.'
+        'Pregunte en lenguaje sencillo sobre rescates, tarifas, documentos KYC o cambios de versión. Cada respuesta muestra el ítem citado, la vigencia y el veredicto calculado por código.',
+      heroPill: 'ARQUITECTURA NEURO-SIMBÓLICA',
+      heroHeading: 'Una respuesta solo es útil cuando puede',
+      heroEmphasis: 'verificarla.',
+      heroBody:
+        'El motor determinístico calcula reglas y plazos, el verificador V1–V7 comprueba citas y números, y sin evidencia suficiente se abstiene y deriva a humano.',
+      heroCheck1: 'Fuentes y vigencias trazables',
+      heroCheck2: 'Verificador V1–V7 + motor R1–R6',
+      sectionIndex: '01 / CONSULTA',
+      sectionTitle: '¿Qué necesita confirmar?',
+      sectionNote: 'Respuestas con respaldo documental'
     },
     chat: {
       examplesTitle: 'Ejemplos rápidos para probar:',
@@ -561,7 +772,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         { id: 'declaracao_origem_recursos', label: 'Declaración de origen de fondos' }
       ],
       judicialBlockLabel: 'Simular bloqueo judicial activo (probar excepción)',
-      submitIdle: 'Consultar Asistente',
+      submitIdle: 'Analizar pregunta',
       submitLoading: 'Consultando fuentes y verificando reglas...',
       emptyError: 'Escriba una pregunta para consultar los documentos.',
       networkError: 'Error de red al conectar con el servidor.',
@@ -607,10 +818,45 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       failedPrefix: 'Reprobadas:',
       notExecuted: 'No ejecutada (modo degradado / abstención directa)'
     },
+    gpsPage: {
+      eyebrow: 'GPS REGULATORIO',
+      title: 'Su camino regulatorio.',
+      subtitle:
+        'Seleccione el tipo de operación y los parámetros para ejecutar una verificación real en el motor determinístico y consultar las normas aplicables.',
+      noticeTitle: 'Flujo conectado al motor R1–R6',
+      noticeBody:
+        'Este flujo de 3 pasos consulta directamente la API del asistente; no sustituye asesoría jurídica calificada.',
+      step1Title: 'Objetivo de la operación',
+      step2Title: 'Parámetros del caso',
+      step3Title: 'Veredicto y fuentes',
+      topicLabel: '¿Cuál es el objetivo de su consulta?',
+      topicPlaceholder: 'Seleccione una operación',
+      topics: [
+        { id: 'resgate', label: 'Solicitar rescate de cuotas' },
+        { id: 'kyc', label: 'Verificar pendientes en registro KYC' },
+        { id: 'taxa', label: 'Consultar tarifa operativa y aporte mínimo' },
+        { id: 'menor', label: 'Elegibilidad de menor de 18 años' },
+        { id: 'ir', label: 'Impuesto sobre la renta (prueba de abstención)' }
+      ],
+      daysLabel: 'Días corridos desde la inversión (o deje vacío para indicar fecha)',
+      daysPlaceholder: 'Ej.: 20 o 30',
+      dateLabel: 'O fecha de inversión',
+      kycLabel: 'Documentos KYC ya entregados',
+      judicialLabel: '¿Existe bloqueo judicial activo?',
+      submitLabel: 'Verificar cumplimiento en el motor',
+      loadingLabel: 'Evaluando reglas...',
+      resultTitle: 'Resultado del GPS Regulatorio'
+    },
     documentsPage: {
-      title: 'Base Documental Oficial (100% FICTICIA)',
-      totalDocsLabel: 'Total de documentos:',
-      totalItemsLabel: 'Total de ítems indexados:',
+      eyebrow: '02 / BIBLIOTECA',
+      title: 'Fuentes a la vista.',
+      subtitle: 'Consulte los documentos ficticios vigentes y revocados que sustentan cada respuesta.',
+      totalDocsLabel: 'Documentos',
+      totalItemsLabel: 'Ítems indexados',
+      corpusStatusTitle: 'Base documental',
+      corpusStatusActive: 'Activa',
+      searchPlaceholder: 'Buscar por título, código de ítem (ej.: 7.2) o texto...',
+      noMatches: 'No se encontraron ítems para ese filtro.',
       validityPrefix: 'Vigencia:',
       until: 'hasta',
       active: 'vigente',
@@ -618,9 +864,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       statusRevogado: 'REVOCADO'
     },
     queuePage: {
-      title: 'Cola Simulada de Derivación Humana',
+      eyebrow: '03 / REVISIÓN HUMANA',
+      title: 'Cola de Derivación.',
       subtitle:
-        'Cuando no hay evidencia suficiente en los documentos ficticios o hay una solicitud incompatible, el asistente genera un protocolo para atención humana.',
+        'Cuando no hay evidencia suficiente en los documentos ficticios o hay una solicitud incompatible, el asistente genera un protocolo trazable para atención humana.',
       storageLabel: 'Modo de persistencia activo:',
       storageRedis: 'Upstash Redis (persistente entre ejecuciones)',
       storageMemory: 'Respaldo en memoria (en entorno serverless puede reiniciarse tras inactividad)',
@@ -633,18 +880,26 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       colReason: 'Motivo'
     },
     evalPage: {
-      title: 'Evaluación Automatizada Reproducible',
-      subtitlePrefix: 'Métricas medidas por',
-      subtitleSuffix: 'sobre el conjunto de 30 casos y la suite de 18 ataques de prompt injection.',
+      eyebrow: '04 / EVIDENCIA DE RENDIMIENTO',
+      title: 'Evaluación Reproducible.',
+      subtitlePrefix: 'Métricas descriptivas medidas por',
+      subtitleSuffix: 'incluyendo ablación A/B/C, intervalos de Wilson al 95%, Recall@5, MRR@5 y 18 ataques de inyección.',
       emptyPrefix: 'Aún no hay resultados guardados. Ejecute',
       emptySuffix: 'para generar eval/resultados/latest.json.',
       lastRunLabel: 'Última ejecución:',
       modeLabel: 'Modo:',
+      ablationCards: [
+        { code: 'A', title: 'RAG Base', desc: 'Recuperación léxica BM25 + generación sin verificador ni motor.' },
+        { code: 'B', title: 'RAG + Verificador', desc: 'Agrega verificación determinística V1–V7 y abstención obligatoria.' },
+        { code: 'C', title: 'Híbrido Completo', desc: 'Combina BM25, verificador V1–V7 y motor determinístico R1–R6.' }
+      ],
       colPipeline: 'Pipeline',
-      colAccuracy: 'Acierto',
-      colCitation: 'Citación',
+      colAccuracy: 'Acierto (Wilson 95%)',
+      colCitation: 'Citación (Wilson 95%)',
       colCorrectAbst: 'Abstención Correcta',
       colFalseAbst: 'Abstención Indebida',
+      colRecall: 'Recall@5',
+      colMrr: 'MRR@5',
       colInjection: 'Inyección',
       colLatency: 'Latencia p50 / p95'
     },
