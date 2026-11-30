@@ -1,0 +1,37 @@
+{
+  "name": "lexora-compliance",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Assistente de compliance que responde em português simples usando só documentos fictícios definidos como fonte oficial. Cada resposta traz o item citado, a versão vigente e um veredito calculado por um motor de regras. Sem evidências, ele se abstém e encaminha a um humano. Inclui avaliação automatizada com métricas e testes contra prompt injection.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run docs:lint && npm run build:index && next build",
+    "start": "next start",
+    "docs:lint": "tsx scripts/docs-lint.ts",
+    "build:index": "tsx scripts/build-index.ts",
+    "check:licenses": "tsx scripts/check-licenses.ts",
+    "test": "vitest run",
+    "eval": "tsx eval/run-eval.ts",
+    "eval:ablation": "tsx eval/run-eval.ts --ablation"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  },
+  "overrides": {
+    "sharp": "file:./stubs/sharp"
+  }
+}

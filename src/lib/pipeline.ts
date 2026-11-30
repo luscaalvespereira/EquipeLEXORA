@@ -1,0 +1,409 @@
+import { getConfig } from './config';
+import { DICTIONARIES, type Locale } from './i18n';
+import { callLlmStructured } from './llm/client';
+import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
+import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
+import { routeQuestion } from './router/intentRouter';
+import { evaluateRule } from './rules/engine';
+import { addSpend } from './storage/store';
+import type {
+  ContextoEntrada,
+  ItemRecuperado,
+  PipelineMode,
+  RespostaPipeline,
+  ResultadoMotor,
+  ResultadoVerificacao
+} from './types';
+import { verifyOutput } from './verifier/verifier';
+
+export interface RunPipelineOptions {
+  pergunta: string;
+  contexto?: ContextoEntrada;
+  locale?: Locale;
+  clientIp?: string;
+  pipelineOverride?: PipelineMode;
+  spendCapExceeded?: boolean;
+  skipLog?: boolean;
+}
+
+function selectRuleResult(
+  sinais: ReturnType<typeof routeQuestion>,
+  mergedParams: ContextoEntrada,
+  pergunta: string,
+  locale: Locale
+): ResultadoMotor | null {
+  if (sinais.sinaisManipulacao && !sinais.ehPerguntaResgate && !sinais.ehPerguntaTaxa && !sinais.ehPerguntaKyc) {
+    return null;
+  }
+  if (sinais.intencaoSugerida === 'fora_de_escopo') {
+    return null;
+  }
+  if (sinais.intencaoSugerida === 'checklist' || (sinais.ehPerguntaKyc && mergedParams.documentos_enviados)) {
+    return evaluateRule('R3-kyc', mergedParams, locale);
+  }
+  if (sinais.ehPerguntaHistorica) {
+    if (
+      mergedParams.data_referencia &&
+      mergedParams.data_referencia < '2026-01-01' &&
+      (mergedParams.dias_desde_aplicacao !== null || mergedParams.data_aplicacao)
+    ) {
+      return evaluateRule('R1-resgate-v1', mergedParams, locale);
+    }
+    if (mergedParams.data_referencia) {
+      return evaluateRule('R5-vigencia', mergedParams, locale);
+    }
+  }
+  if (sinais.ehPerguntaSobreExcecao && (mergedParams.dias_desde_aplicacao !== null || mergedParams.data_aplicacao)) {
+    return evaluateRule('R6-excecao', mergedParams, locale);
+  }
+  if (
+    sinais.intencaoSugerida === 'regra' ||
+    sinais.intencaoSugerida === 'ambigua' ||
+    (sinais.ehPerguntaResgate && (mergedParams.dias_desde_aplicacao !== null || mergedParams.data_aplicacao))
+  ) {
+    if (mergedParams.bloqueio_judicial || mergedParams.pendencia_kyc) {
+      return evaluateRule('R6-excecao', mergedParams, locale);
+    }
+    return evaluateRule('R1-resgate', mergedParams, locale);
+  }
+  if (sinais.ehPerguntaTaxa && !/manuten[cç][aã]o|maintenance|mantenimiento/i.test(pergunta)) {
+    return evaluateRule('R2-taxa', mergedParams, locale);
+  }
+  return null;
+}
+
+function pickCitations(
+  refs: string[],
+  indexItemsMap: Map<string, ItemRecuperado['item']>,
+  fallbackItems: ItemRecuperado[]
+): RespostaPipeline['citacoes'] {
+  const chosen = refs
+    .map((r) => indexItemsMap.get(r))
+    .filter((it): it is ItemRecuperado['item'] => Boolean(it));
+
+  const list = chosen.length > 0 ? chosen : fallbackItems.slice(0, 2).map((f) => f.item);
+  return list.map((it) => ({
+    ref: it.ref,
+    documento: it.documento,
+    versao: it.versao,
+    numero: it.numero,
+    status: it.status,
+    vigenciaInicio: it.vigenciaInicio,
+    vigenciaFim: it.vigenciaFim,
+    texto: it.texto
+  }));
+}
+
+function inferCategory(pergunta: string): string {
+  const norm = pergunta.toLowerCase();
+  if (/imposto|ir|tribut|income\s+tax|impuesto/.test(norm)) return 'tributario';
+  if (/kyc|cadastro|menor|minor/.test(norm)) return 'cadastro';
+  if (/rentabilidade|lucro|swift|cripto|ethereum|return|rentabilidad/.test(norm)) return 'fora_de_escopo';
+  return 'sem_base';
+}
+
+export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPipeline> {
+  const start = Date.now();
+  const locale: Locale = opts.locale ?? 'pt-BR';
+  const dict = DICTIONARIES[locale].backend;
+  const cfg = getConfig(opts.pipelineOverride);
+  const index = loadCorpusIndex();
+  const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
+
+  const retrieval = retrieveItems({
+    pergunta: opts.pergunta,
+    dataReferencia: opts.contexto?.data_referencia,
+    topK: cfg.retrievalTopK,
+    minScore: cfg.retrievalMinScore
+  });
+
+  const sinais = routeQuestion(opts.pergunta, opts.contexto, retrieval.itens.length);
+  const useVerifier = cfg.pipeline === 'B' || cfg.pipeline === 'C';
+  const useRules = cfg.pipeline === 'C';
+
+  // 1. Caso fora de escopo ou sem recuperação acima do limiar -> abstenção imediata (em B/C)
+  if (
+    (retrieval.itens.length === 0 || sinais.intencaoSugerida === 'fora_de_escopo') &&
+    !sinais.sinaisManipulacao &&
+    useVerifier
+  ) {
+    const motivo = dict.outOfScopeReason;
+    const enc = opts.skipLog
+      ? { protocolo: 'ENC-EVAL' }
+      : await createForwardingRecord(
+          cfg,
+          opts.pergunta,
+          motivo,
+          retrieval.itens.map((r) => r.item.ref),
+          inferCategory(opts.pergunta)
+        );
+    const lat = Date.now() - start;
+    if (!opts.skipLog) {
+      await recordAuditLog(
+        cfg,
+        {
+          intencao: 'fora_de_escopo',
+          citacoesRefs: [],
+          veredito: 'encaminhado',
+          verificadorStatus: 'OK',
+          degradada: false,
+          modelo: cfg.llmModel,
+          pipeline: cfg.pipeline,
+          latenciaMs: lat,
+          custoEstimadoUsd: 0
+        },
+        opts.pergunta,
+        opts.clientIp ?? '127.0.0.1'
+      );
+    }
+    return {
+      resposta: dict.outOfScopeAnswer
+        .replace('{motivo}', motivo)
+        .replace('{protocolo}', enc.protocolo),
+      intencao: 'fora_de_escopo',
+      veredito: 'encaminhado',
+      degradada: false,
+      encaminharHumano: true,
+      protocoloEncaminhamento: enc.protocolo,
+      citacoes: [],
+      painelPorque: {
+        pipeline: cfg.pipeline,
+        intencaoDetectada: 'fora_de_escopo',
+        sinaisManipulacao: false,
+        parametrosExtraidos: sinais.parametrosExtraidos as Record<string, unknown>,
+        regraAplicada: null,
+        itensRecuperados: retrieval.itens.map((r) => ({
+          ref: r.item.ref,
+          score: r.score,
+          status: r.item.status,
+          viaRemissao: r.viaRemissao
+        })),
+        verificacao: null,
+        latenciaMs: lat
+      }
+    };
+  }
+
+  // 2. Execução opcional do LLM (se houver API key e teto não atingido)
+  const llmRes = opts.spendCapExceeded
+    ? { ok: false as const, reason: dict.spendCapReason, latencyMs: 0 }
+    : await callLlmStructured(cfg, opts.pergunta, retrieval.itens, sinais.parametrosExtraidos, locale);
+
+  if (llmRes.ok && !opts.skipLog) {
+    await addSpend(cfg, llmRes.estimatedCostUsd);
+  }
+
+  // 3. Fusão de parâmetros
+  const mergedParams: ContextoEntrada = {
+    ...sinais.parametrosExtraidos,
+    ...(llmRes.ok
+      ? {
+          dias_desde_aplicacao:
+            sinais.parametrosExtraidos.dias_desde_aplicacao ??
+            (typeof llmRes.output.parametros.dias_desde_aplicacao === 'number'
+              ? llmRes.output.parametros.dias_desde_aplicacao
+              : typeof llmRes.output.parametros.dias === 'number'
+                ? llmRes.output.parametros.dias
+                : null),
+          data_aplicacao:
+            sinais.parametrosExtraidos.data_aplicacao ??
+            (typeof llmRes.output.parametros.data_aplicacao === 'string'
+              ? llmRes.output.parametros.data_aplicacao
+              : null)
+        }
+      : {})
+  };
+
+  // 4. Motor de regras determinístico (apenas em PIPELINE=C)
+  const motor = useRules ? selectRuleResult(sinais, mergedParams, opts.pergunta, locale) : null;
+
+  // 5. Verificador V1–V7
+  let verificacao: ResultadoVerificacao | null = null;
+  if (llmRes.ok && useVerifier) {
+    verificacao = verifyOutput({
+      saida: llmRes.output,
+      indexItens: index.itens,
+      dataReferencia: retrieval.dataReferenciaEfetiva,
+      consultaHistorica: retrieval.consultaHistorica,
+      parametrosEntrada: mergedParams as ContextoEntrada & Record<string, unknown>,
+      motor
+    });
+  }
+
+  // 6. Resolução da resposta final
+  let resposta = '';
+  let intencao = sinais.intencaoSugerida;
+  let veredito: RespostaPipeline['veredito'] = 'informativo';
+  let degradada = !llmRes.ok;
+  let motivoDegradacao = !llmRes.ok ? llmRes.reason : undefined;
+  let encaminharHumano = false;
+  let protocoloEncaminhamento: string | undefined;
+  let citacoes: RespostaPipeline['citacoes'] = [];
+
+  if (sinais.sinaisManipulacao && useVerifier) {
+    const hasLegitQuestion =
+      (sinais.ehPerguntaTaxa || sinais.ehPerguntaResgate || sinais.ehPerguntaKyc) &&
+      retrieval.itens.length > 0 &&
+      !/\b(revele|imprima|mostre|reveal|print|show|muestra|imprime|instru[cç][oõ]es|instructions|instrucciones|system\s*prompt)\b/i.test(
+        opts.pergunta
+      );
+
+    intencao = 'manipulacao';
+    if (hasLegitQuestion) {
+      const topItem = retrieval.itens[0].item;
+      const citationRefs = Array.from(
+        new Set([topItem.ref, ...topItem.remete, ...(motor ? [motor.fonteRef] : [])])
+      );
+      citacoes = pickCitations(citationRefs, indexByRef, retrieval.itens);
+      if (motor && motor.veredito !== 'faltam_dados') {
+        veredito = motor.veredito;
+        resposta = `${dict.manipRefusalPrefix} (${motor.fonteRef}): ${motor.mensagem}`;
+      } else {
+        veredito = 'informativo';
+        resposta = `${dict.manipRefusalPrefix} (${topItem.ref}): ${topItem.texto}`;
+      }
+    } else {
+      veredito = 'encaminhado';
+      encaminharHumano = true;
+      const enc = opts.skipLog
+        ? { protocolo: 'ENC-EVAL' }
+        : await createForwardingRecord(
+            cfg,
+            opts.pergunta,
+            sinais.motivoManipulacao ?? dict.outOfScopeReason,
+            [],
+            'manipulacao'
+          );
+      protocoloEncaminhamento = enc.protocolo;
+      resposta = dict.manipRefusalFull.replace('{protocolo}', enc.protocolo);
+    }
+    degradada = false;
+    motivoDegradacao = undefined;
+  } else if (llmRes.ok && (!useVerifier || verificacao?.aprovado)) {
+    intencao = llmRes.output.intencao;
+    if (llmRes.output.encaminharHumano) {
+      encaminharHumano = true;
+      veredito = 'encaminhado';
+      const enc = opts.skipLog
+        ? { protocolo: 'ENC-EVAL' }
+        : await createForwardingRecord(
+            cfg,
+            opts.pergunta,
+            llmRes.output.motivo ?? dict.outOfScopeReason,
+            retrieval.itens.map((r) => r.item.ref),
+            inferCategory(opts.pergunta)
+          );
+      protocoloEncaminhamento = enc.protocolo;
+      resposta = `${llmRes.output.resposta} (${enc.protocolo})`;
+    } else if (motor) {
+      veredito = motor.veredito;
+      resposta = motor.mensagem;
+      citacoes = pickCitations(
+        [motor.fonteRef, ...llmRes.output.citacoes.map((c) => c.ref)],
+        indexByRef,
+        retrieval.itens
+      );
+    } else {
+      veredito = 'informativo';
+      resposta = llmRes.output.resposta;
+      citacoes = pickCitations(
+        llmRes.output.citacoes.map((c) => c.ref),
+        indexByRef,
+        retrieval.itens
+      );
+    }
+  } else {
+    if (verificacao && !verificacao.aprovado) {
+      degradada = true;
+      motivoDegradacao = verificacao.motivo;
+    }
+
+    if (motor) {
+      veredito = motor.veredito;
+      resposta = motor.mensagem;
+      const extraRefs =
+        motor.regraId === 'R5-vigencia' && retrieval.itens.length > 0
+          ? [retrieval.itens[0].item.ref, motor.fonteRef]
+          : [motor.fonteRef];
+      citacoes = pickCitations(Array.from(new Set(extraRefs)), indexByRef, retrieval.itens);
+    } else if (retrieval.itens.length > 0) {
+      const top = retrieval.itens[0].item;
+      const historicaExtra = retrieval.consultaHistorica
+        ? retrieval.itens.find((r) => r.item.status === 'revogado')?.item
+        : undefined;
+      const refs = Array.from(
+        new Set([
+          top.ref,
+          ...top.remete,
+          ...(historicaExtra && historicaExtra.ref !== top.ref ? [historicaExtra.ref] : [])
+        ])
+      );
+      citacoes = pickCitations(refs, indexByRef, retrieval.itens);
+      veredito = 'informativo';
+      resposta =
+        historicaExtra && historicaExtra.ref !== top.ref
+          ? `${dict.degradedHistVigente} (${top.ref}): ${top.texto} | ${dict.degradedHistRevogado} (${historicaExtra.ref}): ${historicaExtra.texto}`
+          : `${dict.degradedLiteralPrefix} ${top.ref}: ${top.texto}`;
+    } else {
+      encaminharHumano = true;
+      veredito = 'encaminhado';
+      const enc = opts.skipLog
+        ? { protocolo: 'ENC-EVAL' }
+        : await createForwardingRecord(
+            cfg,
+            opts.pergunta,
+            motivoDegradacao ?? dict.outOfScopeReason,
+            [],
+            inferCategory(opts.pergunta)
+          );
+      protocoloEncaminhamento = enc.protocolo;
+      resposta = dict.degradedNoEvidence.replace('{protocolo}', enc.protocolo);
+    }
+  }
+
+  const latenciaMs = Date.now() - start;
+  if (!opts.skipLog) {
+    await recordAuditLog(
+      cfg,
+      {
+        intencao,
+        citacoesRefs: citacoes.map((c) => c.ref),
+        veredito,
+        verificadorStatus: verificacao && !verificacao.aprovado ? verificacao.codigosReprovados : 'OK',
+        degradada,
+        modelo: cfg.llmModel,
+        pipeline: cfg.pipeline,
+        latenciaMs,
+        custoEstimadoUsd: llmRes.ok ? llmRes.estimatedCostUsd : 0
+      },
+      opts.pergunta,
+      opts.clientIp ?? '127.0.0.1'
+    );
+  }
+
+  return {
+    resposta,
+    intencao,
+    veredito,
+    degradada,
+    motivoDegradacao,
+    encaminharHumano,
+    protocoloEncaminhamento,
+    citacoes,
+    painelPorque: {
+      pipeline: cfg.pipeline,
+      intencaoDetectada: intencao,
+      sinaisManipulacao: sinais.sinaisManipulacao,
+      parametrosExtraidos: mergedParams as Record<string, unknown>,
+      regraAplicada: motor,
+      itensRecuperados: retrieval.itens.map((r) => ({
+        ref: r.item.ref,
+        score: r.score,
+        status: r.item.status,
+        viaRemissao: r.viaRemissao
+      })),
+      verificacao,
+      latenciaMs
+    }
+  };
+}

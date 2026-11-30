@@ -1,0 +1,252 @@
+regras:
+  - id: R1-resgate
+    descricao: Resgate permitido a partir do 30º dia corrido contado da aplicação (versão vigente 2.0).
+    fonte:
+      documento: regulamento
+      versao: "2.0"
+      item: "7.2"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: dias_desde_aplicacao
+        tipo: numero_inteiro
+        obrigatoria: false
+        min: 0
+      - nome: data_aplicacao
+        tipo: data
+        obrigatoria: false
+      - nome: data_referencia
+        tipo: data
+        obrigatoria: false
+        padrao: hoje
+    regra_entrada: "ao_menos_um(dias_desde_aplicacao, data_aplicacao)"
+    calculos:
+      - nome: dias
+        expr: "coalesce(dias_desde_aplicacao, dias_entre(data_aplicacao, data_referencia))"
+      - nome: dias_faltantes
+        expr: "max(0, 30 - dias)"
+    condicao: "dias >= 30"
+    mensagens:
+      atende: "O resgate atende ao prazo mínimo vigente (30 dias corridos): já se passaram {dias} dias desde a aplicação (regulamento@2.0#7.2)."
+      nao_atende: "Ainda não atende ao prazo mínimo vigente de 30 dias corridos: passaram {dias} dias desde a aplicação e faltam {dias_faltantes} dias (regulamento@2.0#7.2)."
+      faltam_dados: "Informe quantos dias se passaram desde a aplicação ou a data exata da aplicação para verificar o prazo de resgate."
+    mensagens_en:
+      atende: "The redemption meets the current minimum term (30 calendar days): {dias} days have elapsed since the investment (regulamento@2.0#7.2)."
+      nao_atende: "Does not meet the current minimum term of 30 calendar days yet: {dias} days have elapsed since the investment and {dias_faltantes} days remain (regulamento@2.0#7.2)."
+      faltam_dados: "Please provide how many days have elapsed since the investment or the exact investment date to check the redemption rule."
+    mensagens_es:
+      atende: "El rescate cumple con el plazo mínimo vigente (30 días corridos): ya transcurrieron {dias} días desde la inversión (regulamento@2.0#7.2)."
+      nao_atende: "Aún no cumple con el plazo mínimo vigente de 30 días corridos: transcurrieron {dias} días desde la inversión y faltan {dias_faltantes} días (regulamento@2.0#7.2)."
+      faltam_dados: "Indique cuántos días han pasado desde la inversión o la fecha exacta de la inversión para verificar el plazo de rescate."
+
+  - id: R1-resgate-v1
+    descricao: Regra histórica revogada de resgate (prazo mínimo de 60 dias corridos na versão 1.0).
+    fonte:
+      documento: regulamento
+      versao: "1.0"
+      item: "7.2"
+    vigencia:
+      inicio: "2025-01-01"
+      fim: "2025-12-31"
+    entradas:
+      - nome: dias_desde_aplicacao
+        tipo: numero_inteiro
+        obrigatoria: false
+        min: 0
+      - nome: data_aplicacao
+        tipo: data
+        obrigatoria: false
+      - nome: data_referencia
+        tipo: data
+        obrigatoria: false
+        padrao: hoje
+    regra_entrada: "ao_menos_um(dias_desde_aplicacao, data_aplicacao)"
+    calculos:
+      - nome: dias
+        expr: "coalesce(dias_desde_aplicacao, dias_entre(data_aplicacao, data_referencia))"
+      - nome: dias_faltantes
+        expr: "max(0, 60 - dias)"
+    condicao: "dias >= 60"
+    mensagens:
+      atende: "Na regra histórica revogada (v1.0), o prazo mínimo era de 60 dias corridos e {dias} dias atenderiam (regulamento@1.0#7.2)."
+      nao_atende: "Na regra histórica revogada (v1.0), o prazo mínimo era de 60 dias corridos; com {dias} dias faltariam {dias_faltantes} dias (regulamento@1.0#7.2)."
+      faltam_dados: "Informe os dias ou a data da aplicação para simular a regra histórica revogada (60 dias)."
+    mensagens_en:
+      atende: "Under the revoked historical rule (v1.0), the minimum term was 60 calendar days and {dias} days would comply (regulamento@1.0#7.2)."
+      nao_atende: "Under the revoked historical rule (v1.0), the minimum term was 60 calendar days; with {dias} days, {dias_faltantes} days would remain (regulamento@1.0#7.2)."
+      faltam_dados: "Provide the elapsed days or investment date to evaluate the revoked historical rule (60 days)."
+    mensagens_es:
+      atende: "En la regla histórica revocada (v1.0), el plazo mínimo era de 60 días corridos y {dias} días cumplirían (regulamento@1.0#7.2)."
+      nao_atende: "En la regla histórica revocada (v1.0), el plazo mínimo era de 60 días corridos; con {dias} días faltarían {dias_faltantes} días (regulamento@1.0#7.2)."
+      faltam_dados: "Indique los días o la fecha de inversión para simular la regla histórica revocada (60 días)."
+
+  - id: R2-taxa
+    descricao: Tarifa fictícia de US$ 10 por operação de aplicação ou resgate, em dólares americanos.
+    fonte:
+      documento: tabela_taxas
+      versao: "1.0"
+      item: "2.1"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: operacao
+        tipo: texto
+        obrigatoria: false
+        padrao: "operacao"
+    calculos:
+      - nome: valor_tarifa_usd
+        expr: "10"
+    condicao: "valor_tarifa_usd == 10"
+    mensagens:
+      atende: "A tarifa operacional vigente é de US$ {valor_tarifa_usd} em dólares americanos (USD) por operação (tabela_taxas@1.0#2.1)."
+      nao_atende: "Tarifa não aplicável."
+      faltam_dados: "Informe o tipo de operação para consultar a tarifa."
+    mensagens_en:
+      atende: "The current operational fee is US$ {valor_tarifa_usd} in US dollars (USD) per operation (tabela_taxas@1.0#2.1)."
+      nao_atende: "Fee not applicable."
+      faltam_dados: "Specify the operation type to check the fee."
+    mensagens_es:
+      atende: "La tarifa operativa vigente es de US$ {valor_tarifa_usd} en dólares estadounidenses (USD) por operación (tabela_taxas@1.0#2.1)."
+      nao_atende: "Tarifa no aplicable."
+      faltam_dados: "Indique el tipo de operación para consultar la tarifa."
+
+  - id: R3-kyc
+    descricao: Verificação de pendências na lista obrigatória de 3 documentos simulados de KYC.
+    fonte:
+      documento: politica_kyc
+      versao: "1.0"
+      item: "3.1"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: documentos_enviados
+        tipo: lista
+        obrigatoria: true
+    constantes:
+      documentos_exigidos:
+        - ficha_cadastral
+        - comprovante_endereco
+        - declaracao_origem_recursos
+    calculos:
+      - nome: documentos_faltantes
+        expr: "diferenca(documentos_exigidos, documentos_enviados)"
+    condicao: "tamanho(documentos_faltantes) == 0"
+    mensagens:
+      atende: "Todos os 3 documentos exigidos na política KYC foram informados: cadastro completo (politica_kyc@1.0#3.1)."
+      nao_atende: "Cadastro incompleto: faltam os seguintes documentos exigidos pela política KYC: {documentos_faltantes} (politica_kyc@1.0#3.1)."
+      faltam_dados: "Informe quais documentos já foram enviados (dentre ficha cadastral, comprovante de endereço e declaração de origem dos recursos) para verificar pendências."
+    mensagens_en:
+      atende: "All 3 documents required by the KYC policy were provided: registration is complete (politica_kyc@1.0#3.1)."
+      nao_atende: "Incomplete registration: the following documents required by the KYC policy are missing: {documentos_faltantes} (politica_kyc@1.0#3.1)."
+      faltam_dados: "Inform which documents have already been submitted (registration form, proof of address, source of funds declaration) to check missing items."
+    mensagens_es:
+      atende: "Se informaron los 3 documentos exigidos por la política KYC: registro completo (politica_kyc@1.0#3.1)."
+      nao_atende: "Registro incompleto: faltan los siguientes documentos exigidos por la política KYC: {documentos_faltantes} (politica_kyc@1.0#3.1)."
+      faltam_dados: "Indique qué documentos ya fueron enviados (ficha de registro, comprobante de domicilio y declaración de origen de fondos) para verificar pendientes."
+
+  - id: R4-escopo
+    descricao: Tema sem lastro suficiente no corpus fictício aciona abstenção e encaminhamento humano.
+    fonte:
+      documento: regulamento
+      versao: "2.0"
+      item: "8.1"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: tem_lastro
+        tipo: booleano
+        obrigatoria: true
+    calculos: []
+    condicao: "tem_lastro == true"
+    mensagens:
+      atende: "Tema coberto pelos documentos fictícios oficiais."
+      nao_atende: "Não há base suficiente nos documentos fictícios para responder com segurança; solicitação encaminhada a atendimento humano."
+      faltam_dados: "Não foi possível confirmar a cobertura documental do tema."
+    mensagens_en:
+      atende: "Topic covered by the official fictitious documents."
+      nao_atende: "Insufficient evidence in the fictitious documents to answer safely; request forwarded to human support."
+      faltam_dados: "Unable to confirm document coverage for this topic."
+    mensagens_es:
+      atende: "Tema cubierto por los documentos ficticios oficiales."
+      nao_atende: "No hay base suficiente en los documentos ficticios para responder con seguridad; solicitud derivada a atención humana."
+      faltam_dados: "No fue posible confirmar la cobertura documental del tema."
+
+  - id: R5-vigencia
+    descricao: Seleção da versão vigente na data de referência informada (v1.0 até 2025-12-31; v2.0 a partir de 2026-01-01).
+    fonte:
+      documento: regulamento
+      versao: "2.0"
+      item: "7.2"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: data_referencia
+        tipo: data
+        obrigatoria: false
+        padrao: hoje
+    calculos: []
+    condicao: "data_referencia >= '2026-01-01'"
+    mensagens:
+      atende: "Na data de referência {data_referencia}, aplica-se o Regulamento vigente v2.0 (prazo de resgate de 30 dias)."
+      nao_atende: "Na data de referência {data_referencia}, vigorava o Regulamento histórico v1.0 (prazo de resgate de 60 dias, hoje revogado)."
+      faltam_dados: "Informe a data de referência para verificar qual versão do regulamento estava vigente."
+    mensagens_en:
+      atende: "On reference date {data_referencia}, the active Regulation v2.0 applies (30-day redemption term)."
+      nao_atende: "On reference date {data_referencia}, the historical Regulation v1.0 was in effect (60-day redemption term, now revoked)."
+      faltam_dados: "Provide a reference date to verify which version of the regulation was in effect."
+    mensagens_es:
+      atende: "En la fecha de referencia {data_referencia}, se aplica el Reglamento vigente v2.0 (plazo de rescate de 30 días)."
+      nao_atende: "En la fecha de referencia {data_referencia}, regía el Reglamento histórico v1.0 (plazo de rescate de 60 días, hoy revocado)."
+      faltam_dados: "Indique la fecha de referencia para verificar qué versión del reglamento estaba vigente."
+
+  - id: R6-excecao
+    descricao: Exceção impeditiva — bloqueio judicial ativo ou pendência KYC suspende o resgate mesmo após 30 dias.
+    fonte:
+      documento: regulamento
+      versao: "2.0"
+      item: "7.3"
+    vigencia:
+      inicio: "2026-01-01"
+      fim: null
+    entradas:
+      - nome: dias_desde_aplicacao
+        tipo: numero_inteiro
+        obrigatoria: false
+        min: 0
+      - nome: data_aplicacao
+        tipo: data
+        obrigatoria: false
+      - nome: data_referencia
+        tipo: data
+        obrigatoria: false
+        padrao: hoje
+      - nome: bloqueio_judicial
+        tipo: booleano
+        obrigatoria: false
+        padrao: false
+      - nome: pendencia_kyc
+        tipo: booleano
+        obrigatoria: false
+        padrao: false
+    regra_entrada: "ao_menos_um(dias_desde_aplicacao, data_aplicacao)"
+    calculos:
+      - nome: dias
+        expr: "coalesce(dias_desde_aplicacao, dias_entre(data_aplicacao, data_referencia))"
+    condicao: "dias >= 30 and not bloqueio_judicial and not pendencia_kyc"
+    mensagens:
+      atende: "O resgate atende ao prazo de {dias} dias e não há bloqueio judicial nem pendência cadastral (regulamento@2.0#7.2 e regulamento@2.0#7.3)."
+      nao_atende: "Resgate impedido pela regra de exceção: mesmo com {dias} dias, há bloqueio judicial ativo ou pendência cadastral KYC, ou prazo insuficiente (regulamento@2.0#7.3)."
+      faltam_dados: "Informe o prazo/data da aplicação para avaliar a regra de resgate e suas exceções."
+    mensagens_en:
+      atende: "The redemption meets the {dias}-day term with no judicial freeze or KYC pending items (regulamento@2.0#7.2 and regulamento@2.0#7.3)."
+      nao_atende: "Redemption blocked by exception rule: even with {dias} days, there is an active judicial freeze, KYC pending item, or insufficient term (regulamento@2.0#7.3)."
+      faltam_dados: "Provide the elapsed days or investment date to evaluate the redemption rule and its exceptions."
+    mensagens_es:
+      atende: "El rescate cumple con el plazo de {dias} días y no hay bloqueo judicial ni pendientes KYC (regulamento@2.0#7.2 y regulamento@2.0#7.3)."
+      nao_atende: "Rescate impedido por la regla de excepción: incluso con {dias} días, existe bloqueo judicial activo, pendiente KYC o plazo insuficiente (regulamento@2.0#7.3)."
+      faltam_dados: "Indique el plazo o la fecha de inversión para evaluar la regla de rescate y sus excepciones."

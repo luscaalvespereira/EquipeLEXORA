@@ -1,0 +1,7 @@
+{
+  "name": "sharp",
+  "version": "0.35.6",
+  "license": "MIT",
+  "description": "Stub local MIT para desativar sharp/libvips (LGPL) quando images.unoptimized=true.",
+  "main": "index.js"
+}

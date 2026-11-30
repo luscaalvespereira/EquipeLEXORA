@@ -1,0 +1,57 @@
+'use client';
+
+import { DICTIONARIES, type Locale } from '@/lib/i18n';
+import type { RespostaPipeline } from '@/lib/types';
+
+export default function WhyPanel({
+  painel,
+  locale
+}: {
+  painel: RespostaPipeline['painelPorque'];
+  locale: Locale;
+}) {
+  const t = DICTIONARIES[locale].why;
+
+  return (
+    <details className="why-panel">
+      <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+        {t.summaryPrefix} (Pipeline {painel.pipeline} · {painel.latenciaMs} ms)
+      </summary>
+      <div style={{ marginTop: '0.6rem' }}>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{t.intentLabel}</strong> <code>{painel.intencaoDetectada}</code> ·{' '}
+          <strong>{t.manipulationLabel}</strong> {painel.sinaisManipulacao ? t.yes : t.no}
+        </p>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{t.paramsLabel}</strong>{' '}
+          <code>{JSON.stringify(painel.parametrosExtraidos)}</code>
+        </p>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{t.ruleLabel}</strong>{' '}
+          {painel.regraAplicada
+            ? `${painel.regraAplicada.regraId} → ${painel.regraAplicada.veredito} (${painel.regraAplicada.fonteRef}) | ${t.calculationsLabel} ${JSON.stringify(painel.regraAplicada.calculos)}`
+            : t.noRule}
+        </p>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{t.retrievedLabel}</strong>{' '}
+          {painel.itensRecuperados.length === 0
+            ? t.noRetrieved
+            : painel.itensRecuperados
+                .map(
+                  (it) =>
+                    `${it.ref} (score=${it.score}, ${it.status}${it.viaRemissao ? `, ${t.crossRefTag}` : ''})`
+                )
+                .join(' | ')}
+        </p>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{t.verificationLabel}</strong>{' '}
+          {painel.verificacao
+            ? painel.verificacao.aprovado
+              ? t.allPassed
+              : `${t.failedPrefix} ${painel.verificacao.codigosReprovados.join(', ')}`
+            : t.notExecuted}
+        </p>
+      </div>
+    </details>
+  );
+}
