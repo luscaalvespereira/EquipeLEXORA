@@ -7,7 +7,7 @@ import { type Env, evaluateRuleExpr } from './parser';
 
 const EntradaDefSchema = z.object({
   nome: z.string(),
-  tipo: z.enum(['numero_inteiro', 'data', 'texto', 'lista', 'booleano']),
+  tipo: z.enum(['numero_inteiro', 'numero', 'data', 'texto', 'lista', 'booleano']),
   obrigatoria: z.boolean().default(false),
   min: z.number().optional(),
   padrao: z.union([z.string(), z.boolean(), z.number()]).optional()
@@ -23,6 +23,7 @@ const RuleDefSchema = z.object({
   id: z.string(),
   descricao: z.string(),
   fonte: z.object({
+    ref: z.string().optional(),
     documento: z.string(),
     versao: z.string(),
     item: z.string()
@@ -93,7 +94,7 @@ export function evaluateRule(
   }
   const msgs = getLocalizedMessages(rule, locale);
 
-  const fonteRef = `${rule.fonte.documento}@${rule.fonte.versao}#${rule.fonte.item}`;
+  const fonteRef = rule.fonte.ref ?? `${rule.fonte.documento}@${rule.fonte.versao}#${rule.fonte.item}`;
   const today = new Date().toISOString().slice(0, 10);
   const env: Env = {};
   const faltamCampos: string[] = [];
@@ -118,9 +119,9 @@ export function evaluateRule(
       continue;
     }
 
-    if (def.tipo === 'numero_inteiro') {
+    if (def.tipo === 'numero_inteiro' || def.tipo === 'numero') {
       const n = Number(rawVal);
-      if (!Number.isInteger(n) || (def.min !== undefined && n < def.min)) {
+      if (!Number.isFinite(n) || (def.tipo === 'numero_inteiro' && !Number.isInteger(n)) || (def.min !== undefined && n < def.min)) {
         return {
           regraId: rule.id,
           veredito: 'faltam_dados',

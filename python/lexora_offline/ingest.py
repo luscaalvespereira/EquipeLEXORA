@@ -88,7 +88,7 @@ def ingest(manifest_path: Path, output_path: Path) -> dict[str, int]:
     for entry in entries:
         if not isinstance(entry, dict) or any(
             not isinstance(entry.get(key), str) or not entry[key].strip()
-            for key in ("id", "title", "issuer", "version", "sourceUrl", "file")
+            for key in ("id", "title", "issuer", "version", "sourceUrl", "file", "checkedAt", "jurisdiction", "effectiveFrom")
         ):
             raise ValueError("Metadados obrigatórios ausentes ou inválidos.")
         doc_id = entry["id"]
@@ -98,6 +98,11 @@ def ingest(manifest_path: Path, output_path: Path) -> dict[str, int]:
         url = urlparse(entry["sourceUrl"])
         if url.scheme != "https" or not url.netloc:
             raise ValueError(f"Fonte deve usar HTTPS: {doc_id}")
+        if entry.get("kind") not in ("official", "glina"):
+            raise ValueError(f"Natureza documental inválida: {doc_id}")
+        for field in ("checkedAt", "effectiveFrom"):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry[field]):
+                raise ValueError(f"Data inválida em {field}: {doc_id}")
         path = Path(entry["file"]).expanduser().resolve()
         data = path.read_bytes()
         pages = extract_pages(path, data)
@@ -112,6 +117,7 @@ def ingest(manifest_path: Path, output_path: Path) -> dict[str, int]:
                         "documentId": doc_id,
                         "page": page_number,
                         "text": text,
+                        "section": label or "Geral",
                     }
                     if label:
                         passage["label"] = label
@@ -125,6 +131,12 @@ def ingest(manifest_path: Path, output_path: Path) -> dict[str, int]:
                 "issuer": entry["issuer"],
                 "version": entry["version"],
                 "sourceUrl": entry["sourceUrl"],
+                "kind": entry["kind"],
+                "pillar": entry.get("pillar", "documentacao"),
+                "jurisdiction": entry["jurisdiction"],
+                "checkedAt": entry["checkedAt"],
+                "effectiveFrom": entry["effectiveFrom"],
+                "effectiveTo": entry.get("effectiveTo"),
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "importedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "passages": passages,

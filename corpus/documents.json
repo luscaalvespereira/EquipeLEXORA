@@ -1,0 +1,72 @@
+[
+  {
+    "id": "lei_14286_2021", "title": "Lei 14.286/2021 — marco legal do câmbio", "issuer": "Presidência da República", "kind": "official", "pillar": "cambio", "jurisdiction": "Brasil", "version": "texto consolidado consultado em 2026-12-01", "sourceUrl": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14286.htm", "checkedAt": "2026-12-01", "effectiveFrom": "2022-12-30", "effectiveTo": null,
+    "passages": [
+      {"id":"lei_14286_2021-p1","documentId":"lei_14286_2021","page":null,"label":"Art. 3º","section":"Mercado de câmbio","text":"Art. 3º As operações no mercado de câmbio podem ser realizadas somente por meio de instituições autorizadas a operar nesse mercado pelo Banco Central do Brasil, na forma do regulamento a ser editado por essa autarquia.","textType":"original"},
+      {"id":"lei_14286_2021-p2","documentId":"lei_14286_2021","page":null,"label":"Art. 4º, I e II","section":"Identificação e licitude","text":"Art. 4º A instituição autorizada a operar no mercado de câmbio é responsável: I - pela identificação e pela qualificação de seus clientes; II - por assegurar o processamento lícito de operações no mercado de câmbio.","textType":"original"}
+    ]
+  },
+  {
+    "id": "res_bcb_277_2022", "title": "Resolução BCB 277/2022 — mercado de câmbio", "issuer": "Banco Central do Brasil", "kind": "official", "pillar": "cambio", "jurisdiction": "Brasil", "version": "normativo consultado em 2026-12-01", "sourceUrl": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=277&tipo=Resolu%C3%A7%C3%A3o+BCB", "checkedAt": "2026-12-01", "effectiveFrom": "2022-12-31", "effectiveTo": null,
+    "passages": [
+      {"id":"res_bcb_277_2022-p1","documentId":"res_bcb_277_2022","page":null,"label":"Art. 1º, II","section":"Remessas internacionais","text":"II - os pagamentos e as transferências internacionais realizados por meio de serviço de pagamento ou transferência internacional;","textType":"original"},
+      {"id":"res_bcb_277_2022-p2","documentId":"res_bcb_277_2022","page":null,"label":"Art. 2º, parágrafo único","section":"Operação de câmbio","text":"No caso de operação com cliente, a instituição autorizada a operar no mercado de câmbio deve ser capaz de comprovar que as partes consentem com as condições pactuadas.","textType":"original"}
+    ]
+  },
+  {
+    "id": "lei_9613_1998", "title": "Lei 9.613/1998 — prevenção à lavagem de dinheiro", "issuer": "Presidência da República", "kind": "official", "pillar": "documentacao", "jurisdiction": "Brasil", "version": "texto compilado consultado em 2026-12-01", "sourceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9613compilado.htm", "checkedAt": "2026-12-01", "effectiveFrom": "1998-03-04", "effectiveTo": null,
+    "passages": [
+      {"id":"lei_9613_1998-p1","documentId":"lei_9613_1998","page":null,"label":"Art. 10, I","section":"Identificação de clientes","text":"I - identificarão seus clientes e manterão cadastro atualizado, nos termos de instruções emanadas das autoridades competentes;","textType":"original"}
+    ]
+  },
+  {
+    "id": "circ_bcb_3978_2020", "title": "Circular BCB 3.978/2020 — controles de PLD/FT", "issuer": "Banco Central do Brasil", "kind": "official", "pillar": "documentacao", "jurisdiction": "Brasil", "version": "texto consolidado consultado em 2026-12-01", "sourceUrl": "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50905/Circ_3978_v6_L.pdf", "checkedAt": "2026-12-01", "effectiveFrom": "2020-10-01", "effectiveTo": null,
+    "passages": [
+      {"id":"circ_bcb_3978_2020-p1","documentId":"circ_bcb_3978_2020","page":null,"label":"Art. 16","section":"Identificação do cliente","text":"As instituições referidas no art. 1º devem adotar procedimentos de identificação que permitam verificar e validar a identidade do cliente.","textType":"original"}
+    ]
+  },
+  {
+    "id": "lei_14754_2023", "title": "Lei 14.754/2023 — renda e aplicações no exterior", "issuer": "Presidência da República", "kind": "official", "pillar": "fiscal", "jurisdiction": "Brasil", "version": "texto consolidado consultado em 2026-12-01", "sourceUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm", "checkedAt": "2026-12-01", "effectiveFrom": "2024-01-01", "effectiveTo": null,
+    "passages": [
+      {"id":"lei_14754_2023-p1","documentId":"lei_14754_2023","page":null,"label":"Art. 2º, caput","section":"Declaração e tributação","text":"Art. 2º A pessoa física residente no País declarará, de forma separada dos demais rendimentos e dos ganhos de capital, na Declaração de Ajuste Anual (DAA), os rendimentos do capital aplicado no exterior, nas modalidades de aplicações financeiras e de lucros e dividendos de entidades controladas.","textType":"original"},
+      {"id":"lei_14754_2023-p2","documentId":"lei_14754_2023","page":null,"label":"Art. 4º, I e II","section":"Imposto pago no exterior","text":"I - esteja prevista a compensação em acordo, tratado e convenção internacionais firmados com o país de origem dos rendimentos com a finalidade de evitar a dupla tributação; ou II - haja reciprocidade de tratamento em relação aos rendimentos produzidos no País.","textType":"original"}
+    ]
+  },
+  {
+    "id": "in_rfb_2180_2024", "title": "IN RFB 2.180/2024 — regulamentação da renda no exterior", "issuer": "Receita Federal do Brasil", "kind": "official", "pillar": "fiscal", "jurisdiction": "Brasil", "version": "normativo consultado em 2026-12-01", "sourceUrl": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=136603", "checkedAt": "2026-12-01", "effectiveFrom": "2024-03-13", "effectiveTo": null,
+    "passages": [
+      {"id":"in_rfb_2180_2024-p1","documentId":"in_rfb_2180_2024","page":null,"label":"Escopo da IN 2.180/2024","section":"Aplicações e estruturas no exterior","text":"A Receita Federal informa que a IN 2.180/2024 regulamenta a tributação da renda de pessoas físicas residentes no Brasil com depósitos, aplicações financeiras, entidades controladas e trusts no exterior. O enquadramento requer identificar a residência fiscal e o tipo de ativo ou estrutura.","textType":"summary"}
+    ]
+  },
+  {
+    "id": "res_bcb_279_2022", "title": "Resolução BCB 279/2022 — capitais brasileiros no exterior", "issuer": "Banco Central do Brasil", "kind": "official", "pillar": "fiscal", "jurisdiction": "Brasil", "version": "normativo consultado em 2026-12-01", "sourceUrl": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=279&tipo=Resolu%C3%A7%C3%A3o+BCB", "checkedAt": "2026-12-01", "effectiveFrom": "2022-12-31", "effectiveTo": null,
+    "passages": [
+      {"id":"res_bcb_279_2022-p1","documentId":"res_bcb_279_2022","page":null,"label":"Art. 9º","section":"Declaração de capitais brasileiros no exterior","text":"Art. 9º A prestação de informações deve ser feita em declarações anual e trimestral enviadas por meio eletrônico ao Banco Central do Brasil.","textType":"original"}
+    ]
+  },
+  {
+    "id": "bcb_cbe", "title": "Banco Central — Capitais Brasileiros no Exterior (CBE)", "issuer": "Banco Central do Brasil", "kind": "official", "pillar": "fiscal", "jurisdiction": "Brasil", "version": "página institucional consultada em 2026-12-01", "sourceUrl": "https://www.bcb.gov.br/estabilidadefinanceira/cbe", "checkedAt": "2026-12-01", "effectiveFrom": "2026-12-01", "effectiveTo": null,
+    "passages": [
+      {"id":"bcb_cbe-p1","documentId":"bcb_cbe","page":null,"label":"Quem deve declarar","section":"CBE anual e trimestral","text":"US$ 1.000.000,00 (um milhão), ou equivalente em outras moedas, em 31 de dezembro de cada ano-base – CBE Anual. US$ 100.000.000,00 (cem milhões), ou equivalente em outras moedas, em 31 de março, 30 de junho e 30 de setembro de cada ano-base – CBE Trimestral.","textType":"original"},
+      {"id":"bcb_cbe-p2","documentId":"bcb_cbe","page":null,"label":"Prazos de entrega","section":"Calendário CBE","text":"Para a declaração anual referente à data-base de 31 de dezembro de cada ano: de 15 de fevereiro a 5 de abril do ano subsequente;","textType":"original"}
+    ]
+  },
+  {
+    "id": "cvm_bdr", "title": "Portal do Investidor — Brazilian Depositary Receipts", "issuer": "Comissão de Valores Mobiliários", "kind": "official", "pillar": "estruturas", "jurisdiction": "Brasil", "version": "orientação consultada em 2026-12-01", "sourceUrl": "https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/brazilian-depositary-receipts-bdrs", "checkedAt": "2026-12-01", "effectiveFrom": "2026-12-01", "effectiveTo": null,
+    "passages": [
+      {"id":"cvm_bdr-p1","documentId":"cvm_bdr","page":null,"label":"Conceito de BDR","section":"Investimento indireto","text":"Os certificados de depósito de valores mobiliários, conhecidos como BDRs (Brazilian Depositary Receipts), são valores mobiliários emitidos e negociados no Brasil que representam outros valores mobiliários emitidos por companhias com sede no exterior.","textType":"original"}
+    ]
+  },
+  {
+    "id": "res_cvm_182_2023", "title": "Resolução CVM 182/2023 — BDR", "issuer": "Comissão de Valores Mobiliários", "kind": "official", "pillar": "estruturas", "jurisdiction": "Brasil", "version": "normativo consultado em 2026-12-01", "sourceUrl": "https://conteudo.cvm.gov.br/legislacao/resolucoes/resol182.html", "checkedAt": "2026-12-01", "effectiveFrom": "2023-05-11", "effectiveTo": null,
+    "passages": [
+      {"id":"res_cvm_182_2023-p1","documentId":"res_cvm_182_2023","page":null,"label":"Art. 1º","section":"Certificados de depósito no Brasil","text":"Art. 1º Esta Resolução dispõe sobre a emissão, a negociação e as ofertas públicas de distribuição de certificados de depósito emitidos no Brasil com lastro em ações, certificados de depósito de ações ou em valores mobiliários representativos de dívida emitidos no exterior.","textType":"original"}
+    ]
+  },
+  {
+    "id": "irs_w8ben", "title": "IRS — About Form W-8BEN", "issuer": "Internal Revenue Service", "kind": "official", "pillar": "estruturas", "jurisdiction": "Estados Unidos", "version": "página do formulário consultada em 2026-12-01", "sourceUrl": "https://www.irs.gov/forms-pubs/about-form-w-8-ben", "checkedAt": "2026-12-01", "effectiveFrom": "2026-12-01", "effectiveTo": null,
+    "passages": [
+      {"id":"irs_w8ben-p1","documentId":"irs_w8ben","page":null,"label":"When to use Form W-8BEN","section":"Identificação fiscal nos EUA","text":"Give Form W-8 BEN to the withholding agent or payer if you are a foreign person and you are the beneficial owner of an amount subject to withholding.","textType":"original"}
+    ]
+  }
+]

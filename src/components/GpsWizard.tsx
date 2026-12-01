@@ -11,8 +11,17 @@ import WhyPanel from './WhyPanel';
 export default function GpsWizard({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].gpsPage;
   const kycOpts = DICTIONARIES[locale].chat.kycOptions;
+  const exterior = {
+    'pt-BR': { topic: 'Investir legalmente nos Estados Unidos', resident: 'Residência fiscal no Brasil', later: 'Prefiro informar depois', yes: 'Sim', no: 'Não', modality: 'Modalidade de interesse', unknown: 'Ainda não sei', direct: 'Conta ou corretora no exterior', bdr: 'BDR no Brasil', assets: 'Total de ativos no exterior em USD na data-base (se souber)', date: 'Data-base para verificar CBE anual (31 de dezembro)' },
+    en: { topic: 'Invest legally in the United States', resident: 'Tax residence in Brazil', later: 'I will answer later', yes: 'Yes', no: 'No', modality: 'Investment route', unknown: 'Not sure yet', direct: 'Foreign account or broker', bdr: 'BDR traded in Brazil', assets: 'Total foreign assets in USD on the reference date (if known)', date: 'Reference date for annual CBE (December 31)' },
+    es: { topic: 'Invertir legalmente en Estados Unidos', resident: 'Residencia fiscal en Brasil', later: 'Prefiero responder después', yes: 'Sí', no: 'No', modality: 'Modalidad de inversión', unknown: 'Aún no lo sé', direct: 'Cuenta o corredor en el exterior', bdr: 'BDR negociado en Brasil', assets: 'Activos totales en el exterior en USD en la fecha base (si sabe)', date: 'Fecha base para la CBE anual (31 de diciembre)' }
+  }[locale];
 
   const [topic, setTopic] = useState('');
+  const [resident, setResident] = useState('');
+  const [modality, setModality] = useState('');
+  const [foreignAssets, setForeignAssets] = useState('');
+  const [referenceDate, setReferenceDate] = useState('');
   const [days, setDays] = useState('');
   const [appDate, setAppDate] = useState('');
   const [kycDocs, setKycDocs] = useState<string[]>([]);
@@ -22,6 +31,9 @@ export default function GpsWizard({ locale }: { locale: Locale }) {
   const [result, setResult] = useState<RespostaPipeline | null>(null);
 
   function buildQuestion(): string {
+    if (topic === 'exterior') {
+      return `Quero investir legalmente nos Estados Unidos. Residência fiscal: ${resident || 'não informada'}. Modalidade: ${modality || 'não informada'}. Quais etapas, documentos, remessa, tributos e CBE se aplicam?`;
+    }
     if (topic === 'resgate') {
       if (locale === 'en') return days ? `Can I request a redemption after ${days} days?` : 'Can I request a redemption based on this date?';
       if (locale === 'es') return days ? `¿Puedo solicitar el rescate a los ${days} días?` : '¿Puedo solicitar el rescate según esta fecha?';
@@ -61,6 +73,9 @@ export default function GpsWizard({ locale }: { locale: Locale }) {
           pergunta: buildQuestion(),
           locale,
           contexto: {
+            residente_fiscal_br: topic === 'exterior' && resident ? resident === 'residente no Brasil' : null,
+            ativos_exterior_usd: topic === 'exterior' && foreignAssets ? Number(foreignAssets) : null,
+            data_referencia: topic === 'exterior' ? referenceDate || null : null,
             dias_desde_aplicacao: days ? Number(days) : null,
             data_aplicacao: appDate || null,
             documentos_enviados: topic === 'kyc' ? kycDocs : null,
@@ -106,12 +121,32 @@ export default function GpsWizard({ locale }: { locale: Locale }) {
             }}
           >
             <option value="">{t.topicPlaceholder}</option>
+            <option value="exterior">{exterior.topic}</option>
             {t.topics.map((tp) => (
               <option key={tp.id} value={tp.id}>
                 {tp.label}
               </option>
             ))}
           </select>
+
+          {topic === 'exterior' && <div style={{ marginTop: '1rem', display: 'grid', gap: '0.75rem' }}>
+            <label>{exterior.resident}
+              <select value={resident} onChange={(e) => setResident(e.target.value)}>
+                <option value="">{exterior.later}</option><option value="residente no Brasil">{exterior.yes}</option><option value="não residente no Brasil">{exterior.no}</option>
+              </select>
+            </label>
+            <label>{exterior.modality}
+              <select value={modality} onChange={(e) => setModality(e.target.value)}>
+                <option value="">{exterior.unknown}</option><option value="investimento direto no exterior">{exterior.direct}</option><option value="BDR negociado no Brasil">{exterior.bdr}</option>
+              </select>
+            </label>
+            <label>{exterior.assets}
+              <input type="number" min="0" value={foreignAssets} onChange={(e) => setForeignAssets(e.target.value)} />
+            </label>
+            <label>{exterior.date}
+              <input type="date" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} />
+            </label>
+          </div>}
 
           {topic === 'resgate' && (
             <div style={{ marginTop: '1rem' }}>
@@ -203,7 +238,7 @@ export default function GpsWizard({ locale }: { locale: Locale }) {
           <div style={{ marginBottom: '0.75rem' }}>
             <VerdictBadge veredito={result.veredito} degradada={result.degradada} locale={locale} />
           </div>
-          <p>{result.resposta}</p>
+          <p style={{ whiteSpace: 'pre-line' }}>{result.resposta}</p>
           {result.citacoes.map((c) => (
             <CitationCard key={c.ref} citation={c} locale={locale} />
           ))}

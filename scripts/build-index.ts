@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 
 const DOCS_DIR = path.resolve(process.cwd(), 'docs-fiction');
 const INDEX_PATH = path.resolve(process.cwd(), 'index', 'itens.json');
+const CURATED_PATH = path.resolve(process.cwd(), 'corpus', 'documents.json');
 
 const STOPWORDS_PT = new Set([
   'a', 'ao', 'aos', 'as', 'ate', 'com', 'como', 'da', 'das', 'de', 'do', 'dos',
@@ -79,7 +80,9 @@ function main(): void {
       status,
       substitui: fm.substitui ? String(fm.substitui) : null,
       ficticio: true,
-      sha256
+      sha256,
+      kind: 'fictional',
+      jurisdiction: 'Cenário fictício Glina'
     });
 
     const lines = match[2].split(/\r?\n/);
@@ -112,7 +115,43 @@ function main(): void {
         vigenciaInicio,
         vigenciaFim,
         tokens
+        ,kind: 'fictional'
       });
+    }
+  }
+
+  if (fs.existsSync(CURATED_PATH)) {
+    const curated = JSON.parse(fs.readFileSync(CURATED_PATH, 'utf8')) as Array<{
+      id: string; title: string; issuer: string; kind: 'official' | 'glina'; pillar?: string;
+      jurisdiction: string; version: string; sourceUrl: string; checkedAt: string;
+      effectiveFrom: string; effectiveTo: string | null;
+      passages: Array<{ id: string; documentId: string; page: number | null; label?: string; section?: string; text: string; textType?: 'original' | 'summary' }>;
+    }>;
+    const knownIds = new Set(documentos.map((d) => String(d.id)));
+    const knownRefs = new Set(itens.map((it) => String(it.ref)));
+    for (const doc of curated) {
+      if (!doc.id || knownIds.has(doc.id) || !['official', 'glina'].includes(doc.kind) ||
+          !/^https:\/\//.test(doc.sourceUrl) || !/^\d{4}-\d{2}-\d{2}$/.test(doc.checkedAt) ||
+          !Array.isArray(doc.passages) || doc.passages.length === 0) {
+        throw new Error(`Documento curado inválido: ${doc.id}`);
+      }
+      knownIds.add(doc.id);
+      documentos.push({ id: doc.id, titulo: doc.title, versao: doc.version, vigenciaInicio: doc.effectiveFrom,
+        vigenciaFim: doc.effectiveTo, status: 'vigente', substitui: null, ficticio: false,
+        kind: doc.kind, pillar: doc.pillar, jurisdiction: doc.jurisdiction, issuer: doc.issuer,
+        sourceUrl: doc.sourceUrl, checkedAt: doc.checkedAt });
+      for (const passage of doc.passages) {
+        if (passage.documentId !== doc.id || !passage.id || !passage.text || knownRefs.has(passage.id)) {
+          throw new Error(`Trecho curado inválido: ${passage.id}`);
+        }
+        knownRefs.add(passage.id);
+        itens.push({ ref: passage.id, documento: doc.id, versao: doc.version,
+          numero: passage.label ?? passage.id, secao: passage.section ?? passage.label ?? 'Geral',
+          texto: passage.text, remete: [], status: 'vigente', vigenciaInicio: doc.effectiveFrom,
+          vigenciaFim: doc.effectiveTo, tokens: tokenizePt(`${doc.title} ${passage.section ?? ''} ${passage.text}`),
+          kind: doc.kind, sourceUrl: doc.sourceUrl, checkedAt: doc.checkedAt,
+          page: passage.page, label: passage.label, textType: passage.textType ?? 'original' });
+      }
     }
   }
 

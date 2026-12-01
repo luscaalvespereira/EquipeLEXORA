@@ -78,17 +78,22 @@ export default function DocumentsExplorer({
           <section key={`${doc.id}@${doc.versao}`} className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
               <h2 style={{ margin: 0 }}>{doc.titulo}</h2>
+              <span className="badge">{doc.kind === 'official' ? 'Fonte oficial' : doc.kind === 'glina' ? 'Material Glina' : 'Cenário fictício'}</span>
               <span className={`badge ${doc.status === 'vigente' ? 'badge-atende' : 'badge-nao_atende'}`}>
                 v{doc.versao} · {doc.status === 'vigente' ? t.statusVigente : t.statusRevogado}
               </span>
             </div>
             <p style={{ color: '#4b5563', fontSize: '0.88rem' }}>
-              {t.validityPrefix} {doc.vigenciaInicio} {t.until} {doc.vigenciaFim ?? t.active} · SHA-256:{' '}
-              <code>{doc.sha256?.slice(0, 14)}…</code>
+              {doc.issuer && `${doc.issuer} · ${doc.jurisdiction} · `}{t.validityPrefix} {doc.vigenciaInicio} {t.until} {doc.vigenciaFim ?? t.active}
+              {doc.checkedAt && ` · consulta ${doc.checkedAt}`}
+              {doc.sha256 && <> · SHA-256: <code>{doc.sha256.slice(0, 14)}…</code></>}
             </p>
+            {doc.sourceUrl && <p><a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer">Consultar documento oficial ↗</a></p>}
             {docItems.map((it) => (
               <div key={it.ref} id={it.ref} className="citation-box">
                 <strong>{it.ref}</strong> — <em>{it.secao}</em>
+                {it.page && ` · página ${it.page}`}
+                {it.kind === 'official' && <span className="badge">{it.textType === 'summary' ? 'Resumo editorial' : 'Trecho original'}</span>}
                 <p style={{ margin: '0.3rem 0 0 0' }}>{it.texto}</p>
               </div>
             ))}

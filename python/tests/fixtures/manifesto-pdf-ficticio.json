@@ -5,6 +5,10 @@
     "issuer": "Equipe Lexora",
     "version": "teste-1",
     "sourceUrl": "https://example.org/pdf-fixture",
+    "kind": "official",
+    "jurisdiction": "Brasil",
+    "checkedAt": "2026-12-01",
+    "effectiveFrom": "2026-01-01",
     "file": "python/tests/fixtures/two_pages.pdf"
   }
 ]

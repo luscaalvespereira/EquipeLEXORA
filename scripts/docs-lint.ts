@@ -23,6 +23,7 @@ interface ParsedItem {
 }
 
 const DOCS_DIR = path.resolve(process.cwd(), 'docs-fiction');
+const CURATED_PATH = path.resolve(process.cwd(), 'corpus', 'documents.json');
 
 function toIsoDate(val: unknown): string | null {
   if (val === null || val === undefined) return null;
@@ -148,6 +149,35 @@ function main(): void {
         throw new Error(`Sobreposição de vigência em ${docId}: ${sorted[i - 1].versao} e ${sorted[i].versao}`);
       }
     }
+  }
+
+  if (fs.existsSync(CURATED_PATH)) {
+    const curated = JSON.parse(fs.readFileSync(CURATED_PATH, 'utf8')) as Array<{
+      id: string; kind: string; sourceUrl: string; checkedAt: string; effectiveFrom: string;
+      effectiveTo: string | null; jurisdiction: string;
+      passages: Array<{ id: string; documentId: string; text: string; page: number | null }>;
+    }>;
+    const ids = new Set<string>();
+    const passageIds = new Set<string>();
+    for (const doc of curated) {
+      if (!doc.id || ids.has(doc.id) || !['official', 'glina'].includes(doc.kind) ||
+          !doc.jurisdiction || !/^https:\/\//.test(doc.sourceUrl) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(doc.checkedAt) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(doc.effectiveFrom) ||
+          (doc.effectiveTo !== null && !/^\d{4}-\d{2}-\d{2}$/.test(doc.effectiveTo)) ||
+          !Array.isArray(doc.passages) || doc.passages.length === 0) {
+        throw new Error(`Documento curado inválido: ${doc.id}`);
+      }
+      ids.add(doc.id);
+      for (const passage of doc.passages) {
+        if (!passage.id || passageIds.has(passage.id) || passage.documentId !== doc.id ||
+            !passage.text || (passage.page !== null && (!Number.isInteger(passage.page) || passage.page < 1))) {
+          throw new Error(`Trecho curado inválido: ${passage.id}`);
+        }
+        passageIds.add(passage.id);
+      }
+    }
+    console.log(`corpus oficial: ${curated.length} documentos e ${passageIds.size} trechos com metadados validados.`);
   }
 
   console.log(`docs:lint OK — ${parsed.length} documentos e ${allRefs.size} itens validados sem erros.`);

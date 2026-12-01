@@ -9,6 +9,18 @@ from lexora_offline.evaluate import report, summarize, wilson  # noqa: E402
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_abc_results_contract(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "latest.json"
+            source.write_text(json.dumps({"modoExecucao": "Modo degradado offline (sem LLM_API_KEY)",
+                "resultados": [{"pipeline": "C", "totalCasos": 2, "acertos": 1,
+                    "citacoesCorretas": 1, "citaveisTotal": 1, "meanRecallAt5": 0.5,
+                    "mrrAt5": 0.5}]}), encoding="utf-8")
+            summary = report(source, base / "out")["summary"]["C"]
+            self.assertEqual(summary["accuracy"]["rate"], 0.5)
+            self.assertIsNone(summary["documentFidelity"])
+
     def test_wilson_interval_is_bounded(self):
         low, high = wilson(2, 3)
         self.assertGreaterEqual(low, 0)

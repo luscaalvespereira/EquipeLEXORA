@@ -192,6 +192,7 @@ async function main(): Promise<void> {
     executadoEm: new Date().toISOString(),
     modoExecucao,
     modelo: cfg.llmModel,
+    corpusKind: 'fictional',
     resultados: results
   };
 

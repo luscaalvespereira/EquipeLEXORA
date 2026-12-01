@@ -14,9 +14,11 @@
     "build:index": "tsx scripts/build-index.ts",
     "check:licenses": "tsx scripts/check-licenses.ts",
     "test": "vitest run",
+    "test:integration": "vitest run tests/python-index-integration.test.ts",
     "test:python": "python -m unittest discover -s python/tests -v",
     "eval": "tsx eval/run-eval.ts",
     "eval:ablation": "tsx eval/run-eval.ts --ablation"
+    ,"eval:official": "tsx eval/run-official.ts"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",

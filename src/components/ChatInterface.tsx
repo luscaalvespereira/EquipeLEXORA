@@ -180,7 +180,7 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
             <VerdictBadge veredito={resposta.veredito} degradada={resposta.degradada} locale={locale} />
           </div>
 
-          <p style={{ fontSize: '1.05rem', marginTop: 0 }}>{resposta.resposta}</p>
+          <p style={{ fontSize: '1.05rem', marginTop: 0, whiteSpace: 'pre-line' }}>{resposta.resposta}</p>
 
           {resposta.degradada && (
             <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
