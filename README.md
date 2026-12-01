@@ -2,13 +2,24 @@
 
 # Lexora Compliance — Assistente de Compliance com Fundamentação Documental
 
-> Assistente de compliance que responde em português simples usando só documentos fictícios definidos como fonte oficial. Cada resposta traz o item citado, a versão vigente e um veredito calculado por um motor de regras. Sem evidências, ele se abstém e encaminha a um humano. Inclui avaliação automatizada com métricas e testes contra prompt injection.
+> Assistente de orientação regulatória para pessoas físicas brasileiras que estudam investir no exterior. Separa fontes oficiais reais de cenários fictícios da demonstração, mostra referências verificáveis e pede dados complementares quando necessários. O encaminhamento é uma simulação, sem atendimento humano ativo.
 
 **Hacklab Glina 2026 · Desafio 07 (*Compliance que fala português*, Nível Médio)**  
 **Equipe:** Time Lexora (Lucas Alves Pereira & Allyson Aires)  
-**Versão unificada (`v0.3.0`):** fusão integral entre `EquipeLEXORA` (arquitetura neuro-simbólica Full-Stack Next.js, motor `R1–R6`, verificador `V1–V7`, fila humana `/fila`, ablação `A/B/C`) e `Lexora-AI` (GPS Regulatório `/gps` conectado ao motor real, busca na biblioteca `/documentos`, estatística Wilson 95% / `Recall@5` / `MRR@5`, guarda de payload 8 KB e pipeline Python offline de ingestão PDF via `pypdf`). Ver [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
+**Base unificada (`v0.3.0`):** contribuições de `EquipeLEXORA` (Next.js, motor `R1–R6`, verificador `V1–V7`, fila simulada `/fila`, avaliação `A/B/C`) e `Lexora-AI` (GPS `/gps`, biblioteca `/documentos`, métricas e ingestão Python via `pypdf`). A extensão atual adiciona fontes oficiais e a regra `R7-cbe-anual`. Ver [arquitetura](./docs/ARQUITETURA_UNIFICADA.md).
 **Idiomas da aplicação:** `Português (BR)` (padrão) · `English` · `Español` (seletor no cabeçalho + cookie `LEXORA_LOCALE` + expansão cross-lingual no BM25 + mensagens em `rules/regras.yaml`)  
-**Aviso:** Todo o cenário, normas, taxas e cadastros deste repositório são **100% FICTÍCIOS**, criados exclusivamente para o Hacklab Glina 2026. Não constitui parecer jurídico, consultoria financeira nem recomendação de investimento.
+**Aviso:** `docs-fiction/` contém apenas normas e taxas **fictícias**. `corpus/documents.json` contém dispositivos originais curtos de fontes **oficiais reais**, com artigo, URL e data de consulta; um trecho editorial da IN RFB está identificado como resumo. Consulte o texto integral antes de aplicar uma regra. O assistente não emite parecer jurídico, autorização de operação ou recomendação de investimento.
+
+## Evolução regulatória em desenvolvimento
+
+- Fontes institucionais em `corpus/documents.json`, distribuídas pelos pilares documentação, câmbio, estruturas e fiscal. A interface distingue trechos originais, resumo editorial e simulações, e abre a fonte original.
+- Ingestão Python de PDF/TXT gera o mesmo contrato consumido pelo gerador do índice Next.js; o teste `npm run test:integration` verifica recuperação e citação de um PDF com página e URL.
+- O GPS inclui percurso inicial para investir nos Estados Unidos, com residência fiscal, modalidade e dados opcionais para avaliar a CBE anual. A regra determinística `R7-cbe-anual` só é aplicada à data-base de 31 de dezembro quando os dados são fornecidos.
+- Perguntas reais usam recuperação BM25 sobre fontes oficiais e, quando `LLM_API_KEY` está configurada, geração estruturada sujeita a V1–V7 e citação restrita aos trechos recuperados. Sem chave ou em caso de reprovação, a resposta documental determinística permanece disponível.
+- A rota `/api/queue` exige `LEXORA_ADMIN_TOKEN`; a página `/fila` mostra apenas o aviso de simulação. Perguntas não são armazenadas nos registros da demonstração.
+- Casos oficiais de desenvolvimento em `eval/official-dev-cases.json`; conjunto independente em `eval/blind-set.json` ainda aguarda perguntas externas. Ver [validação](./docs/VALIDACAO.md) e [fontes](./docs/FONTES_OFICIAIS.md).
+
+Execute `npm run docs:lint`, `npm run build:index`, `npm test` e `npm run build` antes da entrega. O Python é uma ferramenta offline, não uma função de produção da Vercel. Avaliações A/B/C fictícias permanecem registradas sem nova execução nesta atualização.
 
 ---
 
@@ -112,6 +123,6 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 
 ## Limitações Assumidas
 
-- O corpus é fechado, pequeno e 100% fictício; métricas não generalizam para normas regulatórias reais.
+- O corpus oficial é pequeno e curado; as métricas A/B/C históricas medem apenas o corpus fictício e não generalizam para legislação real.
 - O verificador `V1–V7` confere consistência factual com os itens citados e com o motor; não substitui interpretação jurídica humana.
-- O motor cobre apenas as regras modeladas (`R1–R6`); outros temas são encaminhados à fila `/fila`.
+- O motor oficial cobre apenas `R7-cbe-anual`; temas sem base suficiente geram abstenção e a fila `/fila` é apenas simulada.

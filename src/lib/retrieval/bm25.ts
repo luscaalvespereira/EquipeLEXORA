@@ -136,6 +136,7 @@ export interface RetrieveOptions {
   dataReferencia?: string | null;
   topK?: number;
   minScore?: number;
+  corpusKind?: 'official' | 'glina' | 'fictional';
 }
 
 export function retrieveItems(opts: RetrieveOptions): {
@@ -161,6 +162,7 @@ export function retrieveItems(opts: RetrieveOptions): {
   const b = 0.75;
 
   const candidates = index.itens.filter((item) => {
+    if (opts.corpusKind && (item.kind ?? 'fictional') !== opts.corpusKind) return false;
     if (historical) {
       return dataRef < '2026-01-01' ? isItemVigenteOnDate(item, dataRef) : true;
     }
@@ -219,6 +221,7 @@ export function retrieveItems(opts: RetrieveOptions): {
       if (byRef.has(targetRef)) continue;
       const targetItem = indexByRef.get(targetRef);
       if (!targetItem) continue;
+      if (opts.corpusKind && (targetItem.kind ?? 'fictional') !== opts.corpusKind) continue;
       if (!historical && targetItem.status !== 'vigente') continue;
       byRef.set(targetRef, {
         item: targetItem,

@@ -15,6 +15,7 @@ import type {
   ResultadoVerificacao
 } from './types';
 import { verifyOutput } from './verifier/verifier';
+import { isOfficialQuestion, runOfficialGuidance } from './official';
 
 export interface RunPipelineOptions {
   pergunta: string;
@@ -91,6 +92,8 @@ function pickCitations(
     vigenciaInicio: it.vigenciaInicio,
     vigenciaFim: it.vigenciaFim,
     texto: it.texto
+    ,kind: it.kind ?? 'fictional', sourceUrl: it.sourceUrl, checkedAt: it.checkedAt,
+    page: it.page, label: it.label
   }));
 }
 
@@ -109,6 +112,10 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const cfg = getConfig(opts.pipelineOverride);
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
+
+  if (isOfficialQuestion(opts.pergunta)) {
+    return runOfficialGuidance(opts, cfg, index.itens, start);
+  }
 
   const retrieval = retrieveItems({
     pergunta: opts.pergunta,

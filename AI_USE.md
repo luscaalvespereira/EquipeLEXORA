@@ -1,5 +1,7 @@
 # Declaração de Uso de Inteligência Artificial (`AI_USE.md`)
 
+**Atualização de 01/12/2026:** a extensão com fontes oficiais usa trechos originais curtos, recuperação BM25 e, se houver chave configurada, LLM estruturado com verificação V1–V7 e restrição de citação ao conjunto recuperado. O motor determinístico prevalece para a CBE anual. Sem chave ou após falha de verificação, há resposta documental determinística. A base exige conferência humana contínua de alterações e vigência; não há resultado de modelo real ou validação independente registrado para o corpus oficial. A fila é uma simulação sem atendimento humano ativo.
+
 Em conformidade com o edital do **Hacklab Glina 2026** (Desafio 07 — *Compliance que fala português*), o **Time Lexora** declara o uso de ferramentas de Inteligência Artificial nas seguintes frentes:
 
 1. **Em tempo de execução da aplicação (Runtime):**

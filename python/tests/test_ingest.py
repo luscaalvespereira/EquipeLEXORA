@@ -33,6 +33,7 @@ class IngestTests(unittest.TestCase):
             manifest.write_text(json.dumps([{
                 "id": "pdf-fixture", "title": "PDF fictício de teste", "issuer": "Equipe Lexora",
                 "version": "teste-1", "sourceUrl": "https://example.org/pdf-fixture", "file": str(FIXTURE),
+                "kind": "official", "jurisdiction": "Brasil", "checkedAt": "2026-12-01", "effectiveFrom": "2026-01-01",
             }]), encoding="utf-8")
             result = ingest(manifest, output)
             document = json.loads(output.read_text(encoding="utf-8"))[0]
@@ -49,7 +50,8 @@ class IngestTests(unittest.TestCase):
             manifest = tmp_dir / "manifest-duplicate.json"
             output = tmp_dir / "output-duplicate.json"
             item = {"id": "duplicate", "title": "Teste", "issuer": "Equipe", "version": "1",
-                    "sourceUrl": "https://example.org", "file": str(FIXTURE)}
+                    "sourceUrl": "https://example.org", "file": str(FIXTURE),
+                    "kind": "official", "jurisdiction": "Brasil", "checkedAt": "2026-12-01", "effectiveFrom": "2026-01-01"}
             manifest.write_text(json.dumps([item, item]), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicado"):
                 ingest(manifest, output)

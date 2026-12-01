@@ -17,6 +17,8 @@ coverage/
 __pycache__/
 *.pyc
 .venv/
+reports/
+eval/resultados/official-latest.json
 
 # Sistema operacional e editores
 .DS_Store

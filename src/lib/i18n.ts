@@ -216,8 +216,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'pt-BR',
     localeName: 'Português (BR)',
     banner: {
-      prefix: 'CENÁRIO 100% FICTÍCIO (Hacklab Glina 2026 — Desafio 07):',
-      body: 'não constitui parecer jurídico, consultoria financeira nem recomendação de investimento. Não insira dados pessoais reais.'
+      prefix: 'FONTES OFICIAIS + SIMULAÇÕES IDENTIFICADAS:',
+      body: 'trechos legais reais são separados das normas fictícias de teste. Não é parecer jurídico nem recomendação de investimento. Não insira dados pessoais.'
     },
     shell: {
       subtitle: 'COMPLIANCE VERIFICÁVEL',
@@ -234,7 +234,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Assistente',
       gps: 'GPS Regulatório',
       documents: 'Documentos',
-      queue: 'Fila Humana',
+      queue: 'Fila simulada',
       eval: 'Avaliação',
       languageLabel: 'Idioma'
     },
@@ -246,12 +246,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       eyebrow: 'COMPLIANCE QUE FALA PORTUGUÊS',
       title: 'Clareza para decidir.',
       subtitle:
-        'Pergunte em português simples sobre resgates, tarifas, documentos KYC ou alterações de versão. Toda resposta traz o item citado, a vigência e o veredito calculado por código.',
+        'Entenda câmbio, remessas, documentação e obrigações de investimentos no exterior com dispositivos oficiais verificáveis. Simulações antigas continuam identificadas.',
       heroPill: 'ARQUITETURA NEURO-SIMBÓLICA',
       heroHeading: 'Uma resposta só é útil quando você pode',
       heroEmphasis: 'verificar.',
       heroBody:
-        'O motor determinístico calcula regras e prazos, o verificador V1–V7 confere lastro e números, e sem evidência o assistente se abstém e encaminha à fila humana.',
+        'Explore normas brasileiras e orientações institucionais. O assistente mostra o dispositivo original, sua fonte e o que ainda precisa ser confirmado para o seu caso.',
       heroCheck1: 'Fontes e vigências rastreáveis',
       heroCheck2: 'Verificador V1–V7 + motor R1–R6',
       sectionIndex: '01 / CONSULTA',
@@ -259,8 +259,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       sectionNote: 'Respostas com lastro documental'
     },
     chat: {
-      examplesTitle: 'Exemplos rápidos para testar:',
+      examplesTitle: 'Comece por uma dúvida regulatória:',
       examples: [
+        { label: 'Investir no exterior', pergunta: 'Como investir legalmente no exterior sendo residente fiscal no Brasil?' },
+        { label: 'Remessa internacional', pergunta: 'Posso transferir dinheiro para uma conta internacional?' },
+        { label: 'Declaração CBE', pergunta: 'Quando preciso entregar a declaração CBE?' },
+        { label: 'W-8BEN', pergunta: 'O que é o formulário W-8BEN?' },
         {
           label: 'Resgate com 20 dias',
           pergunta: 'Posso solicitar resgate com 20 dias desde a aplicação?'
@@ -303,7 +307,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       fallbackApiError: 'Erro ao processar a pergunta.',
       degradedNoticeLabel: 'Aviso de modo degradado:',
       protocolNoticePrefix: 'Protocolo registrado na',
-      queueLinkLabel: 'Fila Humana',
+      queueLinkLabel: 'Fila simulada',
       sourcesTitle: 'Fontes citadas'
     },
     verdicts: {
@@ -454,8 +458,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'en',
     localeName: 'English',
     banner: {
-      prefix: '100% FICTITIOUS SCENARIO (Hacklab Glina 2026 — Challenge 07):',
-      body: 'not legal advice, financial consulting, or investment recommendation. Do not enter real personal data.'
+      prefix: 'OFFICIAL SOURCES + LABELED SIMULATIONS:',
+      body: 'real legal excerpts are separate from fictional test rules. This is not legal advice or an investment recommendation. Do not enter personal data.'
     },
     shell: {
       subtitle: 'VERIFIABLE COMPLIANCE',
@@ -472,7 +476,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Assistant',
       gps: 'Regulatory GPS',
       documents: 'Documents',
-      queue: 'Human Queue',
+      queue: 'Demo Queue',
       eval: 'Evaluation',
       languageLabel: 'Language'
     },
@@ -484,12 +488,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       eyebrow: 'COMPLIANCE IN PLAIN LANGUAGE',
       title: 'Clarity to decide.',
       subtitle:
-        'Ask plain-language questions about redemptions, fees, KYC documents, or version changes. Every answer shows the cited item, effective period, and a code-computed verdict.',
+        'Explore exchange, transfers, documentation and foreign investment duties with verifiable official sources. Earlier simulations remain labeled.',
       heroPill: 'NEURO-SYMBOLIC ARCHITECTURE',
       heroHeading: 'An answer is only useful when you can',
       heroEmphasis: 'verify it.',
       heroBody:
-        'The deterministic engine evaluates rules and terms, the V1–V7 verifier checks citations and numbers, and without evidence the assistant abstains and escalates.',
+        'Explore Brazilian rules and institutional guidance. The assistant shows the original provision, its source and what still needs checking for your case.',
       heroCheck1: 'Traceable sources and versions',
       heroCheck2: 'V1–V7 verifier + R1–R6 engine',
       sectionIndex: '01 / QUERY',
@@ -497,8 +501,11 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       sectionNote: 'Source-backed responses'
     },
     chat: {
-      examplesTitle: 'Quick test examples:',
+      examplesTitle: 'Start with a regulatory question:',
       examples: [
+        { label: 'Invest abroad', pergunta: 'How can a Brazilian tax resident invest legally abroad?' },
+        { label: 'International transfer', pergunta: 'Can I transfer money to an international account?' },
+        { label: 'CBE filing', pergunta: 'When do I need to file the CBE declaration?' },
         {
           label: 'Redemption at 20 days',
           pergunta: 'Can I request a redemption 20 days after my investment?'
@@ -541,7 +548,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       fallbackApiError: 'Error processing your question.',
       degradedNoticeLabel: 'Degraded mode notice:',
       protocolNoticePrefix: 'Protocol logged in',
-      queueLinkLabel: 'Human Queue',
+      queueLinkLabel: 'Demo Queue',
       sourcesTitle: 'Cited sources'
     },
     verdicts: {
@@ -692,8 +699,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'es',
     localeName: 'Español',
     banner: {
-      prefix: 'ESCENARIO 100% FICTICIO (Hacklab Glina 2026 — Desafío 07):',
-      body: 'no constituye asesoramiento jurídico, consultoría financiera ni recomendación de inversión. No ingrese datos personales reales.'
+      prefix: 'FUENTES OFICIALES + SIMULACIONES IDENTIFICADAS:',
+      body: 'los textos legales reales están separados de las reglas ficticias de prueba. No es asesoramiento jurídico ni recomendación de inversión. No ingrese datos personales.'
     },
     shell: {
       subtitle: 'CUMPLIMIENTO VERIFICABLE',
@@ -710,7 +717,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Asistente',
       gps: 'GPS Regulatorio',
       documents: 'Documentos',
-      queue: 'Cola Humana',
+      queue: 'Cola simulada',
       eval: 'Evaluación',
       languageLabel: 'Idioma'
     },
@@ -722,12 +729,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       eyebrow: 'CUMPLIMIENTO EN LENGUAJE CLARO',
       title: 'Claridad para decidir.',
       subtitle:
-        'Pregunte en lenguaje sencillo sobre rescates, tarifas, documentos KYC o cambios de versión. Cada respuesta muestra el ítem citado, la vigencia y el veredicto calculado por código.',
+        'Explore cambio, transferencias, documentación y deberes de inversión exterior con fuentes oficiales verificables. Las simulaciones anteriores siguen identificadas.',
       heroPill: 'ARQUITECTURA NEURO-SIMBÓLICA',
       heroHeading: 'Una respuesta solo es útil cuando puede',
       heroEmphasis: 'verificarla.',
       heroBody:
-        'El motor determinístico calcula reglas y plazos, el verificador V1–V7 comprueba citas y números, y sin evidencia suficiente se abstiene y deriva a humano.',
+        'Explore normas brasileñas y guías institucionales. El asistente muestra la disposición original, su fuente y lo que aún debe confirmarse para su caso.',
       heroCheck1: 'Fuentes y vigencias trazables',
       heroCheck2: 'Verificador V1–V7 + motor R1–R6',
       sectionIndex: '01 / CONSULTA',
@@ -735,8 +742,11 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       sectionNote: 'Respuestas con respaldo documental'
     },
     chat: {
-      examplesTitle: 'Ejemplos rápidos para probar:',
+      examplesTitle: 'Empiece con una duda regulatoria:',
       examples: [
+        { label: 'Invertir en el exterior', pergunta: '¿Cómo puede un residente fiscal en Brasil invertir legalmente en el exterior?' },
+        { label: 'Transferencia internacional', pergunta: '¿Puedo transferir dinero a una cuenta internacional?' },
+        { label: 'Declaración CBE', pergunta: '¿Cuándo debo presentar la declaración CBE?' },
         {
           label: 'Rescate a los 20 días',
           pergunta: '¿Puedo solicitar el rescate a los 20 días desde la inversión?'
@@ -779,7 +789,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       fallbackApiError: 'Error al procesar la pregunta.',
       degradedNoticeLabel: 'Aviso de modo degradado:',
       protocolNoticePrefix: 'Protocolo registrado en la',
-      queueLinkLabel: 'Cola Humana',
+      queueLinkLabel: 'Cola simulada',
       sourcesTitle: 'Fuentes citadas'
     },
     verdicts: {

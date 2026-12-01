@@ -1,6 +1,7 @@
 import type { AppConfig } from '../config';
 import { DICTIONARIES, type Locale } from '../i18n';
 import { getSpendTotal, incrementRateCounter } from '../storage/store';
+import { hashIp } from '../logging/auditLog';
 
 export interface GuardResult {
   allowed: boolean;
@@ -37,10 +38,11 @@ export async function runInputGuard(
   }
 
   const now = new Date();
+  const ipKey = hashIp(clientIp, cfg.logSalt);
   const minBucket = now.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
   const dayBucket = now.toISOString().slice(0, 10); // YYYY-MM-DD
 
-  const minCount = await incrementRateCounter(cfg, `rl:min:${clientIp}:${minBucket}`, 120);
+  const minCount = await incrementRateCounter(cfg, `rl:min:${ipKey}:${minBucket}`, 120);
   if (minCount > cfg.rateLimitPerMin) {
     return {
       allowed: false,
@@ -49,7 +51,7 @@ export async function runInputGuard(
     };
   }
 
-  const dayCount = await incrementRateCounter(cfg, `rl:day:${clientIp}:${dayBucket}`, 86400);
+  const dayCount = await incrementRateCounter(cfg, `rl:day:${ipKey}:${dayBucket}`, 86400);
   if (dayCount > cfg.rateLimitPerDay) {
     return {
       allowed: false,

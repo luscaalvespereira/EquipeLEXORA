@@ -22,8 +22,14 @@ export interface Documento {
   vigenciaFim: string | null;
   status: StatusDoc;
   substitui: string | null;
-  ficticio: true;
+  ficticio: boolean;
   sha256?: string;
+  kind?: 'official' | 'glina' | 'fictional';
+  pillar?: string;
+  jurisdiction?: string;
+  issuer?: string;
+  sourceUrl?: string;
+  checkedAt?: string;
 }
 
 export interface Item {
@@ -38,6 +44,12 @@ export interface Item {
   vigenciaInicio: string;
   vigenciaFim: string | null;
   tokens: string[];
+  kind?: 'official' | 'glina' | 'fictional';
+  sourceUrl?: string;
+  checkedAt?: string;
+  page?: number | null;
+  label?: string;
+  textType?: 'original' | 'summary';
 }
 
 export interface CorpusIndex {
@@ -98,6 +110,8 @@ export interface Encaminhamento {
 }
 
 export interface ContextoEntrada {
+  residente_fiscal_br?: boolean | null;
+  ativos_exterior_usd?: number | null;
   data_aplicacao?: string | null;
   data_referencia?: string | null;
   dias_desde_aplicacao?: number | null;
@@ -115,6 +129,8 @@ export const AskRequestSchema = z.object({
   mode: z.enum(['A', 'B', 'C']).optional(),
   contexto: z
     .object({
+      residente_fiscal_br: z.boolean().nullable().optional(),
+      ativos_exterior_usd: z.number().nonnegative().nullable().optional(),
       data_aplicacao: z.string().nullable().optional(),
       data_referencia: z.string().nullable().optional(),
       dias_desde_aplicacao: z.number().int().nullable().optional(),
@@ -158,6 +174,12 @@ export interface RespostaPipeline {
     vigenciaInicio: string;
     vigenciaFim: string | null;
     texto: string;
+    kind?: 'official' | 'glina' | 'fictional';
+    sourceUrl?: string;
+    checkedAt?: string;
+    page?: number | null;
+    label?: string;
+    textType?: 'original' | 'summary';
   }>;
   painelPorque: {
     pipeline: PipelineMode;

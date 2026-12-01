@@ -25,7 +25,7 @@ export async function createForwardingRecord(
   const record: Encaminhamento = {
     protocolo,
     criadoEm: new Date().toISOString(),
-    pergunta: maskSensitiveData(pergunta).slice(0, 500),
+    pergunta: '[pergunta não armazenada na demonstração]',
     motivo,
     itensConsultados,
     categoriaSugerida
@@ -43,7 +43,7 @@ export async function recordAuditLog(
   const log: RegistroLog = {
     id: crypto.randomUUID(),
     timestamp: new Date().toISOString(),
-    perguntaNormalizada: maskSensitiveData(rawQuestion).slice(0, 500),
+    perguntaNormalizada: '[pergunta não armazenada na demonstração]',
     ipHash: hashIp(clientIp, cfg.logSalt),
     ...entry
   };

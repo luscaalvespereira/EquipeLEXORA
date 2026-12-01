@@ -1,4 +1,39 @@
 regras:
+  - id: R7-cbe-anual
+    descricao: Enquadramento na CBE anual na data-base de 31 de dezembro, conforme orientação do Banco Central consultada em 2026-12-01.
+    fonte:
+      documento: bcb_cbe
+      versao: "2026-12-01"
+      item: "1"
+      ref: bcb_cbe-p1
+    vigencia:
+      inicio: "2026-12-01"
+      fim: null
+    entradas:
+      - nome: residente_fiscal_br
+        tipo: booleano
+        obrigatoria: true
+      - nome: ativos_exterior_usd
+        tipo: numero
+        obrigatoria: true
+        min: 0
+      - nome: data_referencia
+        tipo: data
+        obrigatoria: true
+    calculos: []
+    condicao: "residente_fiscal_br == true and ativos_exterior_usd >= 1000000"
+    mensagens:
+      atende: "Para a data-base de 31 de dezembro informada, o valor total informado alcança o patamar da CBE anual. Confira o prazo de entrega no Banco Central (bcb_cbe-p1)."
+      nao_atende: "Com os dados informados para 31 de dezembro, não foi identificado enquadramento na CBE anual. Isso não elimina deveres perante a Receita Federal (bcb_cbe-p1)."
+      faltam_dados: "Para verificar a CBE anual, informe residência fiscal no Brasil, valor total de ativos no exterior em dólares na data-base e a data de 31 de dezembro."
+    mensagens_en:
+      atende: "For the reported December 31 reference date, the reported amount meets the annual CBE threshold. Confirm the filing window with Brazil's Central Bank (bcb_cbe-p1)."
+      nao_atende: "The reported data do not indicate an annual CBE filing requirement. Tax return duties may still apply (bcb_cbe-p1)."
+      faltam_dados: "Provide Brazilian tax residency, total foreign assets in USD and the December 31 reference date to assess annual CBE."
+    mensagens_es:
+      atende: "Para la fecha base del 31 de diciembre informada, el monto alcanza el umbral de la CBE anual. Confirme el plazo en el Banco Central (bcb_cbe-p1)."
+      nao_atende: "Los datos informados no indican obligación de CBE anual. Pueden existir obligaciones ante la Receita Federal (bcb_cbe-p1)."
+      faltam_dados: "Informe residencia fiscal en Brasil, activos totales en el exterior en USD y fecha base del 31 de diciembre para evaluar la CBE anual."
   - id: R1-resgate
     descricao: Resgate permitido a partir do 30º dia corrido contado da aplicação (versão vigente 2.0).
     fonte:
