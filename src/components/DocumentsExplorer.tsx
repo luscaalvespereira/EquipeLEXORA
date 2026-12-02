@@ -40,21 +40,21 @@ export default function DocumentsExplorer({
     <div>
       <div className="stat-row">
         <div className="stat">
-          <BookOpen size={20} color="#286b4d" />
+          <BookOpen size={20} color="#a0805a" />
           <div>
             <strong>{documentos.length}</strong>
             <span>{t.totalDocsLabel}</span>
           </div>
         </div>
         <div className="stat">
-          <FileSearch size={20} color="#286b4d" />
+          <FileSearch size={20} color="#a0805a" />
           <div>
             <strong>{itens.length}</strong>
             <span>{t.totalItemsLabel}</span>
           </div>
         </div>
         <div className="stat">
-          <ShieldCheck size={20} color="#286b4d" />
+          <ShieldCheck size={20} color="#a0805a" />
           <div>
             <strong>{t.corpusStatusActive}</strong>
             <span>{t.corpusStatusTitle}</span>
