@@ -2,8 +2,10 @@
 
 import { BookOpen, FileSearch, Search, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { Documento, Item } from '@/lib/types';
+import SafeExternalLink from './SafeExternalLink';
 
 export default function DocumentsExplorer({
   locale,
@@ -88,7 +90,19 @@ export default function DocumentsExplorer({
               {doc.checkedAt && ` · consulta ${doc.checkedAt}`}
               {doc.sha256 && <> · SHA-256: <code>{doc.sha256.slice(0, 14)}…</code></>}
             </p>
-            {doc.sourceUrl && <p><a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer">Consultar documento oficial ↗</a></p>}
+            {doc.sourceUrl && (
+              <p>
+                {LEXORA_FEATURES.safeExternalLinks ? (
+                  <SafeExternalLink href={doc.sourceUrl} orgaoOficial={doc.issuer || doc.titulo}>
+                    Consultar documento oficial
+                  </SafeExternalLink>
+                ) : (
+                  <a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Consultar documento oficial ↗
+                  </a>
+                )}
+              </p>
+            )}
             {docItems.map((it) => (
               <div key={it.ref} id={it.ref} className="citation-box">
                 <strong>{it.ref}</strong> — <em>{it.secao}</em>
