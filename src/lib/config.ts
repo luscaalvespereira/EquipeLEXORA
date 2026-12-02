@@ -27,15 +27,31 @@ function parseNum(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function inferProviderFromKey(apiKey: string): LlmProvider {
+  if (/^(AQ\.|AIza)/.test(apiKey)) return 'gemini';
+  if (apiKey.startsWith('gsk_')) return 'groq';
+  if (apiKey.startsWith('sk-ant-')) return 'anthropic';
+  return 'openai';
+}
+
+function defaultModelForProvider(provider: LlmProvider): string {
+  if (provider === 'gemini') return 'gemini-3.5-flash-lite';
+  if (provider === 'groq') return 'llama-3.3-70b-versatile';
+  if (provider === 'anthropic') return 'claude-3-5-haiku-latest';
+  return 'gpt-4o-mini';
+}
+
 export function getConfig(overridePipeline?: PipelineMode): AppConfig {
-  const rawProvider = (process.env.LLM_PROVIDER ?? 'openai').toLowerCase();
+  const llmApiKey = process.env.LLM_API_KEY?.trim() || '';
+  const rawProvider = process.env.LLM_PROVIDER?.trim().toLowerCase();
   const llmProvider: LlmProvider =
     rawProvider === 'groq' ||
     rawProvider === 'gemini' ||
     rawProvider === 'anthropic' ||
-    rawProvider === 'openai-compatible'
+    rawProvider === 'openai-compatible' ||
+    rawProvider === 'openai'
       ? rawProvider
-      : 'openai';
+      : inferProviderFromKey(llmApiKey);
 
   const rawPipeline = (overridePipeline ?? process.env.PIPELINE ?? 'C').toUpperCase();
   const pipeline: PipelineMode = rawPipeline === 'A' || rawPipeline === 'B' ? rawPipeline : 'C';
@@ -43,11 +59,11 @@ export function getConfig(overridePipeline?: PipelineMode): AppConfig {
   return {
     productName: process.env.NEXT_PUBLIC_PRODUCT_NAME?.trim() || 'Lexora Compliance',
     llmProvider,
-    llmApiKey: process.env.LLM_API_KEY?.trim() || '',
-    llmModel: process.env.LLM_MODEL?.trim() || 'gpt-4o-mini',
+    llmApiKey,
+    llmModel: process.env.LLM_MODEL?.trim() || defaultModelForProvider(llmProvider),
     llmBaseUrl: process.env.LLM_BASE_URL?.trim() || '',
-    llmMaxTokens: parseNum(process.env.LLM_MAX_TOKENS, 600),
-    llmSpendCapUsd: parseNum(process.env.LLM_SPEND_CAP_USD, 20),
+    llmMaxTokens: parseNum(process.env.LLM_MAX_TOKENS, 1024),
+    llmSpendCapUsd: parseNum(process.env.LLM_SPEND_CAP_USD, 5),
     requestTimeoutMs: parseNum(process.env.REQUEST_TIMEOUT_MS, 8000),
     pipeline,
     retrievalTopK: parseNum(process.env.RETRIEVAL_TOP_K, 6),

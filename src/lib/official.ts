@@ -109,23 +109,19 @@ export function isOfficialQuestion(question: string): boolean {
 }
 
 function refsForTopic(q: string): string[] {
-  if (/suitability|perfil (?:do )?investidor|adequa[cç][aã]o ao perfil/i.test(q)) return ['res_cvm_30_2021-p1', 'res_cvm_30_2021-p2'];
-  if (/14\.?286/i.test(q)) return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'res_bcb_277_2022-p1'];
-  if (/14\.?754|preju[ií]zo|compensa[cç][aã]o/i.test(q)) return ['lei_14754_2023-p1', 'lei_14754_2023-p2', 'rfb_perguntas_exterior_2024-p1', 'in_rfb_2180_2024-p1'];
+  if (/telefone|suporte|contato|n[uú]mero/i.test(q)) return [];
   if (/investir legalmente|invest legally|invertir legalmente|como se eu fosse iniciante|passos para investir/i.test(q)) {
     if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
-    return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'circ_bcb_3978_2020-p1',
-      'lei_14754_2023-p1', 'bcb_cbe-p1'];
+    return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1'];
   }
-  if (/\bcbe\b|capitais brasileiros no exterior|declarar ao banco central|us\$\s*\d/i.test(q)) return ['bcb_cbe-p1', 'bcb_cbe-p2', 'res_bcb_279_2022-p1'];
-  if (/telefone|suporte|contato|n[uú]mero/i.test(q)) return [];
-  if (/corretora|institui[cç][aã]o autorizada|autoriza[cç][aã]o do banco central/i.test(q)) return ['lei_14286_2021-p1', 'res_bcb_277_2022-p1'];
-  if (/w-?8ben|irs/i.test(q)) return ['irs_w8ben-p1'];
-  if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
-  if (/imposto|tribut|declarar|declara[cç][aã]o|perdas|rendimentos|obriga[cç][aã]o tribut[aá]ria/i.test(q)) return ['lei_14754_2023-p1', 'rfb_perguntas_exterior_2024-p1', 'lei_14754_2023-p2', 'in_rfb_2180_2024-p1'];
-  if (/origem|document|cadastro|kyc|lavagem|compliance/i.test(q)) return ['circ_bcb_3978_2020-p1', 'lei_9613_1998-p1'];
-  if (/remessa|c[aâ]mbio|iof|spread|conta internacional/i.test(q)) return ['lei_14286_2021-p1', 'res_bcb_277_2022-p1'];
   if (/norma antiga|norma vigente/i.test(q)) return ['lei_14286_2021-p1', 'lei_14754_2023-p1'];
+  const skill = resolveComplianceSkill(q);
+  if (skill) {
+    if (skill.id === 'estruturas-bdr-w8ben') {
+      return /w-?8ben|\birs\b/i.test(q) ? ['irs_w8ben-p1'] : ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
+    }
+    return [...skill.fontesPermitidas];
+  }
   return ['lei_14286_2021-p1', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1', 'irs_w8ben-p1'];
 }
 
