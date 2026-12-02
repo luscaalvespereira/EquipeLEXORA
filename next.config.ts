@@ -2,11 +2,12 @@ import type { NextConfig } from 'next';
 
 const cspHeader = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vlibras.gov.br https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https://vlibras.gov.br https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob: https://vlibras.gov.br https://cdn.jsdelivr.net",
+  "font-src 'self' data: https://vlibras.gov.br https://cdn.jsdelivr.net",
+  "connect-src 'self' https://vlibras.gov.br https://cdn.jsdelivr.net https://dicionario2.vlibras.gov.br https://traducao2.vlibras.gov.br",
+  "worker-src 'self' blob: https://vlibras.gov.br",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'"
@@ -16,11 +17,15 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true
   },
+  typescript: {
+    ignoreBuildErrors: false
+  },
   outputFileTracingIncludes: {
     '/**': [
       './index/**/*',
       './rules/**/*',
       './docs-fiction/**/*',
+      './corpus/**/*',
       './eval/resultados/**/*'
     ]
   },

@@ -1,0 +1,46 @@
+name: Lexora CI — Verificacao Anti-Quebra Vercel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-build:
+    name: Esteira Cumulativa (Partes 1 a 10)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 20 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 3. Instalar dependencias exatas
+        run: npm ci
+
+      - name: 4. Parte 1 — Validar base documental (docs:lint)
+        run: npm run docs:lint
+
+      - name: 5. Parte 2 — Gerar indice BM25 (build:index)
+        run: npm run build:index
+
+      - name: 6. Parte 8 — Auditar licencas Zero-Copyleft (check:licenses)
+        run: npm run check:licenses
+
+      - name: 7. Parte 8 — Checar tipagem estrita TypeScript (typecheck)
+        run: npm run typecheck
+
+      - name: 8. Partes 3 a 7 — Bateria de testes Vitest (npm test)
+        run: npm test
+
+      - name: 9. Parte 10 — Avaliacao estatistica e ablacao (eval:ablation + eval:official)
+        run: npm run eval:ablation && npm run eval:official
+
+      - name: 10. Parte 9 — Build de producao Next.js (npm run build)
+        run: npm run build
