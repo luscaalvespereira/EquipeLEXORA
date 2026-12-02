@@ -1,6 +1,6 @@
 import type { PipelineMode } from './types';
 
-export type LlmProvider = 'openai' | 'gemini' | 'anthropic' | 'openai-compatible';
+export type LlmProvider = 'openai' | 'groq' | 'gemini' | 'anthropic' | 'openai-compatible';
 
 export interface AppConfig {
   productName: string;
@@ -30,7 +30,10 @@ function parseNum(value: string | undefined, fallback: number): number {
 export function getConfig(overridePipeline?: PipelineMode): AppConfig {
   const rawProvider = (process.env.LLM_PROVIDER ?? 'openai').toLowerCase();
   const llmProvider: LlmProvider =
-    rawProvider === 'gemini' || rawProvider === 'anthropic' || rawProvider === 'openai-compatible'
+    rawProvider === 'groq' ||
+    rawProvider === 'gemini' ||
+    rawProvider === 'anthropic' ||
+    rawProvider === 'openai-compatible'
       ? rawProvider
       : 'openai';
 

@@ -1,22 +1,59 @@
 'use client';
 
+import { ClipboardPaste, Cpu, Settings2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { RespostaPipeline } from '@/lib/types';
+import CameraCapture, {
+  type CapturedImageMeta,
+  compressImageToVolatileMemory
+} from './CameraCapture';
 import CitationCard from './CitationCard';
+import LinaAvatar, { pickLinaPose } from './LinaAvatar';
+import LinaGlossaryCard from './LinaGlossaryCard';
 import VerdictBadge from './VerdictBadge';
+import VoiceInput from './VoiceInput';
 import WhyPanel from './WhyPanel';
+
+type ByomMode = 'native' | 'groq' | 'gemini' | 'openai' | 'anthropic';
 
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
   const [pergunta, setPergunta] = useState('');
   const [showContext, setShowContext] = useState(false);
+  const [showByom, setShowByom] = useState(false);
+  const [byomMode, setByomMode] = useState<ByomMode>('native');
+  const [byomKey, setByomKey] = useState('');
+  const [capturedImage, setCapturedImage] = useState<CapturedImageMeta | null>(null);
   const [dataAplicacao, setDataAplicacao] = useState('');
   const [kycDocs, setKycDocs] = useState<string[]>([]);
   const [bloqueioJudicial, setBloqueioJudicial] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [resposta, setResposta] = useState<RespostaPipeline | null>(null);
+
+  async function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    if (!LEXORA_FEATURES.cameraAndPrintInput) return;
+    const items = event.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (item && item.type.startsWith('image/')) {
+        event.preventDefault();
+        const blob = item.getAsFile();
+        if (blob) {
+          try {
+            const meta = await compressImageToVolatileMemory(blob, 'clipboard');
+            setCapturedImage(meta);
+          } catch {
+            // Ignora falha de leitura da imagem da área de transferência
+          }
+        }
+        return;
+      }
+    }
+  }
 
   async function submitQuestion(textToSend?: string, overrideDocs?: string[]) {
     const q = (textToSend ?? pergunta).trim();
@@ -29,11 +66,16 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
     setErro(null);
 
     const docsToSend = overrideDocs ?? (kycDocs.length > 0 ? kycDocs : undefined);
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (byomMode !== 'native' && byomKey.trim()) {
+      headers['x-lexora-byom-provider'] = byomMode;
+      headers['x-lexora-byom-key'] = byomKey.trim();
+    }
 
     try {
       const res = await fetch('/api/ask', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           pergunta: q,
           locale,
@@ -50,6 +92,8 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         setErro(data.error ?? t.fallbackApiError);
       } else {
         setResposta(data);
+        // Privacidade LGPD por design: descarta imagem em memória volátil após consulta
+        setCapturedImage(null);
       }
     } catch {
       setErro(t.networkError);
@@ -62,10 +106,23 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
     setKycDocs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
+  const linaPose = resposta
+    ? pickLinaPose(resposta.veredito, resposta.encaminharHumano, resposta.intencao)
+    : 'ola';
+
   return (
     <div>
       <div className="card">
-        <p style={{ marginTop: 0, fontWeight: 600 }}>{t.examplesTitle}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '0.85rem' }}>
+          {LEXORA_FEATURES.linaMascot && <LinaAvatar pose="ola" size={62} />}
+          <div>
+            <p style={{ margin: 0, fontWeight: 700, color: 'var(--ink)' }}>{t.examplesTitle}</p>
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: 'var(--muted)' }}>
+              Motor determinístico autônomo ativo (1–2 ms · custo R$ 0) — aceita texto, voz (PT/EN/ES), foto da câmera ou print via Ctrl+V.
+            </p>
+          </div>
+        </div>
+
         <div className="examples-grid">
           {t.examples.map((ex) => (
             <button
@@ -103,8 +160,121 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
             maxLength={500}
             value={pergunta}
             onChange={(e) => setPergunta(e.target.value)}
+            onPaste={(e) => void handlePaste(e)}
             placeholder={t.placeholder}
           />
+
+          <div className="input-toolbar">
+            {LEXORA_FEATURES.voiceInput && (
+              <VoiceInput
+                locale={locale}
+                onTranscript={(spoken) =>
+                  setPergunta((prev) => `${prev ? `${prev} ` : ''}${spoken}`.slice(0, 500))
+                }
+              />
+            )}
+            {LEXORA_FEATURES.cameraAndPrintInput && (
+              <>
+                <CameraCapture
+                  locale={locale}
+                  onCapture={(meta) => {
+                    setCapturedImage(meta);
+                    if (!pergunta.trim()) {
+                      setPergunta(
+                        'Verifique este documento fotografado contra as regras vigentes de carência e cadastro (KYC).'
+                      );
+                    }
+                  }}
+                />
+                <span className="tool-chip" style={{ cursor: 'default' }} title="Cole um print com Ctrl+V diretamente na caixa de texto">
+                  <ClipboardPaste size={15} />
+                  <span>Colar print (Ctrl+V)</span>
+                </span>
+              </>
+            )}
+            {LEXORA_FEATURES.byomSelector && (
+              <button
+                type="button"
+                className={`tool-chip ${showByom ? 'tool-chip-active' : ''}`}
+                onClick={() => setShowByom((v) => !v)}
+                title="Motor nativo gratuito por padrão; opcionalmente conecte sua própria IA"
+              >
+                <Settings2 size={15} />
+                <span>{byomMode === 'native' ? 'Motor Nativo (Grátis)' : `IA: ${byomMode.toUpperCase()}`}</span>
+              </button>
+            )}
+          </div>
+
+          {capturedImage && (
+            <div className="capture-preview">
+              <img
+                src={capturedImage.previewUrl}
+                alt="Captura em memória volátil"
+                style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6 }}
+              />
+              <div style={{ flex: 1 }}>
+                <strong>
+                  {capturedImage.source === 'camera' ? 'Foto capturada pela câmera' : 'Print colado da área de transferência'}
+                </strong>
+                <div style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>
+                  Comprimida em memória volátil ({capturedImage.width}×{capturedImage.height}px · {capturedImage.sizeKb} KB &lt; 150 KB). Descartada automaticamente após o envio (LGPD).
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setCapturedImage(null)}
+                aria-label="Remover imagem capturada"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          )}
+
+          {showByom && (
+            <div className="byom-panel">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 6 }}>
+                <Cpu size={15} />
+                <span>Soberania de IA — Padrão Autônomo ou Traga sua Própria IA (Opcional)</span>
+              </div>
+              <p style={{ margin: '0 0 8px 0', color: 'var(--muted)', fontSize: '0.82rem' }}>
+                O Lexora funciona 100% sozinho sem chave externa. Se desejar, escolha um provedor apenas para redação; o cálculo das regras e o verificador V1–V7 permanecem determinísticos no servidor e sua chave nunca é salva.
+              </p>
+              <div className="grid-2">
+                <div>
+                  <label htmlFor="byom-provider" style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
+                    Motor ativo
+                  </label>
+                  <select
+                    id="byom-provider"
+                    value={byomMode}
+                    onChange={(e) => setByomMode(e.target.value as ByomMode)}
+                  >
+                    <option value="native">Nativo Lexora (Autônomo · 1–2 ms · R$ 0)</option>
+                    <option value="groq">Groq (Llama 3.3 70B)</option>
+                    <option value="gemini">Google Gemini</option>
+                    <option value="openai">OpenAI (GPT)</option>
+                    <option value="anthropic">Anthropic (Claude)</option>
+                  </select>
+                </div>
+                {byomMode !== 'native' && (
+                  <div>
+                    <label htmlFor="byom-key" style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
+                      Chave de API (somente nesta sessão)
+                    </label>
+                    <input
+                      id="byom-key"
+                      type="password"
+                      autoComplete="off"
+                      placeholder="Cole sua chave temporária..."
+                      value={byomKey}
+                      onChange={(e) => setByomKey(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="meta-row">
             <span>
@@ -176,11 +346,15 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
 
       {resposta && (
         <section className="card" aria-live="polite">
-          <div style={{ marginBottom: '0.75rem' }}>
-            <VerdictBadge veredito={resposta.veredito} degradada={resposta.degradada} locale={locale} />
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '0.75rem' }}>
+            {LEXORA_FEATURES.linaMascot && <LinaAvatar pose={linaPose} size={72} />}
+            <div style={{ flex: 1 }}>
+              <div style={{ marginBottom: '0.6rem' }}>
+                <VerdictBadge veredito={resposta.veredito} degradada={resposta.degradada} locale={locale} />
+              </div>
+              <p style={{ fontSize: '1.05rem', margin: 0, whiteSpace: 'pre-line' }}>{resposta.resposta}</p>
+            </div>
           </div>
-
-          <p style={{ fontSize: '1.05rem', marginTop: 0, whiteSpace: 'pre-line' }}>{resposta.resposta}</p>
 
           {resposta.degradada && (
             <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
@@ -193,6 +367,10 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
               {t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>:{' '}
               <code>{resposta.protocoloEncaminhamento}</code>.
             </p>
+          )}
+
+          {LEXORA_FEATURES.linaGlossary && (
+            <LinaGlossaryCard text={`${pergunta} ${resposta.resposta}`} locale={locale} />
           )}
 
           {resposta.citacoes.length > 0 && (

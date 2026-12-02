@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getConfig } from '@/lib/config';
+import { getConfig, type LlmProvider } from '@/lib/config';
 import { DICTIONARIES, LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n';
 import { runPipeline } from '@/lib/pipeline';
 import { runInputGuard } from '@/lib/security/guard';
@@ -91,13 +91,25 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const rawByomProvider = req.headers.get('x-lexora-byom-provider')?.trim().toLowerCase();
+  const rawByomKey = req.headers.get('x-lexora-byom-key')?.trim();
+  const validByomProviders: LlmProvider[] = ['groq', 'gemini', 'openai', 'anthropic'];
+  const byomOverride =
+    rawByomProvider &&
+    rawByomKey &&
+    rawByomKey.length <= 256 &&
+    validByomProviders.includes(rawByomProvider as LlmProvider)
+      ? { provider: rawByomProvider as LlmProvider, apiKey: rawByomKey }
+      : undefined;
+
   const result = await runPipeline({
     pergunta: guard.normalizedQuestion ?? parsed.data.pergunta,
     contexto: parsed.data.contexto,
     locale,
     pipelineOverride: requestedMode,
     clientIp,
-    spendCapExceeded: guard.spendCapExceeded
+    spendCapExceeded: guard.spendCapExceeded,
+    byomOverride
   });
 
   return NextResponse.json(result, { status: 200 });

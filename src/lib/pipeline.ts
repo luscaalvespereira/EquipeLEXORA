@@ -1,4 +1,4 @@
-import { getConfig } from './config';
+import { getConfig, type LlmProvider } from './config';
 import { DICTIONARIES, type Locale } from './i18n';
 import { callLlmStructured } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
@@ -25,6 +25,11 @@ export interface RunPipelineOptions {
   pipelineOverride?: PipelineMode;
   spendCapExceeded?: boolean;
   skipLog?: boolean;
+  byomOverride?: {
+    provider: LlmProvider;
+    apiKey: string;
+    model?: string;
+  };
 }
 
 function selectRuleResult(
@@ -109,7 +114,24 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const start = Date.now();
   const locale: Locale = opts.locale ?? 'pt-BR';
   const dict = DICTIONARIES[locale].backend;
-  const cfg = getConfig(opts.pipelineOverride);
+  const baseCfg = getConfig(opts.pipelineOverride);
+  const cfg =
+    opts.byomOverride && opts.byomOverride.apiKey.trim().length > 0
+      ? {
+          ...baseCfg,
+          llmProvider: opts.byomOverride.provider,
+          llmApiKey: opts.byomOverride.apiKey.trim(),
+          llmModel:
+            opts.byomOverride.model?.trim() ||
+            (opts.byomOverride.provider === 'groq'
+              ? 'llama-3.3-70b-versatile'
+              : opts.byomOverride.provider === 'gemini'
+                ? 'gemini-2.5-flash'
+                : opts.byomOverride.provider === 'anthropic'
+                  ? 'claude-3-5-haiku-latest'
+                  : 'gpt-4o-mini')
+        }
+      : baseCfg;
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
 

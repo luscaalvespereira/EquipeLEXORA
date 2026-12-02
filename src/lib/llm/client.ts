@@ -72,9 +72,16 @@ async function invokeProvider(
     }
 
     const baseUrl =
-      cfg.llmProvider === 'openai-compatible' && cfg.llmBaseUrl
-        ? cfg.llmBaseUrl.replace(/\/$/, '')
-        : 'https://api.openai.com/v1';
+      cfg.llmProvider === 'groq'
+        ? 'https://api.groq.com/openai/v1'
+        : cfg.llmProvider === 'openai-compatible' && cfg.llmBaseUrl
+          ? cfg.llmBaseUrl.replace(/\/$/, '')
+          : 'https://api.openai.com/v1';
+
+    const modelName =
+      cfg.llmProvider === 'groq' && (!cfg.llmModel || cfg.llmModel === 'gpt-4o-mini')
+        ? 'llama-3.3-70b-versatile'
+        : cfg.llmModel;
 
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
@@ -84,7 +91,7 @@ async function invokeProvider(
       },
       signal: controller.signal,
       body: JSON.stringify({
-        model: cfg.llmModel,
+        model: modelName,
         temperature: 0,
         max_tokens: cfg.llmMaxTokens,
         response_format: { type: 'json_object' },
