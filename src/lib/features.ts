@@ -19,5 +19,7 @@ export const LEXORA_FEATURES = {
   /** Ativa captura direta de câmera (mobile) e colar print Ctrl+V (desktop) */
   cameraAndPrintInput: true,
   /** Exibe o seletor opcional "Traga sua Própria IA" (BYOM) no chat */
-  byomSelector: true
+  byomSelector: true,
+  /** Exibe os créditos da equipe (fotos, GitHub e LinkedIn) no rodapé */
+  teamCredits: true
 } as const;

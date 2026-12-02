@@ -4,14 +4,31 @@ import {
   BookOpen,
   ChartNoAxesCombined,
   ChevronRight,
+  ExternalLink,
   FileSearch,
   GitBranch,
   Inbox
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import LanguageSwitcher from './LanguageSwitcher';
+
+const TEAM_MEMBERS = [
+  {
+    name: 'Lucas Alves Pereira',
+    photo: '/team/lucas.png',
+    github: 'https://github.com/luscaalvespereira',
+    linkedin: 'https://www.linkedin.com/in/luscaalvespereira'
+  },
+  {
+    name: 'Allyson Aires Pimentel da Silva',
+    photo: '/team/allyson.png',
+    github: 'https://github.com/trojanorte',
+    linkedin: 'https://www.linkedin.com/in/allyson-aires-a6a432122'
+  }
+] as const;
 
 export default function AppShell({
   locale,
@@ -112,7 +129,40 @@ export default function AppShell({
           <main className="content">{children}</main>
 
           <footer className="site-footer">
-            {t.footer.tagline} · <span>{t.footer.versionLabel}</span>
+            {LEXORA_FEATURES.teamCredits && (
+              <div className="team-credits" aria-label="Créditos do Time Lexora">
+                <span className="team-credits-label">Desenvolvido pelo Time Lexora · Hacklab Glina 2026</span>
+                <div className="team-credits-grid">
+                  {TEAM_MEMBERS.map((member) => (
+                    <div key={member.github} className="team-card">
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        width={42}
+                        height={42}
+                        loading="lazy"
+                        className="team-photo"
+                      />
+                      <div className="team-info">
+                        <strong>{member.name}</strong>
+                        <div className="team-links">
+                          <a href={member.github} target="_blank" rel="noopener noreferrer">
+                            GitHub <ExternalLink size={11} aria-hidden="true" />
+                          </a>
+                          <span>·</span>
+                          <a href={member.linkedin} target="_blank" rel="noopener noreferrer">
+                            LinkedIn <ExternalLink size={11} aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="footer-tagline">
+              {t.footer.tagline} · <span>{t.footer.versionLabel}</span>
+            </div>
           </footer>
         </div>
       </div>
