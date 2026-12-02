@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardPaste, Cpu, Settings2, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Cpu, History, Settings2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
@@ -21,9 +21,24 @@ type ByomMode = 'native' | 'groq' | 'gemini' | 'openai' | 'anthropic';
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
   const conversationLabels = {
-    'pt-BR': { count: 'mensagens nesta sessão', fresh: 'Nova conversa', you: 'Você' },
-    en: { count: 'messages in this session', fresh: 'New conversation', you: 'You' },
-    es: { count: 'mensajes en esta sesión', fresh: 'Nueva conversación', you: 'Tú' }
+    'pt-BR': {
+      count: 'mensagens nesta sessão',
+      fresh: 'Nova conversa',
+      you: 'Você',
+      memoryBadge: 'Memória de sessão ativa'
+    },
+    en: {
+      count: 'messages in this session',
+      fresh: 'New conversation',
+      you: 'You',
+      memoryBadge: 'Session memory active'
+    },
+    es: {
+      count: 'mensajes en esta sesión',
+      fresh: 'Nueva conversación',
+      you: 'Tú',
+      memoryBadge: 'Memoria de sesión activa'
+    }
   }[locale];
 
   const [pergunta, setPergunta] = useState('');
@@ -225,6 +240,16 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
                 <span>{byomMode === 'native' ? 'Motor Nativo (Grátis)' : `IA: ${byomMode.toUpperCase()}`}</span>
               </button>
             )}
+            <span
+              className="tool-chip"
+              style={{ cursor: 'default' }}
+              title="Mantém o contexto das últimas mensagens desta sessão no navegador (sem login e sem salvar no servidor)"
+            >
+              <History size={15} />
+              <span>
+                {conversationLabels.memoryBadge} ({turns.length})
+              </span>
+            </span>
           </div>
 
           {capturedImage && (
