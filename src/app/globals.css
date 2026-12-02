@@ -93,8 +93,8 @@ a {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #f8f4ec;
-  color: #0f3d4c;
+  background: #faf8f3;
+  color: #241f1b;
   font-weight: 800;
   font-size: 21px;
   display: grid;
@@ -102,7 +102,7 @@ a {
   position: relative;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid rgba(242, 166, 90, 0.45);
+  border: 1px solid rgba(201, 164, 138, 0.5);
 }
 
 .brand-mark span {
@@ -166,19 +166,19 @@ a {
 
 .nav-item:hover,
 .nav-item.active {
-  background: #175468;
-  color: #ffffff;
+  background: #3c362e;
+  color: #f2efe7;
 }
 
 .nav-item.active {
-  box-shadow: inset 3px 0 var(--primary);
+  box-shadow: inset 3px 0 #c9a48a;
 }
 
 .side-bottom {
   margin-top: auto;
-  border-top: 1px solid #20576a;
+  border-top: 1px solid rgba(234, 230, 220, 0.16);
   padding: 18px 10px 0;
-  color: #d6e4e8;
+  color: #d6d0c5;
   font-size: 12px;
 }
 
@@ -352,13 +352,13 @@ a {
 }
 
 .hero-card {
-  background: linear-gradient(135deg, #0f3d4c 0%, #155366 100%);
+  background: linear-gradient(135deg, #241f1b 0%, #2c2924 100%);
   border-radius: 14px;
   overflow: hidden;
   display: flex;
   position: relative;
   margin-bottom: 26px;
-  box-shadow: 0 12px 24px rgba(15, 61, 76, 0.14);
+  box-shadow: 0 12px 24px rgba(36, 31, 27, 0.16);
 }
 
 .hero-copy {
@@ -883,16 +883,13 @@ th {
   }
 }
 
-/* Identidade fintech: contraste alto, superfície clara e evidência em destaque. */
-body { background: radial-gradient(circle at 85% 0, #e7f5fc 0, transparent 32%), var(--bg); }
-:focus-visible { outline: 3px solid #20a9bd; outline-offset: 3px; }
-::selection { background: #b9e9ee; color: #0b1e38; }
-.notice-banner { background: #091b32; color: #d9eaf7; border-color: #173c61; }
+/* Identidade editorial oficial Glina (glina.tech + hacklabglina.com): Espresso, Ivory, Clay e Bronze — ZERO azul. */
+body { background: radial-gradient(circle at 85% 0, rgba(201, 164, 138, 0.14) 0, transparent 34%), var(--bg); }
+:focus-visible { outline: 3px solid #a0805a; outline-offset: 3px; }
+::selection { background: #e4dbce; color: #241f1b; }
+.notice-banner { background: #241f1b; color: #f2efe7; border-color: rgba(201, 164, 138, 0.28); }
 .shell { grid-template-columns: 264px minmax(0, 1fr); }
-.sidebar { background: linear-gradient(175deg, #102c50 0%, #0b1e38 55%, #09232f 100%); border-right: 1px solid #285071; }
-.brand-mark { background: linear-gradient(140deg, #39b9df, #64dfc5); color: #08213b; box-shadow: 0 8px 24px #020e2238; }
-.brand em, .side-bottom strong { color: #83e9db; }
-.brand small, .side-label { color: #a6c9de; }
+.sidebar { background: linear-gradient(175deg, #2c2924 0%, #241f1b 60%, #1d1915 100%); border-right: 1px solid rgba(201, 164, 138, 0.22); }
 .nav-item { color: #d6d0c5; border: 1px solid transparent; transition: background .2s ease, transform .2s ease; }
 .nav-item:hover, .nav-item.active { background: #3c362e; color: #f2efe7; border-color: rgba(201, 164, 138, 0.35); transform: translateX(2px); }
 .nav-item.active { box-shadow: inset 3px 0 #c9a48a; }
