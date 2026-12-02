@@ -14,9 +14,9 @@
 
 ## Enlaces Públicos (Checklist 9.2-A)
 
-- **Demostración Pública (Vercel, sin inicio de sesión):** `[insertar URL pública de Vercel tras el deploy]`
+- **Demostración Pública (Vercel, sin inicio de sesión):** `https://equipe-lexora.vercel.app/`
 - **Video Pitch (≤ 3 minutos):** `[insertar URL pública o no listada del video]`
-- **Repositorio GitHub:** `https://github.com/luscaalvespereira/EquipeLEXORA`
+- **Repositorio GitHub:** `https://github.com/luscaalvespereira/LEXORA-Compliance`
 
 ---
 
@@ -34,6 +34,7 @@
 | Abstención y cola simulada de derivación humana | `src/lib/verifier/verifier.ts`, `src/lib/logging/auditLog.ts`, `src/app/fila/page.tsx` |
 | Protección HTTP (8 KB / `413`, `x-lexora-eval-token` / `403`, rate limit) y *prompt injection* | `src/app/api/ask/route.ts`, `src/lib/security/guard.ts`, `eval/injection-suite.json`, `tests/injection.test.ts` |
 | Evaluación automatizada (`A/B/C`, `Recall@5`, `MRR@5`, Wilson 95%) | `src/lib/metrics.ts`, `eval/gabarito.json`, `eval/run-eval.ts`, `python/evaluate.py`, `src/app/avaliacao/page.tsx` |
+| Protocolo de 40 casos + Compliance Skills declarativas (*Progressive Disclosure*) | `src/lib/skills/registry.ts`, `tests/protocolo-40.test.ts`, `tests/compliance-skills.test.ts`, `docs/PROTOCOLO_TESTES_40.md` |
 | Registro estructurado de cada respuesta (datos personales enmascarados) | `src/lib/logging/auditLog.ts`, `src/lib/storage/store.ts` |
 | Modo degradado funcional sin caída de interfaz | `src/lib/llm/client.ts`, `src/lib/pipeline.ts` |
 | Solo licencias permisivas (sin `sharp`/LGPL) y declaración de IA | `LICENSE`, `LICENSES.md`, `AI_USE.md`, `stubs/sharp/`, `scripts/check-licenses.ts` |

@@ -14,9 +14,9 @@
 
 ## Public Links (Checklist 9.2-A)
 
-- **Public Demo (Vercel, no login required):** `[insert Vercel public URL after deploy]`
+- **Public Demo (Vercel, no login required):** `https://equipe-lexora.vercel.app/`
 - **Pitch Video (≤ 3 minutes):** `[insert public or unlisted video URL]`
-- **GitHub Repository:** `https://github.com/luscaalvespereira/EquipeLEXORA`
+- **GitHub Repository:** `https://github.com/luscaalvespereira/LEXORA-Compliance`
 
 ---
 
@@ -34,6 +34,7 @@
 | Abstention and simulated human escalation queue | `src/lib/verifier/verifier.ts`, `src/lib/logging/auditLog.ts`, `src/app/fila/page.tsx` |
 | HTTP hardening (8 KB / `413`, `x-lexora-eval-token` / `403`, rate limit) & *prompt injection* | `src/app/api/ask/route.ts`, `src/lib/security/guard.ts`, `eval/injection-suite.json`, `tests/injection.test.ts` |
 | Reproducible automated evaluation (`A/B/C`, `Recall@5`, `MRR@5`, Wilson 95%) | `src/lib/metrics.ts`, `eval/gabarito.json`, `eval/run-eval.ts`, `python/evaluate.py`, `src/app/avaliacao/page.tsx` |
+| 40-case protocol suite + declarative Compliance Skills (*Progressive Disclosure*) | `src/lib/skills/registry.ts`, `tests/protocolo-40.test.ts`, `tests/compliance-skills.test.ts`, `docs/PROTOCOLO_TESTES_40.md` |
 | Structured audit logs per response (masked personal data) | `src/lib/logging/auditLog.ts`, `src/lib/storage/store.ts` |
 | Graceful degraded mode when LLM is unavailable | `src/lib/llm/client.ts`, `src/lib/pipeline.ts` |
 | Permissive licenses only (no `sharp`/LGPL) and AI disclosure | `LICENSE`, `LICENSES.md`, `AI_USE.md`, `stubs/sharp/`, `scripts/check-licenses.ts` |
