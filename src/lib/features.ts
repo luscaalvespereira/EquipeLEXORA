@@ -16,8 +16,8 @@ export const LEXORA_FEATURES = {
   safeExternalLinks: true,
   /** Ativa o botão de entrada por voz (Web Speech API PT/EN/ES) */
   voiceInput: true,
-  /** Ativa captura direta de câmera (mobile) e colar print Ctrl+V (desktop) */
-  cameraAndPrintInput: true,
+  /** Desativado por segurança financeira: bloqueia upload/anexo de arquivos e imagens (anti-malware / anti-injection visual) */
+  cameraAndPrintInput: false,
   /** Exibe o seletor opcional "Traga sua Própria IA" (BYOM) no chat */
   byomSelector: true,
   /** Exibe os créditos da equipe (fotos, GitHub e LinkedIn) no rodapé */

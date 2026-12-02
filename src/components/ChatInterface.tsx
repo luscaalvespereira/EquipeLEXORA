@@ -1,14 +1,10 @@
 'use client';
 
-import { ClipboardPaste, Cpu, History, Settings2, Trash2 } from 'lucide-react';
+import { Cpu, History, Settings2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { RespostaPipeline } from '@/lib/types';
-import CameraCapture, {
-  type CapturedImageMeta,
-  compressImageToVolatileMemory
-} from './CameraCapture';
 import CitationCard from './CitationCard';
 import LinaAvatar, { pickLinaPose } from './LinaAvatar';
 import LinaGlossaryCard from './LinaGlossaryCard';
@@ -46,7 +42,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const [showByom, setShowByom] = useState(false);
   const [byomMode, setByomMode] = useState<ByomMode>('native');
   const [byomKey, setByomKey] = useState('');
-  const [capturedImage, setCapturedImage] = useState<CapturedImageMeta | null>(null);
   const [dataAplicacao, setDataAplicacao] = useState('');
   const [kycDocs, setKycDocs] = useState<string[]>([]);
   const [bloqueioJudicial, setBloqueioJudicial] = useState(false);
@@ -62,28 +57,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       /* sessão sem armazenamento disponível */
     }
   }, [locale]);
-
-  async function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
-    if (!LEXORA_FEATURES.cameraAndPrintInput) return;
-    const items = event.clipboardData?.items;
-    if (!items) return;
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i];
-      if (item && item.type.startsWith('image/')) {
-        event.preventDefault();
-        const blob = item.getAsFile();
-        if (blob) {
-          try {
-            const meta = await compressImageToVolatileMemory(blob, 'clipboard');
-            setCapturedImage(meta);
-          } catch {
-            // Ignora falha de leitura da imagem da área de transferência
-          }
-        }
-        return;
-      }
-    }
-  }
 
   async function submitQuestion(textToSend?: string, overrideDocs?: string[]) {
     const q = (textToSend ?? pergunta).trim();
@@ -125,7 +98,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         setErro(data.error ?? t.fallbackApiError);
       } else {
         setPergunta('');
-        setCapturedImage(null);
         setTurns((previous) => {
           const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
           try {
@@ -155,7 +127,7 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
           <div>
             <p style={{ margin: 0, fontWeight: 700, color: 'var(--ink)' }}>{t.examplesTitle}</p>
             <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Motor determinístico autônomo ativo (1–2 ms · custo R$ 0) — aceita texto, voz (PT/EN/ES), foto da câmera ou print via Ctrl+V.
+              Motor determinístico autônomo ativo (1–2 ms · custo R$ 0) — aceita texto (≤ 500 caracteres) e voz (PT/EN/ES), sem upload de arquivos por segurança financeira.
             </p>
           </div>
         </div>
@@ -197,7 +169,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
             maxLength={500}
             value={pergunta}
             onChange={(e) => setPergunta(e.target.value)}
-            onPaste={(e) => void handlePaste(e)}
             placeholder={t.placeholder}
           />
 
@@ -209,25 +180,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
                   setPergunta((prev) => `${prev ? `${prev} ` : ''}${spoken}`.slice(0, 500))
                 }
               />
-            )}
-            {LEXORA_FEATURES.cameraAndPrintInput && (
-              <>
-                <CameraCapture
-                  locale={locale}
-                  onCapture={(meta) => {
-                    setCapturedImage(meta);
-                    if (!pergunta.trim()) {
-                      setPergunta(
-                        'Verifique este documento fotografado contra as regras vigentes de carência e cadastro (KYC).'
-                      );
-                    }
-                  }}
-                />
-                <span className="tool-chip" style={{ cursor: 'default' }} title="Cole um print com Ctrl+V diretamente na caixa de texto">
-                  <ClipboardPaste size={15} />
-                  <span>Colar print (Ctrl+V)</span>
-                </span>
-              </>
             )}
             {LEXORA_FEATURES.byomSelector && (
               <button
@@ -251,32 +203,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
               </span>
             </span>
           </div>
-
-          {capturedImage && (
-            <div className="capture-preview">
-              <img
-                src={capturedImage.previewUrl}
-                alt="Captura em memória volátil"
-                style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6 }}
-              />
-              <div style={{ flex: 1 }}>
-                <strong>
-                  {capturedImage.source === 'camera' ? 'Foto capturada pela câmera' : 'Print colado da área de transferência'}
-                </strong>
-                <div style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>
-                  Comprimida em memória volátil ({capturedImage.width}×{capturedImage.height}px · {capturedImage.sizeKb} KB &lt; 150 KB). Descartada automaticamente após o envio (LGPD).
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setCapturedImage(null)}
-                aria-label="Remover imagem capturada"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          )}
 
           {showByom && (
             <div className="byom-panel">

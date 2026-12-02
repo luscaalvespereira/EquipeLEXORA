@@ -8,7 +8,7 @@ O **Lexora Compliance** desacopla a interpretação linguística (camada neural 
 
 ```mermaid
 flowchart TD
-  U["Entrada do Usuário<br/>(Texto ≤ 500 chars | Áudio Web Speech | Câmera / Print Ctrl+V)"] --> G["1. Perímetro & Privacidade (guard.ts)<br/>8 KB HTTP 413 · 500 chars HTTP 400 · 20 req/min HTTP 429 · Máscara PII"]
+  U["Entrada do Usuário<br/>(Texto ≤ 500 chars | Áudio Web Speech · Zero Upload de Arquivos)"] --> G["1. Perímetro & Privacidade (guard.ts)<br/>8 KB HTTP 413 · 500 chars HTTP 400 · 20 req/min HTTP 429 · Máscara PII"]
   G --> R["2. Roteador Heurístico (intentRouter.ts)<br/>6 classes + Blindagens Silenciosas"]
   R --> B["3. Recuperação BM25 em Memória (bm25.ts)<br/>index/itens.json · k1=1,2 b=0,75 · Vigência + 1 salto"]
   B --> L["4. Camada de Linguagem Agnóstica (client.ts)<br/>Contrato Zod SaidaModelo · Groq/Gemini/OpenAI/Anthropic ou Modo Autônomo (1-2 ms)"]
@@ -44,11 +44,11 @@ Em vez de empilhar múltiplos agentes pesados ou um prompt monolítico propenso 
 
 ---
 
-## 5. Tríade de Entrada Blindada e Navegação Segura
+## 5. Entradas Blindadas (Zero Upload de Arquivos) e Navegação Segura
 
-- **Texto (≤ 500 chars):** aceita digitação e `Ctrl+C` / `Ctrl+V` com sanitização de delimitadores XML no servidor.
+- **Texto (≤ 500 chars):** aceita digitação e `Ctrl+C` / `Ctrl+V` textual com sanitização de delimitadores XML no servidor.
 - **Áudio Trilíngue (`VoiceInput.tsx`):** Web Speech API nativa em `pt-BR`, `en-US` e `es-ES` (latência zero, custo zero).
-- **Foto Direta / Print (`CameraCapture.tsx` + `onPaste`):** apenas câmera (`capture="environment"`) no mobile ou print colado (`Ctrl+V`) no desktop, comprimidos em Canvas para `< 150 KB` em memória volátil e descartados após o envio (LGPD por design; sem upload arbitrário de arquivos).
+- **Zero Upload de Arquivos / Imagens em Produção (Hardening Financeiro):** qualquer `<input type="file">`, envio de documentos ou colagem de imagens é intencionalmente bloqueado na interface pública (`cameraAndPrintInput: false`) para eliminar vetores de malware, arquivos polyglot e *prompt injection* visual em contexto financeiro.
 - **Navegação Externa Segura (`SafeExternalLink.tsx`):** allowlist em 3 níveis (Glina institucional → Portais Governamentais Brasil/Mundo → Agência Brasil sem anúncios), política *Zero-Ad*, remoção de `utm_*`/`ref` e `rel="noopener noreferrer"`.
 
 Consulte também [docs/ARQUITETURA_UNIFICADA.md](./ARQUITETURA_UNIFICADA.md) para o detalhamento do mapeamento de módulos internos.
