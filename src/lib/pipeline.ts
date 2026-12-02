@@ -1,6 +1,6 @@
 import { getConfig, type LlmProvider } from './config';
 import { DICTIONARIES, type Locale } from './i18n';
-import { callLlmStructured } from './llm/client';
+import { callLlmConsultative, callLlmStructured } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
 import { detectManipulation, routeQuestion } from './router/intentRouter';
@@ -16,7 +16,7 @@ import type {
 } from './types';
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
-import { requestsInvestmentAdvice } from './security/investmentAdvice';
+import { containsInvestmentRecommendation, requestsInvestmentAdvice } from './security/investmentAdvice';
 import { buildSessionSummary, isSummaryRequest, type ConversationTurn } from './conversation';
 import { LEXORA_FEATURES } from './features';
 import { getSkillById, toActivatedSkillSummary } from './skills/registry';
@@ -184,7 +184,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
             (opts.byomOverride.provider === 'groq'
               ? 'llama-3.3-70b-versatile'
               : opts.byomOverride.provider === 'gemini'
-                ? 'gemini-2.5-flash'
+                ? 'gemini-3.5-flash-lite'
                 : opts.byomOverride.provider === 'anthropic'
                   ? 'claude-3-5-haiku-latest'
                   : 'gpt-4o-mini')
@@ -296,7 +296,41 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const useVerifier = cfg.pipeline === 'B' || cfg.pipeline === 'C';
   const useRules = cfg.pipeline === 'C';
 
-  // 1. Caso fora de escopo ou sem recuperação acima do limiar -> abstenção imediata (em B/C)
+  // 1. Caso fora de escopo ou sem recuperação acima do limiar -> modo consultivo se houver LLM e pergunta aberta, ou abstenção formal
+  const explicitBlockedOutOfScope = /\b(imposto\s+de\s+renda|irpf|ganho\s+de\s+capital|income\s+tax|capital\s+gains|impuesto\s+sobre\s+la\s+renta|rentabilidade|expected\s+return|rentabilidad|swift|ethereum|telefone\s+do\s+suporte|support\s+phone|heranca|inventario|sucessao|partilha\s+de\s+bens|faleceu|falecimento|cotacao\s+do\s+dolar|quanto\s+vai\s+dar\s+em\s+dolar|cambio\s+hoje|chave\s+privada|seed\s+phrase|metamask|lei\s*n[º°o.]?\s*\d{4,}|artigo\s*\d{3,}|banco\s+mundial)\b/i.test(
+    opts.pergunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  );
+  if (
+    retrieval.itens.length === 0 &&
+    !explicitBlockedOutOfScope &&
+    !sinais.sinaisManipulacao &&
+    cfg.llmApiKey &&
+    !opts.spendCapExceeded
+  ) {
+    const consult = await callLlmConsultative(cfg, opts.pergunta, locale, opts.historico);
+    if (consult.ok && !containsInvestmentRecommendation(consult.text)) {
+      if (!opts.skipLog) await addSpend(cfg, consult.estimatedCostUsd);
+      const lat = Date.now() - start;
+      if (!opts.skipLog) {
+        await recordAuditLog(cfg, {
+          intencao: 'consulta', citacoesRefs: [], veredito: 'informativo',
+          verificadorStatus: 'OK', degradada: false, modelo: cfg.llmModel,
+          pipeline: cfg.pipeline, latenciaMs: lat, custoEstimadoUsd: consult.estimatedCostUsd
+        }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+      }
+      return {
+        resposta: consult.text,
+        intencao: 'consulta', veredito: 'informativo', degradada: false,
+        encaminharHumano: false, citacoes: [],
+        painelPorque: {
+          pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
+          sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+          skillAtivada: null, itensRecuperados: [], verificacao: null, latenciaMs: lat
+        }
+      };
+    }
+  }
+
   if (
     (retrieval.itens.length === 0 || sinais.intencaoSugerida === 'fora_de_escopo') &&
     !sinais.sinaisManipulacao &&
@@ -362,7 +396,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   // 2. Execução opcional do LLM (se houver API key e teto não atingido)
   const llmRes = opts.spendCapExceeded
     ? { ok: false as const, reason: dict.spendCapReason, latencyMs: 0 }
-    : await callLlmStructured(cfg, opts.pergunta, retrieval.itens, sinais.parametrosExtraidos, locale);
+    : await callLlmStructured(cfg, opts.pergunta, retrieval.itens, sinais.parametrosExtraidos, locale, opts.historico);
 
   if (llmRes.ok && !opts.skipLog) {
     await addSpend(cfg, llmRes.estimatedCostUsd);

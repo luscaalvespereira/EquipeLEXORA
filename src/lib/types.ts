@@ -75,7 +75,7 @@ export const SaidaModeloSchema = z.object({
     z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()])
   ),
   citacoes: z.array(z.object({ ref: z.string() })),
-  resposta: z.string().min(1).max(1200),
+  resposta: z.string().min(1).max(2600),
   encaminharHumano: z.boolean(),
   motivo: z.string().nullable()
 });

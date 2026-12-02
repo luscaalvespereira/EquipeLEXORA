@@ -173,7 +173,7 @@ export async function runOfficialGuidance(
   const promptItems: ItemRecuperado[] = unique.map((item) => retrieved.itens.find((r) => r.item.ref === item.ref) ??
     { item, score: 0.5, viaRemissao: false });
   const llm = unique.length && !opts.spendCapExceeded && cfg.llmApiKey
-    ? await callLlmStructured(cfg, opts.pergunta, promptItems, opts.contexto ?? {}, locale) : null;
+    ? await callLlmStructured(cfg, opts.pergunta, promptItems, opts.contexto ?? {}, locale, opts.historico) : null;
   let verification: ResultadoVerificacao | null = null;
   if (llm?.ok) {
     verification = verifyOutput({ saida: llm.output, indexItens: allItems.filter((item) => item.kind === 'official'),

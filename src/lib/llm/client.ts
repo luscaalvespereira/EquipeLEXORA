@@ -1,7 +1,10 @@
 import type { AppConfig } from '../config';
+import type { ConversationTurn } from '../conversation';
 import { DICTIONARIES, type Locale } from '../i18n';
 import { type ContextoEntrada, type ItemRecuperado, type SaidaModelo, SaidaModeloSchema } from '../types';
-import { buildSystemPrompt, buildUserPrompt } from './prompt';
+import { buildConsultativeSystemPrompt, buildSystemPrompt, buildUserPrompt, sanitizeDelimiters } from './prompt';
+
+const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
 
 export type LlmCallResult =
   | { ok: true; output: SaidaModelo; latencyMs: number; estimatedCostUsd: number }
@@ -20,33 +23,45 @@ function extractJsonObject(raw: string): string {
 async function invokeProvider(
   cfg: AppConfig,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  jsonMode = true
 ): Promise<string> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), cfg.requestTimeoutMs);
+  const timer = setTimeout(() => controller.abort(), Math.max(cfg.requestTimeoutMs, 12000));
 
   try {
     if (cfg.llmProvider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.llmModel)}:generateContent?key=${encodeURIComponent(cfg.llmApiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0,
-            maxOutputTokens: cfg.llmMaxTokens,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-      const json = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      return json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+      const candidates = Array.from(new Set([cfg.llmModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
+      let lastStatus = 0;
+      for (const model of candidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.llmApiKey)}`;
+        const generationConfig: Record<string, unknown> = {
+          temperature: jsonMode ? 0.1 : 0.35,
+          maxOutputTokens: Math.max(cfg.llmMaxTokens, 1024)
+        };
+        if (jsonMode) generationConfig.responseMimeType = 'application/json';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig
+          })
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          return json.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+        }
+        lastStatus = res.status;
+        if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+          throw new Error(`Gemini HTTP ${res.status}`);
+        }
+      }
+      throw new Error(`Gemini HTTP ${lastStatus}`);
     }
 
     if (cfg.llmProvider === 'anthropic') {
@@ -116,7 +131,8 @@ export async function callLlmStructured(
   pergunta: string,
   itens: ItemRecuperado[],
   contexto: ContextoEntrada,
-  locale: Locale = 'pt-BR'
+  locale: Locale = 'pt-BR',
+  historico: ConversationTurn[] = []
 ): Promise<LlmCallResult> {
   const start = Date.now();
   const dict = DICTIONARIES[locale].backend;
@@ -129,7 +145,7 @@ export async function callLlmStructured(
   }
 
   const systemPrompt = buildSystemPrompt(locale);
-  const userPrompt = buildUserPrompt(pergunta, itens, contexto);
+  const userPrompt = buildUserPrompt(pergunta, itens, contexto, historico);
 
   try {
     const raw1 = await invokeProvider(cfg, systemPrompt, userPrompt);
@@ -167,5 +183,32 @@ export async function callLlmStructured(
       reason: err instanceof Error ? err.message : dict.unknownLlmError,
       latencyMs: Date.now() - start
     };
+  }
+}
+
+export async function callLlmConsultative(
+  cfg: AppConfig,
+  pergunta: string,
+  locale: Locale = 'pt-BR',
+  historico: ConversationTurn[] = []
+): Promise<{ ok: true; text: string; latencyMs: number; estimatedCostUsd: number } | { ok: false }> {
+  const start = Date.now();
+  if (!cfg.llmApiKey) return { ok: false };
+  try {
+    const systemPrompt = buildConsultativeSystemPrompt(locale);
+    const hist = historico
+      .slice(-3)
+      .map((t, i) => `${i + 1}. Usuário: ${sanitizeDelimiters(t.pergunta)}\n   Assistente: ${sanitizeDelimiters(t.resposta.slice(0, 350))}`)
+      .join('\n');
+    const userPrompt = [
+      hist ? `<historico_sessao>\n${hist}\n</historico_sessao>\n` : '',
+      `<dados_usuario>\n${sanitizeDelimiters(pergunta)}\n</dados_usuario>`
+    ].join('\n');
+    const raw = await invokeProvider(cfg, systemPrompt, userPrompt, false);
+    const cleaned = raw.trim();
+    if (!cleaned) return { ok: false };
+    return { ok: true, text: cleaned.slice(0, 2400), latencyMs: Date.now() - start, estimatedCostUsd: 0.0006 };
+  } catch {
+    return { ok: false };
   }
 }
