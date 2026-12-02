@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Newsreader, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 import AppShell from '@/components/AppShell';
 import VLibrasWidget from '@/components/VLibrasWidget';
@@ -7,6 +8,21 @@ import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n';
 import { loadCorpusIndex } from '@/lib/retrieval/bm25';
 import './globals.css';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-poppins',
+  display: 'swap'
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-newsreader',
+  display: 'swap'
+});
 
 export const metadata: Metadata = {
   title: 'Lexora Compliance — Assistente de Compliance Verificável',
@@ -22,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const index = loadCorpusIndex();
 
   return (
-    <html lang={t.htmlLang}>
+    <html lang={t.htmlLang} className={`${poppins.variable} ${newsreader.variable}`}>
       <body>
         <AppShell
           locale={locale}

@@ -31,7 +31,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.55;
 }
 
@@ -906,9 +906,9 @@ body { background: radial-gradient(circle at 85% 0, #e7f5fc 0, transparent 32%),
 .side-label { color: #aba59a; }
 .topbar { background: rgba(244, 242, 237, 0.94); backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--line); }
 .content { max-width: 1280px; padding-top: 38px; }
-.eyebrow { color: #a0805a; }
+.eyebrow { color: #a0805a; font-family: var(--font-newsreader), 'Newsreader', Georgia, serif; letter-spacing: 2px; }
 .eyebrow-line { background: #be9983; }
-.heading-row h1 { color: #241f1b; font-size: clamp(30px, 3vw, 44px); }
+.heading-row h1 { color: #241f1b; font-size: clamp(30px, 3vw, 44px); font-weight: 500; }
 .lead { color: #6c6a66; font-size: 15px; line-height: 1.65; }
 .edition, .hack-badge { color: #2c2924; background: #eae6dc; border-color: rgba(44, 41, 36, 0.18); }
 .avatar { background: #c9a48a; color: #241f1b; }
@@ -1034,9 +1034,10 @@ textarea, input, select { background: #fdfbf8; border-color: rgba(44, 41, 36, 0.
 }
 .team-credits-label {
   display: block;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-newsreader), 'Newsreader', Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #a0805a;
   margin-bottom: 10px;
