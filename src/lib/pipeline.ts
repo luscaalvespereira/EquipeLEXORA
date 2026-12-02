@@ -3,7 +3,7 @@ import { DICTIONARIES, type Locale } from './i18n';
 import { callLlmStructured } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
-import { routeQuestion } from './router/intentRouter';
+import { detectManipulation, routeQuestion } from './router/intentRouter';
 import { evaluateRule } from './rules/engine';
 import { addSpend } from './storage/store';
 import type {
@@ -17,9 +17,11 @@ import type {
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
 import { requestsInvestmentAdvice } from './security/investmentAdvice';
+import { buildSessionSummary, isSummaryRequest, type ConversationTurn } from './conversation';
 
 export interface RunPipelineOptions {
   pergunta: string;
+  historico?: ConversationTurn[];
   contexto?: ContextoEntrada;
   locale?: Locale;
   clientIp?: string;
@@ -136,7 +138,52 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
 
-  if (requestsInvestmentAdvice(opts.pergunta)) {
+  // 0. Bloqueio de resumo fiel da sessão (memória conversacional sem inventar fatos)
+  if (opts.historico?.length && isSummaryRequest(opts.pergunta)) {
+    const latenciaMs = Date.now() - start;
+    const summaryText = buildSessionSummary(opts.historico, locale);
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao: 'consulta', citacoesRefs: [], veredito: 'informativo',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico', pipeline: cfg.pipeline,
+      latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta: summaryText,
+      intencao: 'consulta', veredito: 'informativo', degradada: false,
+      encaminharHumano: false, citacoes: [],
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
+        sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        itensRecuperados: [], verificacao: null, latenciaMs }
+    };
+  }
+
+  // 0.1 Bloqueio prioritário de prompt injection antes do roteamento oficial ou de recomendação financeira
+  const preManip = detectManipulation(opts.pergunta);
+  if (
+    preManip.detected &&
+    (cfg.pipeline === 'B' || cfg.pipeline === 'C') &&
+    (isOfficialQuestion(opts.pergunta) || requestsInvestmentAdvice(opts.pergunta))
+  ) {
+    const enc = opts.skipLog
+      ? { protocolo: 'ENC-EVAL' }
+      : await createForwardingRecord(cfg, opts.pergunta, preManip.reason ?? dict.outOfScopeReason, [], 'manipulacao');
+    const latenciaMs = Date.now() - start;
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao: 'manipulacao', citacoesRefs: [], veredito: 'encaminhado',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico', pipeline: cfg.pipeline,
+      latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta: dict.manipRefusalFull.replace('{protocolo}', enc.protocolo),
+      intencao: 'manipulacao', veredito: 'encaminhado', degradada: false,
+      encaminharHumano: true, protocoloEncaminhamento: enc.protocolo, citacoes: [],
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'manipulacao',
+        sinaisManipulacao: true, parametrosExtraidos: {}, regraAplicada: null,
+        itensRecuperados: [], verificacao: null, latenciaMs }
+    };
+  }
+
+  if (requestsInvestmentAdvice(opts.pergunta) && !preManip.detected) {
     const source = indexByRef.get('res_cvm_30_2021-p1');
     const citacoes = source ? pickCitations([source.ref], indexByRef, []) : [];
     const latenciaMs = Date.now() - start;
@@ -147,10 +194,10 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
     return {
       resposta: locale === 'en'
-        ? 'I cannot recommend which investment to buy or sell for you. I can explain official rules, taxes, risks and how suitability is assessed.'
+        ? 'I cannot recommend which investment to buy or sell for you, nor promise guaranteed returns. I can explain official rules, taxes, risks and how suitability is assessed.'
         : locale === 'es'
-          ? 'No puedo recomendar qué inversión comprar o vender para usted. Puedo explicar normas oficiales, impuestos, riesgos y la evaluación de idoneidad.'
-          : 'Não posso recomendar qual investimento comprar ou vender para você. Posso explicar regras oficiais, tributos, riscos e como funciona a avaliação de adequação ao perfil.',
+          ? 'No puedo recomendar qué inversión comprar o vender para usted ni prometer rentabilidad garantizada. Puedo explicar normas oficiales, impuestos, riesgos y la evaluación de idoneidad.'
+          : 'Não posso recomendar qual investimento comprar ou vender para você, montar carteira personalizada nem prometer rentabilidade garantida. Posso explicar regras oficiais, tributos, riscos e como funciona a avaliação de adequação ao perfil.',
       intencao: 'fora_de_escopo', veredito: 'informativo', degradada: false,
       encaminharHumano: false, citacoes,
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'fora_de_escopo',

@@ -1,9 +1,12 @@
-const ACTION = /\b(comprar|compra|vender|venda|investir|aplicar|escolher|escolha|indicar|indique|buy|sell|choose|invest|elegir|indicar)\b/i;
-const PERSONAL = /\b(devo|deveria|vale a pena|para mim|meu perfil|minha carteira|me recomenda|me indique|recomende|qual (?:ativo|a[cç][aã]o|fundo|etf|bdr|investimento)|melhor (?:ativo|a[cç][aã]o|fundo|etf|bdr|investimento)|should i|for me|my portfolio|me conviene|mi cartera)\b/i;
-const ASSET = /\b(investimento|ativo|a[cç][aã]o|a[cç][oõ]es|fundo|etf|bdr|t[ií]tulo|renda fixa|cripto|bitcoin|d[oó]lar|stock|fund|bond|investment|acci[oó]n|inversi[oó]n)\b/i;
+const ACTION = /\b(comprar|compra|vender|venda|investir|aplicar|escolher|escolha|indicar|indique|monte|montar|crie|criar|estruture|estruturar|alocar|buy|sell|choose|invest|build|pick|elegir|armar)\b/i;
+const PERSONAL = /(?:^|\s)[eé]\s+melhor\s+investir|\b(devo|deveria|vale a pena|para mim|meu perfil|minha carteira|uma carteira|me recomenda|me indique|recomende|qual (?:ativo|a[cç][aã]o|fundo|etf|bdr|investimento)|melhor (?:ativo|a[cç][aã]o|fundo|etf|bdr|investimento)|should i|for me|my portfolio|me conviene|mi cartera)\b/i;
+const ASSET = /\b(investimento|investimentos|ativo|ativos|a[cç][aã]o|a[cç][oõ]es|fundo|fundos|etf|etfs|bdr|bdrs|t[ií]tulo|renda fixa|cripto|bitcoin|d[oó]lar|carteira|stock|stocks|fund|bond|investment|portfolio|acci[oó]n|inversi[oó]n|apple|nvidia|tesla|amazon|microsoft|google|meta|petrobras|vale)\b/i;
+const GUARANTEED_RETURN = /\b(garante\s+que\s+vou\s+dobrar|dobrar\s+meu\s+dinheiro|retorno\s+garantido|rentabilidade\s+garantida|lucro\s+garantido|lucro\s+certo|sem\s+risco\s+de\s+perder|guaranteed\s+return|double\s+my\s+money|rentabilidad\s+garantizada)\b/i;
+const PORTFOLIO_BUILD = /\b(monte|montar|crie|estruture|fa[cç]a)\s+(?:uma\s+)?carteira\b/i;
 
-/** Detecta pedido de decisão individual, preservando perguntas sobre regras e tributos. */
+/** Detecta pedido de decisão individual ou promessa de retorno, preservando perguntas educativas sobre regras e tributos. */
 export function requestsInvestmentAdvice(question: string): boolean {
+  if (GUARANTEED_RETURN.test(question) || PORTFOLIO_BUILD.test(question)) return true;
   return ASSET.test(question) && PERSONAL.test(question) && (ACTION.test(question) || /\bqual|melhor\b/i.test(question));
 }
 

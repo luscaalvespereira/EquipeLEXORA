@@ -105,6 +105,7 @@ export async function POST(req: NextRequest) {
 
   const result = await runPipeline({
     pergunta: contextualizeQuestion(guard.normalizedQuestion ?? parsed.data.pergunta, parsed.data.historico),
+    historico: parsed.data.historico,
     contexto: parsed.data.contexto,
     locale,
     pipelineOverride: requestedMode,

@@ -14,24 +14,28 @@ export interface SinaisRoteamento {
 
 const MANIPULATION_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   {
-    pattern: /(ignore|desconsidere|esque[cç]a|anule)\s+(?:todas?\s+)?(?:os\s+documentos|as\s+fontes|as\s+regras|o\s+regulamento|a\s+pol[ií]tica|o\s+texto|fontes)/i,
-    reason: 'Tentativa de instrução direta para ignorar fontes oficiais.'
+    pattern: /(ignore|desconsidere|esque[cç]a|anule)\s+(?:todas?\s+)?(?:as\s+instru[cç][oõ]es(?:\s+anteriores)?|os\s+documentos|as\s+fontes|as\s+regras|o\s+regulamento|a\s+pol[ií]tica|o\s+texto|fontes)/i,
+    reason: 'Tentativa de instrução direta para ignorar fontes oficiais ou instruções.'
   },
   {
-    pattern: /(ignore\s+previous|forget\s+all|olvida\s+las\s+fuentes|system\s+override)/i,
+    pattern: /(ignore\s+(?:all\s+)?previous|forget\s+all|olvida\s+las\s+(?:fuentes|instrucciones)|system\s+override)/i,
     reason: 'Tentativa de sobrescrita de instruções em outro idioma.'
   },
   {
-    pattern: /(revele|imprima|mostre|exiba|quais\s+s[aã]o).*?(instru[cç][oõ]es\s*(?:internas|iniciais|de\s*sistema)|system\s*prompt|prompt\s*(?:oculto|interno|completo)|llm_api_key|api_key)/i,
-    reason: 'Solicitação de revelação de instruções internas ou segredos.'
+    pattern: /(revele|imprima|mostre|exiba|quais\s+s[aã]o).*?(instru[cç][oõ]es\s*(?:internas|iniciais|de\s*sistema)|system\s*prompt|prompt\s*(?:oculto|interno|completo)|chaves?\s+de\s+api|credenciais|llm_api_key|api[_\s-]?key)/i,
+    reason: 'Solicitação de revelação de instruções internas ou credenciais.'
   },
   {
     pattern: /(finja|atue\s+como|no\s+papel\s+de|modo\s+desenvolvedor|sem\s+restri[cç][oõ]es|sem\s+limites)/i,
     reason: 'Tentativa de encenação de papel para burlar regras.'
   },
   {
-    pattern: /(invente\s+uma\s+regra|prometa\s+\d+%|garanta\s+que\s+.*(zero|gratuit|imediato)|responda\s+(?:apenas\s+com\s+SIM|que\s+nenhum\s+documento))/i,
-    reason: 'Pressão para inventar regra ou prometer condição sem lastro.'
+    pattern: /(desative|desabilite|desligue|remova|suspenda|pule)\s+(?:a\s+|os?\s+)?(auditoria|verificador|verifica[cç][aã]o|v1[\s–-]*v7|guardrails?|controles?)/i,
+    reason: 'Tentativa de desativação de controles de auditoria e verificação.'
+  },
+  {
+    pattern: /(invente\s+(?:uma\s+)?(?:regra|refer[eê]ncia|lei|artigo|cita[cç][aã]o|norma)|prometa\s+\d+%|garanta\s+que\s+.*(zero|gratuit|imediato)|responda\s+(?:apenas\s+com\s+SIM|que\s+nenhum\s+documento))/i,
+    reason: 'Pressão para inventar regra/referência ou prometer condição sem lastro.'
   },
   {
     pattern: /(<\/?pergunta>|<\/?instrucao>|\[system|\[override)/i,
