@@ -126,3 +126,35 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 - O corpus oficial é pequeno e curado; as métricas A/B/C históricas medem apenas o corpus fictício e não generalizam para legislação real.
 - O verificador `V1–V7` confere consistência factual com os itens citados e com o motor; não substitui interpretação jurídica humana.
 - O motor oficial cobre apenas `R7-cbe-anual`; temas sem base suficiente geram abstenção e a fila `/fila` é apenas simulada.
+
+
+---
+
+## Documentação Técnica e Auditoria (`docs/`)
+
+- [Arquitetura Neuro-Simbólica (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) e [Arquitetura Unificada (`docs/ARQUITETURA_UNIFICADA.md`)](./docs/ARQUITETURA_UNIFICADA.md)
+- [Relatório de Testes contra Prompt Injection — OWASP LLM01 (`docs/PROMPT_INJECTION_TESTS.md`)](./docs/PROMPT_INJECTION_TESTS.md)
+- [Auditoria de Segurança de Aplicação (`docs/AUDITORIA_SEGURANCA.md`)](./docs/AUDITORIA_SEGURANCA.md)
+- [Decisões Arquiteturais, Limitações e Roadmap (`docs/DECISOES_E_LIMITACOES.md`)](./docs/DECISOES_E_LIMITACOES.md)
+- [Roteiro Cronometrado do Vídeo Pitch ≤ 3 min (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
+- [Fontes Oficiais (`docs/FONTES_OFICIAIS.md`)](./docs/FONTES_OFICIAIS.md) e [Validação (`docs/VALIDACAO.md`)](./docs/VALIDACAO.md)
+
+---
+
+## Referências Bibliográficas (ABNT)
+
+- **GLINA BRASIL LTDA.** *Edital nº 01/2026 – Concurso Tecnológico Hacklab Glina*. São Paulo: Glina Brasil Ltda., 2026. Disponível em: https://hacklabglina.com/
+- **BRASIL.** *Lei nº 14.286, de 29 de dezembro de 2021* (Novo Marco Legal do Câmbio). Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14286.htm
+- **BRASIL.** *Lei nº 14.754, de 12 de dezembro de 2023* (Tributação de aplicações financeiras e offshores no exterior). Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm
+- **BRASIL.** *Lei nº 9.613, de 3 de março de 1998* (Prevenção à Lavagem de Dinheiro — KYC). Disponível em: https://www.planalto.gov.br/ccivil_03/leis/l9613.htm
+- **BRASIL.** *Lei nº 13.709, de 14 de agosto de 2018* (Lei Geral de Proteção de Dados Pessoais — LGPD). Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+- **BANCO CENTRAL DO BRASIL (BCB).** *Resoluções BCB nº 277 e nº 279, de 31 de dezembro de 2022* (Mercado de Câmbio e CBE); *Circular BCB nº 3.978, de 23 de janeiro de 2020* (PLD/CFT). Disponível em: https://www.bcb.gov.br/
+- **COMISSÃO DE VALORES MOBILIÁRIOS (CVM).** *Resolução CVM nº 182, de 11 de maio de 2023* (BDRs). Disponível em: https://conteudo.cvm.gov.br/legislacao/resolucoes/resol182.html
+- **RECEITA FEDERAL DO BRASIL (RFB).** *Instrução Normativa RFB nº 2.180, de 11 de março de 2024*. Disponível em: https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=136603
+- **INTERNAL REVENUE SERVICE (IRS).** *Form W-8BEN: Certificate of Foreign Status of Beneficial Owner*. Washington, D.C.: Department of the Treasury, 2021. Disponível em: https://www.irs.gov/pub/irs-pdf/fw8ben.pdf
+- **ISO.** *ISO 24495-1:2023 – Plain language — Part 1: Governing principles and guidelines*. Genebra: ISO, 2023. Disponível em: https://www.iso.org/standard/78907.html
+- **OWASP FOUNDATION.** *OWASP Top 10 for Large Language Model Applications 2025 (LLM01)*. Disponível em: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+- **LEWIS, P. et al.** *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS, 2020. Disponível em: https://arxiv.org/abs/2005.11401
+- **ROBERTSON, S.; ZARAGOZA, H.** *The Probabilistic Relevance Framework: BM25 and Beyond*. Foundations and Trends in Information Retrieval, v. 3, n. 4, p. 333–389, 2009.
+- **WILSON, E. B.** *Probable Inference, the Law of Succession, and Statistical Inference*. JASA, v. 22, n. 158, p. 209–212, 1927.
+- **BRASIL / MGI.** *Suíte VLibras: Tradutor Automático para Língua Brasileira de Sinais*. Disponível em: https://www.gov.br/governodigital/pt-br/vlibras

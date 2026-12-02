@@ -1,6 +1,6 @@
 # Inventário Auditado de Licenças de Terceiros (`LICENSES.md`)
 
-- **Data da auditoria:** 2026-11-30T20:36:34.344Z
+- **Data da auditoria:** 2026-12-02T14:49:59.589Z
 - **Total de pacotes inspecionados (diretos e transitivos):** 63
 - **Pacotes copyleft bloqueados (`GPL`, `AGPL`, `LGPL`, `SSPL`, `EUPL`):** 0
 

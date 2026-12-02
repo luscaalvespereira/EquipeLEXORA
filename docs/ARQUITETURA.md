@@ -1,0 +1,44 @@
+# Arquitetura Neuro-Simbólica — Lexora Compliance (`v0.4.0`)
+
+O **Lexora Compliance** desacopla a interpretação linguística (camada neural opcional) da verdade normativa, dos cálculos de regras e da auditoria de citações (camada simbólica determinística).
+
+---
+
+## 1. Fluxo em 6 Estágios (`src/lib/pipeline.ts`)
+
+```mermaid
+flowchart TD
+  U["Entrada do Usuário<br/>(Texto ≤ 500 chars | Áudio Web Speech | Câmera / Print Ctrl+V)"] --> G["1. Perímetro & Privacidade (guard.ts)<br/>8 KB HTTP 413 · 500 chars HTTP 400 · 20 req/min HTTP 429 · Máscara PII"]
+  G --> R["2. Roteador Heurístico (intentRouter.ts)<br/>6 classes + Blindagens Silenciosas"]
+  R --> B["3. Recuperação BM25 em Memória (bm25.ts)<br/>index/itens.json · k1=1,2 b=0,75 · Vigência + 1 salto"]
+  B --> L["4. Camada de Linguagem Agnóstica (client.ts)<br/>Contrato Zod SaidaModelo · Groq/Gemini/OpenAI/Anthropic ou Modo Autônomo (1-2 ms)"]
+  L --> E["5. Motor Determinístico AST (engine.ts / regras.yaml)<br/>Regras R1-R7 sem eval() · Atende / Não atende / Faltam dados"]
+  E --> V["6. Verificador Formal (verifier.ts)<br/>Invariantes V1 a V7 (V4 Conservação Numérica)"]
+  V -->|Aprovado| OK["Resposta em Português Simples (ISO 24495-1)<br/>Lina + Glossário + Legal Design + Painel Por que"]
+  V -->|Reprovado / Omisso| ABS["Abstenção Fundamentada<br/>Protocolo ENC-XXXXXX na rota /fila"]
+```
+
+---
+
+## 2. Estratégia Dual-Corpus (Segregação Estrita)
+
+- **Corpus Fictício Oficial (`docs-fiction/`, 5 documentos, 24 itens):** núcleo ativo do Desafio 07 (`regulamento@2.0`, `regulamento@1.0`, `tabela_taxas@1.0`, `politica_kyc@1.0`, `faq@1.0`). Todas as métricas de ablação (`eval/gabarito.json`) operam exclusivamente neste universo.
+- **Extensão Regulatória Oficial (`corpus/documents.json`, 11 fontes reais em 4 pilares):** módulo segregado e educativo (`src/lib/official.ts` + regra `R7-cbe-anual`) com leis brasileiras e normativos oficiais (Leis nº 14.286/2021, 14.754/2023, 9.613/1998, Resoluções BCB 277 e 279, CVM 182 e Form W-8BEN).
+
+---
+
+## 3. Soberania Tecnológica e Modo Autônomo
+
+- **100% funcional sem IA externa:** quando não há chave de API configurada (ou diante de timeout > 8s / teto `LLM_SPEND_CAP_USD`), o motor determinístico entrega o trecho literal da norma e o veredito calculado em **1–2 ms a custo R$ 0,00**.
+- **BYOM (Bring Your Own Model) opcional:** suporta `groq`, `gemini`, `openai`, `anthropic` e `openai-compatible` via servidor ou configuração opcional de sessão, sempre subordinada ao Verificador Formal `V1–V7`.
+
+---
+
+## 4. Tríade de Entrada Blindada e Navegação Segura
+
+- **Texto (≤ 500 chars):** aceita digitação e `Ctrl+C` / `Ctrl+V` com sanitização de delimitadores XML no servidor.
+- **Áudio Trilíngue (`VoiceInput.tsx`):** Web Speech API nativa em `pt-BR`, `en-US` e `es-ES` (latência zero, custo zero).
+- **Foto Direta / Print (`CameraCapture.tsx` + `onPaste`):** apenas câmera (`capture="environment"`) no mobile ou print colado (`Ctrl+V`) no desktop, comprimidos em Canvas para `< 150 KB` em memória volátil e descartados após o envio (LGPD por design; sem upload arbitrário de arquivos).
+- **Navegação Externa Segura (`SafeExternalLink.tsx`):** allowlist em 3 níveis (Glina institucional → Portais Governamentais Brasil/Mundo → Agência Brasil sem anúncios), política *Zero-Ad*, remoção de `utm_*`/`ref` e `rel="noopener noreferrer"`.
+
+Consulte também [docs/ARQUITETURA_UNIFICADA.md](./ARQUITETURA_UNIFICADA.md) para o detalhamento do mapeamento de módulos internos.

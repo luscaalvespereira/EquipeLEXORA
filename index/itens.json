@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-01T04:41:38.919Z",
+  "geradoEm": "2026-12-02T14:43:06.199Z",
   "totalDocumentos": 16,
   "totalItens": 39,
   "avgDocLen": 24.743589743589745,
@@ -424,7 +424,7 @@
       "status": "vigente",
       "substitui": null,
       "ficticio": true,
-      "sha256": "30771cb27486fb40381163b4f3c5f6da27ac2840e716e9aee2b1b2245a19e6e6",
+      "sha256": "708708743ac3a2d42ceeab4015c5c9b067bdfc683bb4fc2cb5c94865d5cbb704",
       "kind": "fictional",
       "jurisdiction": "Cenário fictício Glina"
     },
@@ -437,7 +437,7 @@
       "status": "vigente",
       "substitui": null,
       "ficticio": true,
-      "sha256": "5a372a4fa722542792ccc946414bf14649ce88763d8956d81482b60ede658984",
+      "sha256": "0a1780d2c1ef7ec8b2e09d3b44f5011a8e70028f853ca835e5ea5894893d8812",
       "kind": "fictional",
       "jurisdiction": "Cenário fictício Glina"
     },
@@ -450,7 +450,7 @@
       "status": "revogado",
       "substitui": null,
       "ficticio": true,
-      "sha256": "c73846474019ed09adabfec30314031aaf900bbd68fd5edcd915322b1f4625b9",
+      "sha256": "2865e2f765c270360e6bafa25e6ab069bfbbf404a89c266c620b29e54b8a53eb",
       "kind": "fictional",
       "jurisdiction": "Cenário fictício Glina"
     },
@@ -463,7 +463,7 @@
       "status": "vigente",
       "substitui": "1.0",
       "ficticio": true,
-      "sha256": "5a3f2b222ce2d0f145525f9c5bf480e39f43988a5f0512ae88085c82c8fa7b1f",
+      "sha256": "fd2d47a9bcf0c779d2a09f5980fa5b90b5f33d3772cccbc4165e487db6fb4265",
       "kind": "fictional",
       "jurisdiction": "Cenário fictício Glina"
     },
@@ -476,7 +476,7 @@
       "status": "vigente",
       "substitui": null,
       "ficticio": true,
-      "sha256": "a746555803ce1758ca4e23394c8f68e5ba12dbfc622063e0f8bcafd428fd1ab0",
+      "sha256": "8d90e79e161f8c3b43c24e5d43816cd28776f2e27a4ff10b8096f58c40ba2fc2",
       "kind": "fictional",
       "jurisdiction": "Cenário fictício Glina"
     },

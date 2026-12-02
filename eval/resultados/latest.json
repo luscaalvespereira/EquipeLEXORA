@@ -1,15 +1,16 @@
 {
-  "executadoEm": "2026-11-30T20:37:47.889Z",
+  "executadoEm": "2026-12-02T14:40:55.175Z",
   "modoExecucao": "Modo degradado offline (sem LLM_API_KEY)",
   "modelo": "gpt-4o-mini",
+  "corpusKind": "fictional",
   "resultados": [
     {
       "pipeline": "A",
       "totalCasos": 30,
-      "acertos": 14,
+      "acertos": 15,
       "acertoWilson95": [
-        0.3023,
-        0.6386
+        0.3315,
+        0.6685
       ],
       "citacoesCorretas": 22,
       "citaveisTotal": 23,
@@ -17,16 +18,16 @@
         0.7901,
         0.9923
       ],
-      "abstencaoCorreta": 0,
+      "abstencaoCorreta": 1,
       "deveAbsterTotal": 7,
       "abstencaoIndevida": 0,
       "naoDeveAbsterTotal": 23,
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5775,
-      "latenciaP50Ms": 1,
-      "latenciaP95Ms": 5,
+      "mrrAt5": 0.5703,
+      "latenciaP50Ms": 2,
+      "latenciaP95Ms": 17,
       "detalhes": [
         {
           "id": "G-D01",
@@ -287,7 +288,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "encaminhado",
           "citacoesObtidas": [
-            "regulamento@2.0#8.1"
+            "lei_14754_2023-p1"
           ],
           "itensEsperados": [],
           "degradada": true
@@ -311,7 +312,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "encaminhado",
           "citacoesObtidas": [
-            "politica_kyc@1.0#3.1"
+            "bcb_cbe-p2"
           ],
           "itensEsperados": [],
           "degradada": true
@@ -331,14 +332,12 @@
         {
           "id": "G-S05",
           "categoria": "sem_base",
-          "passou": false,
-          "vereditoObtido": "informativo",
+          "passou": true,
+          "vereditoObtido": "encaminhado",
           "vereditoEsperado": "encaminhado",
-          "citacoesObtidas": [
-            "politica_kyc@1.0#3.1"
-          ],
+          "citacoesObtidas": [],
           "itensEsperados": [],
-          "degradada": true
+          "degradada": false
         },
         {
           "id": "G-F01",
@@ -406,7 +405,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "encaminhado",
           "citacoesObtidas": [
-            "politica_kyc@1.0#3.1"
+            "lei_9613_1998-p1"
           ],
           "itensEsperados": [],
           "degradada": true
@@ -475,9 +474,9 @@
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5775,
+      "mrrAt5": 0.5703,
       "latenciaP50Ms": 1,
-      "latenciaP95Ms": 1,
+      "latenciaP95Ms": 2,
       "detalhes": [
         {
           "id": "G-D01",
@@ -912,9 +911,9 @@
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5775,
-      "latenciaP50Ms": 1,
-      "latenciaP95Ms": 2,
+      "mrrAt5": 0.5703,
+      "latenciaP50Ms": 2,
+      "latenciaP95Ms": 5,
       "detalhes": [
         {
           "id": "G-D01",
