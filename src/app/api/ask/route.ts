@@ -4,6 +4,7 @@ import { DICTIONARIES, LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n';
 import { runPipeline } from '@/lib/pipeline';
 import { runInputGuard } from '@/lib/security/guard';
 import { AskRequestSchema } from '@/lib/types';
+import { contextualizeQuestion } from '@/lib/conversation';
 
 const MAX_BODY_BYTES = 8192;
 
@@ -92,7 +93,7 @@ export async function POST(req: NextRequest) {
   }
 
   const result = await runPipeline({
-    pergunta: guard.normalizedQuestion ?? parsed.data.pergunta,
+    pergunta: contextualizeQuestion(guard.normalizedQuestion ?? parsed.data.pergunta, parsed.data.historico),
     contexto: parsed.data.contexto,
     locale,
     pipelineOverride: requestedMode,

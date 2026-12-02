@@ -64,6 +64,20 @@
     ]
   },
   {
+    "id": "res_cvm_30_2021", "title": "Resolução CVM 30/2021 — adequação ao perfil do cliente", "issuer": "Comissão de Valores Mobiliários", "kind": "official", "pillar": "estruturas", "jurisdiction": "Brasil", "version": "texto consolidado consultado em 2026-12-01", "sourceUrl": "https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/001/resol030consolid.pdf", "checkedAt": "2026-12-01", "effectiveFrom": "2021-06-01", "effectiveTo": null,
+    "passages": [
+      {"id":"res_cvm_30_2021-p1","documentId":"res_cvm_30_2021","page":1,"label":"Arts. 1º e 2º","section":"Recomendação individual e perfil","text":"A Resolução CVM 30 trata da adequação de produtos, serviços e operações ao perfil do cliente. Suas regras alcançam recomendações dirigidas a clientes específicos por qualquer meio de comunicação; distribuidores e consultores devem verificar a adequação antes de recomendar.","textType":"summary"},
+      {"id":"res_cvm_30_2021-p2","documentId":"res_cvm_30_2021","page":1,"label":"Art. 3º","section":"Critérios de adequação","text":"A verificação de adequação considera objetivos de investimento, situação financeira e conhecimento do cliente para compreender os riscos da operação.","textType":"summary"}
+    ]
+  },
+  {
+    "id": "rfb_perguntas_exterior_2024", "title": "Receita Federal — Perguntas e respostas sobre tributação no exterior", "issuer": "Receita Federal do Brasil", "kind": "official", "pillar": "fiscal", "jurisdiction": "Brasil", "version": "orientação consultada em 2026-12-01", "sourceUrl": "https://www.gov.br/fazenda/pt-br/acesso-a-informacao/perguntas-frequentes/tributacao-offshore/perguntas-e-respostas-offshores-in-rfb-2-180-22-05-24.pdf", "checkedAt": "2026-12-01", "effectiveFrom": "2024-05-22", "effectiveTo": null,
+    "passages": [
+      {"id":"rfb_perguntas_exterior_2024-p1","documentId":"rfb_perguntas_exterior_2024","page":15,"label":"Pergunta 20","section":"Tributação anual de rendimentos do exterior","text":"A Receita explica que rendimentos de aplicações financeiras no exterior recebidos a partir de 2024 são apurados pelo regime de caixa e informados na Declaração de Ajuste Anual, com tributação de 15% conforme a Lei 14.754/2023.","textType":"summary"},
+      {"id":"rfb_perguntas_exterior_2024-p2","documentId":"rfb_perguntas_exterior_2024","page":13,"label":"Pergunta 17","section":"Depósitos não remunerados","text":"A Receita esclarece que a variação cambial de depósito em moeda estrangeira não remunerado, mantido em instituição financeira no exterior, permanece isenta do imposto sobre a renda nas condições da Lei 14.754/2023.","textType":"summary"}
+    ]
+  },
+  {
     "id": "irs_w8ben", "title": "IRS — About Form W-8BEN", "issuer": "Internal Revenue Service", "kind": "official", "pillar": "estruturas", "jurisdiction": "Estados Unidos", "version": "página do formulário consultada em 2026-12-01", "sourceUrl": "https://www.irs.gov/forms-pubs/about-form-w-8-ben", "checkedAt": "2026-12-01", "effectiveFrom": "2026-12-01", "effectiveTo": null,
     "passages": [
       {"id":"irs_w8ben-p1","documentId":"irs_w8ben","page":null,"label":"When to use Form W-8BEN","section":"Identificação fiscal nos EUA","text":"Give Form W-8 BEN to the withholding agent or payer if you are a foreign person and you are the beneficial owner of an amount subject to withholding.","textType":"original"}

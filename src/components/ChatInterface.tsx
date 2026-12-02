@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { RespostaPipeline } from '@/lib/types';
 import CitationCard from './CitationCard';
@@ -9,6 +9,11 @@ import WhyPanel from './WhyPanel';
 
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
+  const conversationLabels = {
+    'pt-BR': { count: 'mensagens nesta sessão', fresh: 'Nova conversa', you: 'Você' },
+    en: { count: 'messages in this session', fresh: 'New conversation', you: 'You' },
+    es: { count: 'mensajes en esta sesión', fresh: 'Nueva conversación', you: 'Tú' }
+  }[locale];
   const [pergunta, setPergunta] = useState('');
   const [showContext, setShowContext] = useState(false);
   const [dataAplicacao, setDataAplicacao] = useState('');
@@ -16,7 +21,14 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const [bloqueioJudicial, setBloqueioJudicial] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [resposta, setResposta] = useState<RespostaPipeline | null>(null);
+  const [turns, setTurns] = useState<Array<{ pergunta: string; resultado: RespostaPipeline }>>([]);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(`lexora-chat-${locale}`);
+      if (saved) setTurns(JSON.parse(saved) as typeof turns);
+    } catch { /* sessão sem armazenamento disponível */ }
+  }, [locale]);
 
   async function submitQuestion(textToSend?: string, overrideDocs?: string[]) {
     const q = (textToSend ?? pergunta).trim();
@@ -37,6 +49,7 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         body: JSON.stringify({
           pergunta: q,
           locale,
+          historico: turns.slice(-3).map((turn) => ({ pergunta: turn.pergunta, resposta: turn.resultado.resposta.slice(0, 1200) })),
           contexto: {
             data_aplicacao: dataAplicacao || null,
             documentos_enviados: docsToSend ?? null,
@@ -49,7 +62,12 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       if (!res.ok) {
         setErro(data.error ?? t.fallbackApiError);
       } else {
-        setResposta(data);
+        setPergunta('');
+        setTurns((previous) => {
+          const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
+          try { sessionStorage.setItem(`lexora-chat-${locale}`, JSON.stringify(next)); } catch { /* opcional */ }
+          return next;
+        });
       }
     } catch {
       setErro(t.networkError);
@@ -174,39 +192,34 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {resposta && (
-        <section className="card" aria-live="polite">
-          <div style={{ marginBottom: '0.75rem' }}>
-            <VerdictBadge veredito={resposta.veredito} degradada={resposta.degradada} locale={locale} />
-          </div>
-
-          <p style={{ fontSize: '1.05rem', marginTop: 0, whiteSpace: 'pre-line' }}>{resposta.resposta}</p>
-
-          {resposta.degradada && (
-            <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
-              <strong>{t.degradedNoticeLabel}</strong> {resposta.motivoDegradacao}
-            </p>
-          )}
-
-          {resposta.encaminharHumano && resposta.protocoloEncaminhamento && (
-            <p style={{ fontSize: '0.9rem' }}>
-              {t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>:{' '}
-              <code>{resposta.protocoloEncaminhamento}</code>.
-            </p>
-          )}
-
-          {resposta.citacoes.length > 0 && (
-            <div>
-              <h3 style={{ marginBottom: '0.3rem', fontSize: '1rem' }}>{t.sourcesTitle}</h3>
-              {resposta.citacoes.map((c) => (
-                <CitationCard key={c.ref} citation={c} locale={locale} />
-              ))}
-            </div>
-          )}
-
-          <WhyPanel painel={resposta.painelPorque} locale={locale} />
-        </section>
+      {turns.length > 0 && (
+        <div className="meta-row">
+          <span>{turns.length} {conversationLabels.count}</span>
+          <button type="button" className="btn-secondary" onClick={() => {
+            setTurns([]);
+            sessionStorage.removeItem(`lexora-chat-${locale}`);
+          }}>{conversationLabels.fresh}</button>
+        </div>
       )}
+
+      <div aria-live="polite">
+        {turns.map((turn, turnIndex) => (
+          <section className="card" key={turnIndex} style={{ marginBottom: '0.75rem' }}>
+            <strong>{conversationLabels.you}</strong>
+            <p>{turn.pergunta}</p>
+            <VerdictBadge veredito={turn.resultado.veredito} degradada={turn.resultado.degradada} locale={locale} />
+            <p style={{ whiteSpace: 'pre-line' }}>{turn.resultado.resposta}</p>
+            {turn.resultado.degradada && <p><strong>{t.degradedNoticeLabel}</strong> {turn.resultado.motivoDegradacao}</p>}
+            {turn.resultado.encaminharHumano && turn.resultado.protocoloEncaminhamento && (
+              <p>{t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>: <code>{turn.resultado.protocoloEncaminhamento}</code></p>
+            )}
+            {turn.resultado.citacoes.length > 0 && <h3>{t.sourcesTitle}</h3>}
+            {turn.resultado.citacoes.map((c) => <CitationCard key={c.ref} citation={c} locale={locale} />)}
+            <WhyPanel painel={turn.resultado.painelPorque} locale={locale} />
+          </section>
+        ))}
+      </div>
+
     </div>
   );
 }

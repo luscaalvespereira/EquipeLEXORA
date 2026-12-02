@@ -125,6 +125,10 @@ export type Locale = z.infer<typeof LocaleSchema>;
 
 export const AskRequestSchema = z.object({
   pergunta: z.string().min(1, 'A pergunta não pode ficar vazia.').max(500, 'A pergunta excede o limite de 500 caracteres.'),
+  historico: z.array(z.object({
+    pergunta: z.string().min(1).max(500),
+    resposta: z.string().min(1).max(3000)
+  })).max(6).optional(),
   locale: LocaleSchema.optional(),
   mode: z.enum(['A', 'B', 'C']).optional(),
   contexto: z
