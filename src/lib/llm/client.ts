@@ -20,6 +20,13 @@ function extractJsonObject(raw: string): string {
   return trimmed;
 }
 
+function sanitizeErrorReason(message: string): string {
+  return message
+    .replace(/([?&]key=)[^&\s]+/gi, '$1[redacted]')
+    .replace(/\b(AQ\.[A-Za-z0-9._-]{10,}|AIza[0-9A-Za-z_-]{10,}|sk-[A-Za-z0-9_-]{10,}|gsk_[A-Za-z0-9_-]{10,})\b/g, '[redacted]')
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]');
+}
+
 async function invokeProvider(
   cfg: AppConfig,
   systemPrompt: string,
@@ -34,7 +41,7 @@ async function invokeProvider(
       const candidates = Array.from(new Set([cfg.llmModel, ...GEMINI_FALLBACK_MODELS].filter(Boolean)));
       let lastStatus = 0;
       for (const model of candidates) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.llmApiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
         const generationConfig: Record<string, unknown> = {
           temperature: jsonMode ? 0.1 : 0.35,
           maxOutputTokens: Math.max(cfg.llmMaxTokens, 1024)
@@ -42,7 +49,10 @@ async function invokeProvider(
         if (jsonMode) generationConfig.responseMimeType = 'application/json';
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': cfg.llmApiKey
+          },
           signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -180,7 +190,7 @@ export async function callLlmStructured(
   } catch (err) {
     return {
       ok: false,
-      reason: err instanceof Error ? err.message : dict.unknownLlmError,
+      reason: err instanceof Error ? sanitizeErrorReason(err.message) : dict.unknownLlmError,
       latencyMs: Date.now() - start
     };
   }
