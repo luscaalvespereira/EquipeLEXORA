@@ -115,6 +115,59 @@ function inferCategory(pergunta: string): string {
   return 'sem_base';
 }
 
+function isCapabilitiesOrGreeting(question: string): boolean {
+  const norm = question
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  const hasDomainTerm = /\b(resgat|taxa|kyc|cbe|w-?8ben|bdr|etf|imposto|tribut|14\.?286|14\.?754|exterior|eua|dolar|us\$|acao|acoes|carteira|compliance|bloqueio|prazo|dias)\b/.test(norm);
+  if (hasDomainTerm) return false;
+  return (
+    /^(oi+|ol[aá]+|bom dia|boa tarde|boa noite|hello|hi+|hey|hola|buenos d[ií]as|buenas tardes|ajuda|help|menu)[\s!?.]*$/.test(norm) ||
+    /\b(no que (?:voce|vc) pode me ajudar|como (?:voce|vc) pode me ajudar|o que (?:voce|vc) (?:pode )?faz(?:er)?|para que (?:voce|vc|isso|esse sistema|o lexora) serve|quem e (?:voce|vc)|como (?:voce|vc|o lexora) funciona|quais sao suas funcoes|what can you do|how can you help|who are you|que puedes hacer|en que puedes ayudarme|para que sirves)\b/.test(norm)
+  );
+}
+
+function buildCapabilitiesAnswer(locale: Locale): string {
+  if (locale === 'en') {
+    return (
+      'I am Lexora Compliance, a verifiable regulatory compliance assistant for Brazilians investing abroad and for checking rules in plain language.\n\n' +
+      'How I can help you:\n' +
+      '• Foreign Exchange & Transfers (Law 14.286/2021 & BCB Res. 277): authorized institutions and remittance rules.\n' +
+      '• Taxation Abroad (Law 14.754/2023 & RFB): annual tax rules, reporting, and offsetting gains/losses.\n' +
+      '• CBE Declaration (BCB Res. 279/2022): automatic USD sum check against the US$ 1,000,000 threshold on Dec 31.\n' +
+      '• KYC, Source of Funds & AML (BCB Circ. 3.978/2020 & Law 9.613/1998): required identity and origin documents.\n' +
+      '• International Structures (BDRs — CVM Res. 182/2023 & IRS Form W-8BEN) and Suitability (CVM Res. 30/2021).\n' +
+      '• Deterministic Rule Checks & GPS (/gps): redemption lock-up periods, fees, and version conflicts.\n\n' +
+      'Safety boundaries: every answer cites verifiable sources; I do not recommend specific assets or replace legal/tax counsel. Try asking: "How can a Brazilian citizen legally invest abroad?" or "I have US$ 800k in stocks and US$ 300k in real estate abroad. Do I need to file CBE?"'
+    );
+  }
+  if (locale === 'es') {
+    return (
+      'Soy Lexora Compliance, un asistente de cumplimiento regulatorio verificable en lenguaje sencillo.\n\n' +
+      'Cómo puedo ayudarte:\n' +
+      '• Cambio y Remesas (Ley 14.286/2021 y Res. BCB 277): instituciones autorizadas y reglas de envío.\n' +
+      '• Tributación en el Exterior (Ley 14.754/2023 y RFB): declaración anual y reglas fiscales.\n' +
+      '• Declaración CBE (Res. BCB 279/2022): suma automática en USD frente al umbral de US$ 1.000.000 al 31/12.\n' +
+      '• KYC, Origen de Recursos y PLD (Circ. BCB 3.978/2020 y Ley 9.613/1998).\n' +
+      '• Estructuras (BDRs y Formulario W-8BEN) y verificación determinística de plazos y tasas (/gps).\n\n' +
+      'Límites de seguridad: cito únicamente fuentes verificables y no recomiendo activos específicos. Prueba preguntar: "¿Qué documentos necesito para invertir en el extranjero desde Brasil?"'
+    );
+  }
+  return (
+    'Sou a Lexora Compliance, um assistente de compliance regulatório em português simples com fontes verificáveis e motor de regras determinístico.\n\n' +
+    'No que posso te ajudar:\n' +
+    '• Câmbio e Remessas (Lei nº 14.286/2021 e Res. BCB 277): como enviar dinheiro legalmente ao exterior por instituições autorizadas.\n' +
+    '• Tributação no Exterior (Lei nº 14.754/2023 e Receita Federal): regras de IRPF, declaração anual e compensação de lucros/prejuízos.\n' +
+    '• Declaração CBE ao Banco Central (Res. BCB 279/2022): somo seus valores em dólar automaticamente e verifico o piso de US$ 1 milhão em 31/12.\n' +
+    '• KYC, Documentos e Origem dos Recursos (Circ. BCB 3.978/2020 e Lei 9.613/1998): o que a lei exige e o que a instituição pode pedir.\n' +
+    '• Estruturas (BDRs — Res. CVM 182/2023 e Formulário W-8BEN) e Adequação ao Perfil (Res. CVM 30/2021).\n' +
+    '• Regras Calculáveis e GPS Regulatório (/gps): simulação de carência de resgate, taxas, vigência de normas e checklist de documentos.\n\n' +
+    'Limites de segurança: respondo apenas com lastro documental auditável, não recomendo compra/venda de ativos nem substituo parecer jurídico. Experimente perguntar: "Como posso investir legalmente no exterior?" ou "Tenho US$ 800 mil em aplicações e US$ 300 mil em imóveis no exterior. Preciso entregar a CBE?"'
+  );
+}
+
 export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPipeline> {
   const start = Date.now();
   const locale: Locale = opts.locale ?? 'pt-BR';
@@ -182,6 +235,24 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'manipulacao',
         sinaisManipulacao: true, parametrosExtraidos: {}, regraAplicada: null,
         itensRecuperados: [], verificacao: null, latenciaMs }
+    };
+  }
+
+  // 0.2 Boas-vindas e explicação clara de capacidades do produto (sem cair no BM25 aleatório)
+  if (!preManip.detected && isCapabilitiesOrGreeting(opts.pergunta)) {
+    const latenciaMs = Date.now() - start;
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao: 'consulta', citacoesRefs: [], veredito: 'informativo',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico', pipeline: cfg.pipeline,
+      latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta: buildCapabilitiesAnswer(locale),
+      intencao: 'consulta', veredito: 'informativo', degradada: false,
+      encaminharHumano: false, citacoes: [],
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
+        sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        skillAtivada: null, itensRecuperados: [], verificacao: null, latenciaMs }
     };
   }
 

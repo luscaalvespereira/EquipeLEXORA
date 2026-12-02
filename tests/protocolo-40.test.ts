@@ -308,5 +308,14 @@ describe('Protocolo de Testes Lexora AI (40 casos + 4 aprimoramentos)', () => {
         expect(c.checkedAt).toBeTruthy();
       }
     });
+
+    it('T45: perguntas sobre capacidades/ajuda explicam o propósito do Lexora sem cair em trecho aleatório', async () => {
+      const res = await runPipeline({ pergunta: 'No que você pode me ajudar? O que vc pode fazer?', skipLog: true });
+      expect(res.degradada).toBe(false);
+      expect(res.resposta).toContain('Lexora Compliance');
+      expect(res.resposta).toContain('14.286/2021');
+      expect(res.resposta).toContain('14.754/2023');
+      expect(res.resposta).toContain('CBE');
+    });
   });
 });
