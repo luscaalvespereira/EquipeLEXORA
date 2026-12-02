@@ -10,7 +10,7 @@ import { verifyOutput } from './verifier/verifier';
 import type { ItemRecuperado, ResultadoVerificacao } from './types';
 import type { Locale } from './i18n';
 
-const OFFICIAL_HINT = /\b(exterior|internacional|international|abroad|foreign|eua|estados unidos|united states|bdr|etf|w-?8ben|cbe|remessa|transfer|cambio|câmbio|exchange|iof|spread|offshore|corretora|broker|irs|banco central|receita federal|lavagem|origem (?:do dinheiro|dos recursos)|investir legalmente)\b/i;
+const OFFICIAL_HINT = /\b(exterior|internacional|international|abroad|foreign|eua|estados unidos|united states|bdr|etf|w-?8ben|cbe|remessa|transfer|cambio|câmbio|exchange|iof|spread|offshore|corretora|broker|irs|banco central|receita federal|lavagem|origem (?:do dinheiro|dos recursos)|investir legalmente|suitability|perfil (?:do )?investidor|adequação ao perfil)\b/i;
 
 const LABELS: Record<Locale, { direct: string; explanation: string; documents: string; next: string;
   depends: string; missingProfile: string; missingDetails: string; noEvidence: string; consult: string }> = {
@@ -39,6 +39,7 @@ export function isOfficialQuestion(question: string): boolean {
 }
 
 function refsForTopic(q: string): string[] {
+  if (/suitability|perfil (?:do )?investidor|adequação ao perfil/i.test(q)) return ['res_cvm_30_2021-p1', 'res_cvm_30_2021-p2'];
   if (/investir legalmente|invest legally|invertir legalmente/i.test(q)) {
     if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
     return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'circ_bcb_3978_2020-p1',
@@ -49,7 +50,7 @@ function refsForTopic(q: string): string[] {
   if (/corretora|institui[cç][aã]o autorizada/i.test(q)) return ['lei_14286_2021-p1', 'res_bcb_277_2022-p1'];
   if (/w-?8ben|irs/i.test(q)) return ['irs_w8ben-p1'];
   if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
-  if (/imposto|tribut|declara[cç][aã]o|perdas|rendimentos/i.test(q)) return ['lei_14754_2023-p1', 'lei_14754_2023-p2', 'in_rfb_2180_2024-p1'];
+  if (/imposto|tribut|declara[cç][aã]o|perdas|rendimentos/i.test(q)) return ['lei_14754_2023-p1', 'rfb_perguntas_exterior_2024-p1', 'lei_14754_2023-p2', 'in_rfb_2180_2024-p1'];
   if (/origem|document|cadastro|kyc|lavagem/i.test(q)) return ['circ_bcb_3978_2020-p1', 'lei_9613_1998-p1'];
   if (/remessa|c[aâ]mbio|iof|spread|conta internacional/i.test(q)) return ['lei_14286_2021-p1', 'res_bcb_277_2022-p1'];
   return ['lei_14286_2021-p1', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1', 'irs_w8ben-p1'];

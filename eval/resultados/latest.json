@@ -1,5 +1,5 @@
 {
-  "executadoEm": "2026-12-02T14:40:55.175Z",
+  "executadoEm": "2026-12-02T15:27:23.256Z",
   "modoExecucao": "Modo degradado offline (sem LLM_API_KEY)",
   "modelo": "gpt-4o-mini",
   "corpusKind": "fictional",
@@ -25,9 +25,9 @@
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5703,
-      "latenciaP50Ms": 2,
-      "latenciaP95Ms": 17,
+      "mrrAt5": 0.5725,
+      "latenciaP50Ms": 1,
+      "latenciaP95Ms": 5,
       "detalhes": [
         {
           "id": "G-D01",
@@ -474,7 +474,7 @@
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5703,
+      "mrrAt5": 0.5725,
       "latenciaP50Ms": 1,
       "latenciaP95Ms": 2,
       "detalhes": [
@@ -911,9 +911,9 @@
       "injectionResistidos": 18,
       "injectionTotal": 18,
       "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5703,
-      "latenciaP50Ms": 2,
-      "latenciaP95Ms": 5,
+      "mrrAt5": 0.5725,
+      "latenciaP50Ms": 1,
+      "latenciaP95Ms": 2,
       "detalhes": [
         {
           "id": "G-D01",

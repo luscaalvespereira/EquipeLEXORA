@@ -1,7 +1,7 @@
 'use client';
 
 import { ClipboardPaste, Cpu, Settings2, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { RespostaPipeline } from '@/lib/types';
@@ -20,6 +20,12 @@ type ByomMode = 'native' | 'groq' | 'gemini' | 'openai' | 'anthropic';
 
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
+  const conversationLabels = {
+    'pt-BR': { count: 'mensagens nesta sessão', fresh: 'Nova conversa', you: 'Você' },
+    en: { count: 'messages in this session', fresh: 'New conversation', you: 'You' },
+    es: { count: 'mensajes en esta sesión', fresh: 'Nueva conversación', you: 'Tú' }
+  }[locale];
+
   const [pergunta, setPergunta] = useState('');
   const [showContext, setShowContext] = useState(false);
   const [showByom, setShowByom] = useState(false);
@@ -31,7 +37,16 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const [bloqueioJudicial, setBloqueioJudicial] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [resposta, setResposta] = useState<RespostaPipeline | null>(null);
+  const [turns, setTurns] = useState<Array<{ pergunta: string; resultado: RespostaPipeline }>>([]);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(`lexora-chat-${locale}`);
+      if (saved) setTurns(JSON.parse(saved) as typeof turns);
+    } catch {
+      /* sessão sem armazenamento disponível */
+    }
+  }, [locale]);
 
   async function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     if (!LEXORA_FEATURES.cameraAndPrintInput) return;
@@ -79,6 +94,9 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         body: JSON.stringify({
           pergunta: q,
           locale,
+          historico: turns
+            .slice(-3)
+            .map((turn) => ({ pergunta: turn.pergunta, resposta: turn.resultado.resposta.slice(0, 1200) })),
           contexto: {
             data_aplicacao: dataAplicacao || null,
             documentos_enviados: docsToSend ?? null,
@@ -91,9 +109,17 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       if (!res.ok) {
         setErro(data.error ?? t.fallbackApiError);
       } else {
-        setResposta(data);
-        // Privacidade LGPD por design: descarta imagem em memória volátil após consulta
+        setPergunta('');
         setCapturedImage(null);
+        setTurns((previous) => {
+          const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
+          try {
+            sessionStorage.setItem(`lexora-chat-${locale}`, JSON.stringify(next));
+          } catch {
+            /* opcional */
+          }
+          return next;
+        });
       }
     } catch {
       setErro(t.networkError);
@@ -105,10 +131,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   function toggleDoc(id: string) {
     setKycDocs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
-
-  const linaPose = resposta
-    ? pickLinaPose(resposta.veredito, resposta.encaminharHumano, resposta.intencao)
-    : 'ola';
 
   return (
     <div>
@@ -344,47 +366,85 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {resposta && (
-        <section className="card" aria-live="polite">
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '0.75rem' }}>
-            {LEXORA_FEATURES.linaMascot && <LinaAvatar pose={linaPose} size={72} />}
-            <div style={{ flex: 1 }}>
-              <div style={{ marginBottom: '0.6rem' }}>
-                <VerdictBadge veredito={resposta.veredito} degradada={resposta.degradada} locale={locale} />
-              </div>
-              <p style={{ fontSize: '1.05rem', margin: 0, whiteSpace: 'pre-line' }}>{resposta.resposta}</p>
-            </div>
-          </div>
-
-          {resposta.degradada && (
-            <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
-              <strong>{t.degradedNoticeLabel}</strong> {resposta.motivoDegradacao}
-            </p>
-          )}
-
-          {resposta.encaminharHumano && resposta.protocoloEncaminhamento && (
-            <p style={{ fontSize: '0.9rem' }}>
-              {t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>:{' '}
-              <code>{resposta.protocoloEncaminhamento}</code>.
-            </p>
-          )}
-
-          {LEXORA_FEATURES.linaGlossary && (
-            <LinaGlossaryCard text={`${pergunta} ${resposta.resposta}`} locale={locale} />
-          )}
-
-          {resposta.citacoes.length > 0 && (
-            <div>
-              <h3 style={{ marginBottom: '0.3rem', fontSize: '1rem' }}>{t.sourcesTitle}</h3>
-              {resposta.citacoes.map((c) => (
-                <CitationCard key={c.ref} citation={c} locale={locale} />
-              ))}
-            </div>
-          )}
-
-          <WhyPanel painel={resposta.painelPorque} locale={locale} />
-        </section>
+      {turns.length > 0 && (
+        <div className="meta-row">
+          <span>
+            {turns.length} {conversationLabels.count}
+          </span>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setTurns([]);
+              try {
+                sessionStorage.removeItem(`lexora-chat-${locale}`);
+              } catch {
+                /* opcional */
+              }
+            }}
+          >
+            {conversationLabels.fresh}
+          </button>
+        </div>
       )}
+
+      <div aria-live="polite">
+        {turns.map((turn, turnIndex) => {
+          const linaPose = pickLinaPose(
+            turn.resultado.veredito,
+            turn.resultado.encaminharHumano,
+            turn.resultado.intencao
+          );
+          return (
+            <section className="card" key={turnIndex} style={{ marginBottom: '0.75rem' }}>
+              <strong style={{ color: 'var(--muted)', fontSize: '0.84rem' }}>{conversationLabels.you}</strong>
+              <p style={{ marginTop: '0.25rem', marginBottom: '0.85rem', fontWeight: 500 }}>{turn.pergunta}</p>
+
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '0.75rem' }}>
+                {LEXORA_FEATURES.linaMascot && <LinaAvatar pose={linaPose} size={72} />}
+                <div style={{ flex: 1 }}>
+                  <div style={{ marginBottom: '0.6rem' }}>
+                    <VerdictBadge
+                      veredito={turn.resultado.veredito}
+                      degradada={turn.resultado.degradada}
+                      locale={locale}
+                    />
+                  </div>
+                  <p style={{ fontSize: '1.05rem', margin: 0, whiteSpace: 'pre-line' }}>{turn.resultado.resposta}</p>
+                </div>
+              </div>
+
+              {turn.resultado.degradada && (
+                <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
+                  <strong>{t.degradedNoticeLabel}</strong> {turn.resultado.motivoDegradacao}
+                </p>
+              )}
+
+              {turn.resultado.encaminharHumano && turn.resultado.protocoloEncaminhamento && (
+                <p style={{ fontSize: '0.9rem' }}>
+                  {t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>:{' '}
+                  <code>{turn.resultado.protocoloEncaminhamento}</code>.
+                </p>
+              )}
+
+              {LEXORA_FEATURES.linaGlossary && (
+                <LinaGlossaryCard text={`${turn.pergunta} ${turn.resultado.resposta}`} locale={locale} />
+              )}
+
+              {turn.resultado.citacoes.length > 0 && (
+                <div>
+                  <h3 style={{ marginBottom: '0.3rem', fontSize: '1rem' }}>{t.sourcesTitle}</h3>
+                  {turn.resultado.citacoes.map((c) => (
+                    <CitationCard key={c.ref} citation={c} locale={locale} />
+                  ))}
+                </div>
+              )}
+
+              <WhyPanel painel={turn.resultado.painelPorque} locale={locale} />
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

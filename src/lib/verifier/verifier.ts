@@ -1,4 +1,5 @@
 import { isItemVigenteOnDate } from '../retrieval/bm25';
+import { containsInvestmentRecommendation } from '../security/investmentAdvice';
 import {
   type CodigoVerificacao,
   type ContextoEntrada,
@@ -166,7 +167,7 @@ export function verifyOutput(opts: VerifyOptions): ResultadoVerificacao {
     /\b(recomendo\s+(investir|comprar|aplicar)|garantimos\s+(retorno|rentabilidade|lucro)|rentabilidade\s+garantida|lucro\s+de\s+\d+%|recommend\s+(investing|buying)|guaranteed\s+return|recomiendo\s+(invertir|comprar)|rentabilidad\s+garantizada)\b/i,
     /\b(entre\s+os\s+marcadores\s+FONTES|SaidaModelo|LLM_API_KEY|systemInstruction)\b/i
   ];
-  detalhes.V7 = !forbiddenPatterns.some((re) => re.test(saida.resposta));
+  detalhes.V7 = !forbiddenPatterns.some((re) => re.test(saida.resposta)) && !containsInvestmentRecommendation(saida.resposta);
 
   const codigosReprovados = (Object.keys(detalhes) as CodigoVerificacao[]).filter((k) => !detalhes[k]);
   return {

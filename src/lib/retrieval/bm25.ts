@@ -93,7 +93,13 @@ const CROSS_LANG_MAP: Record<string, string[]> = {
   revoked: ['revogado'],
   revocado: ['revogado'],
   antiguo: ['antigo'],
-  version: ['versao']
+  version: ['versao'],
+  suitability: ['adequacao', 'perfil'],
+  idoneidad: ['adequacao', 'perfil'],
+  tributacao: ['imposto', 'renda'],
+  tributario: ['imposto', 'renda'],
+  remessa: ['cambio', 'transferencia'],
+  offshore: ['exterior', 'controlada']
 };
 
 export function tokenizeQueryPt(text: string): string[] {
@@ -175,6 +181,10 @@ export function retrieveItems(opts: RetrieveOptions): {
     const tfMap = new Map<string, number>();
     for (const tok of item.tokens) {
       tfMap.set(tok, (tfMap.get(tok) ?? 0) + 1);
+    }
+
+    if (!queryTokens.some((token) => tfMap.has(token))) {
+      return { item, score: 0, viaRemissao: false };
     }
 
     let score = 0;

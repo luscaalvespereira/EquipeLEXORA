@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
+import { requestsInvestmentAdvice } from './security/investmentAdvice';
 
 export interface RunPipelineOptions {
   pergunta: string;
@@ -134,6 +135,30 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       : baseCfg;
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
+
+  if (requestsInvestmentAdvice(opts.pergunta)) {
+    const source = indexByRef.get('res_cvm_30_2021-p1');
+    const citacoes = source ? pickCitations([source.ref], indexByRef, []) : [];
+    const latenciaMs = Date.now() - start;
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao: 'fora_de_escopo', citacoesRefs: citacoes.map((c) => c.ref), veredito: 'informativo',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico', pipeline: cfg.pipeline,
+      latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta: locale === 'en'
+        ? 'I cannot recommend which investment to buy or sell for you. I can explain official rules, taxes, risks and how suitability is assessed.'
+        : locale === 'es'
+          ? 'No puedo recomendar qué inversión comprar o vender para usted. Puedo explicar normas oficiales, impuestos, riesgos y la evaluación de idoneidad.'
+          : 'Não posso recomendar qual investimento comprar ou vender para você. Posso explicar regras oficiais, tributos, riscos e como funciona a avaliação de adequação ao perfil.',
+      intencao: 'fora_de_escopo', veredito: 'informativo', degradada: false,
+      encaminharHumano: false, citacoes,
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'fora_de_escopo',
+        sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        itensRecuperados: source ? [{ ref: source.ref, score: 1, status: source.status, viaRemissao: false }] : [],
+        verificacao: null, latenciaMs }
+    };
+  }
 
   if (isOfficialQuestion(opts.pergunta)) {
     return runOfficialGuidance(opts, cfg, index.itens, start);
