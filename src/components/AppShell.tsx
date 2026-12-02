@@ -49,11 +49,17 @@ export default function AppShell({
         <aside className="sidebar">
           <Link href="/" className="brand">
             <div className="brand-mark">
-              L<span>✦</span>
+              <img
+                src="/lina/lina-rosto.png"
+                alt="Lina — Lexora Compliance"
+                width={34}
+                height={34}
+                style={{ width: 34, height: 'auto', objectFit: 'contain' }}
+              />
             </div>
             <div>
               <strong>
-                {productName.split(' ')[0]} <em>{productName.split(' ').slice(1).join(' ') || 'AI'}</em>
+                {productName.split(' ')[0]} <em>{productName.split(' ').slice(1).join(' ') || 'Compliance'}</em>
               </strong>
               <small>{t.shell.subtitle}</small>
             </div>
@@ -90,7 +96,7 @@ export default function AppShell({
 
         <div className="main-col">
           <header className="topbar">
-            <div className="mobile-brand">✦ {productName}</div>
+            <div className="mobile-brand">{productName}</div>
             <div className="breadcrumb">
               {t.shell.breadcrumbRoot} <ChevronRight size={14} /> <strong>{activeNav.label}</strong>
             </div>
