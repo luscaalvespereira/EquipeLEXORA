@@ -5,7 +5,7 @@
 > Asistente de cumplimiento que responde en lenguaje sencillo utilizando exclusivamente documentos ficticios definidos como fuente oficial. Cada respuesta incluye el ítem citado, la versión vigente y un veredicto calculado por un motor de reglas determinístico. Sin evidencia suficiente, se abstiene y deriva a un humano. Incluye evaluación automatizada y pruebas contra prompt injection.
 
 **Hacklab Glina 2026 · Desafío 07 (*Compliance que fala português*, Nivel Medio)**  
-**Equipo:** Time Lexora (Lucas Alves Pereira & Allyson Aires)  
+**Equipo:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
 **Versión unificada (`v0.3.0`):** fusión integral entre `EquipeLEXORA` (arquitectura neuro-simbólica Full-Stack Next.js, motor `R1–R6`, verificador `V1–V7`, cola humana `/fila`, ablación `A/B/C`) y `Lexora-AI` (GPS Regulatorio `/gps` conectado al motor real, buscador en `/documentos`, estadística Wilson 95% / `Recall@5` / `MRR@5`, límite de payload de 8 KB e ingesta offline en Python con `pypdf`). Ver [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
 **Idiomas soportados en la aplicación:** `Português (BR)` (predeterminado) · `English` · `Español` (selector en el encabezado + cookie `LEXORA_LOCALE` + expansión cross-lingüe en BM25 + mensajes en `rules/regras.yaml`)  
 **Aviso:** Todo el escenario, normas, tarifas y registros de este repositorio son **100% FICTICIOS**, creados exclusivamente para el Hacklab Glina 2026. No constituye asesoramiento jurídico, consultoría financiera ni recomendación de inversión.

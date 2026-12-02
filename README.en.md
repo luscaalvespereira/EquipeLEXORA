@@ -5,7 +5,7 @@
 > Compliance assistant that answers in plain language using strictly fictitious documents defined as official sources. Every answer provides the cited clause, active version, and a deterministic rule-engine verdict. Without sufficient evidence, it abstains and escalates to a human. Includes reproducible automated evaluation and prompt-injection tests.
 
 **Hacklab Glina 2026 · Challenge 07 (*Compliance que fala português*, Medium Level)**  
-**Team:** Time Lexora (Lucas Alves Pereira & Allyson Aires)  
+**Team:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
 **Unified release (`v0.3.0`):** full integration between `EquipeLEXORA` (Full-Stack Next.js neuro-symbolic core, `R1–R6` rule engine, `V1–V7` verifier, `/fila` human queue, `A/B/C` ablation) and `Lexora-AI` (`/gps` Regulatory GPS wired to live rules, searchable `/documentos` library, Wilson 95% / `Recall@5` / `MRR@5` statistics, 8 KB payload limit, and offline Python `pypdf` ingestion). See [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
 **Supported Application Languages:** `Português (BR)` (default) · `English` · `Español` (header switcher + `LEXORA_LOCALE` cookie + cross-lingual BM25 expansion + multilingual messages in `rules/regras.yaml`)  
 **Disclaimer:** All scenarios, regulations, fees, and KYC records in this repository are **100% FICTITIOUS**, created solely for Hacklab Glina 2026. This is not legal advice, financial consulting, or an investment recommendation.

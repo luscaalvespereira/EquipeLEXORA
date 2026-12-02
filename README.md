@@ -5,7 +5,7 @@
 > Assistente de orientação regulatória para pessoas físicas brasileiras que estudam investir no exterior. Separa fontes oficiais reais de cenários fictícios da demonstração, mostra referências verificáveis e pede dados complementares quando necessários. O encaminhamento é uma simulação, sem atendimento humano ativo.
 
 **Hacklab Glina 2026 · Desafio 07 (*Compliance que fala português*, Nível Médio)**  
-**Equipe:** Time Lexora (Lucas Alves Pereira & Allyson Aires)  
+**Equipe:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
 **Base unificada (`v0.3.0`):** contribuições de `EquipeLEXORA` (Next.js, motor `R1–R6`, verificador `V1–V7`, fila simulada `/fila`, avaliação `A/B/C`) e `Lexora-AI` (GPS `/gps`, biblioteca `/documentos`, métricas e ingestão Python via `pypdf`). A extensão atual adiciona fontes oficiais e a regra `R7-cbe-anual`. Ver [arquitetura](./docs/ARQUITETURA_UNIFICADA.md).
 **Idiomas da aplicação:** `Português (BR)` (padrão) · `English` · `Español` (seletor no cabeçalho + cookie `LEXORA_LOCALE` + expansão cross-lingual no BM25 + mensagens em `rules/regras.yaml`)  
 **Aviso:** `docs-fiction/` contém apenas normas e taxas **fictícias**. `corpus/documents.json` contém dispositivos originais curtos de fontes **oficiais reais**, com artigo, URL e data de consulta; um trecho editorial da IN RFB está identificado como resumo. Consulte o texto integral antes de aplicar uma regra. O assistente não emite parecer jurídico, autorização de operação ou recomendação de investimento.
