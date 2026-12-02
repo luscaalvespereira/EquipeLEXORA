@@ -21,5 +21,7 @@ export const LEXORA_FEATURES = {
   /** Exibe o seletor opcional "Traga sua Própria IA" (BYOM) no chat */
   byomSelector: true,
   /** Exibe os créditos da equipe (fotos, GitHub e LinkedIn) no rodapé */
-  teamCredits: true
+  teamCredits: true,
+  /** Ativa o roteamento declarativo de Compliance Skills com Progressive Disclosure no WhyPanel */
+  complianceSkills: true
 } as const;

@@ -9,6 +9,8 @@ import { addSpend } from './storage/store';
 import { verifyOutput } from './verifier/verifier';
 import type { ItemRecuperado, ResultadoVerificacao } from './types';
 import type { Locale } from './i18n';
+import { LEXORA_FEATURES } from './features';
+import { resolveComplianceSkill, toActivatedSkillSummary } from './skills/registry';
 
 const OFFICIAL_HINT = /\b(exterior|internacional|internacionais|international|abroad|foreign|extranjero|eua|estados unidos|united states|bdr|bdrs|etf|etfs|w-?8ben|cbe|remessa|transfer|cambio|c[aâ]mbio|exchange|iof|spread|offshore|corretora|broker|irs|banco central|receita federal|lavagem|origem\s+(?:do\s+dinheiro|dos\s+(?:meus\s+|seus\s+)?recursos)|investir legalmente|invest legally|invertir|suitability|perfil (?:do )?investidor|adequa[cç][aã]o ao perfil|14\.?286|14\.?754|9\.?613|3\.?978|resolu[cç][aã]o\s+bcb\s+27[79]|banco mundial|norma antiga|norma vigente|o que [eé] compliance|o que [eé] kyc|sem (?:utilizar )?termos t[eé]cnicos|como se eu tivesse 15 anos)\b/i;
 
@@ -226,6 +228,9 @@ export async function runOfficialGuidance(
     degradada: Boolean(llm && !approvedModelText), modelo: llm ? cfg.llmModel : 'deterministico',
     pipeline: cfg.pipeline, latenciaMs: latency, custoEstimadoUsd: llm?.ok ? llm.estimatedCostUsd : 0
   }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+  const activatedSkill = LEXORA_FEATURES.complianceSkills
+    ? toActivatedSkillSummary(resolveComplianceSkill(opts.pergunta))
+    : null;
   return {
     resposta: answer, intencao: unique.length ? 'consulta' : 'fora_de_escopo',
     veredito: unique.length ? (cbeRule?.veredito ?? 'informativo') : 'encaminhado',
@@ -235,6 +240,7 @@ export async function runOfficialGuidance(
     citacoes: citations,
     painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: unique.length ? 'consulta' : 'fora_de_escopo',
       sinaisManipulacao: false, parametrosExtraidos: { ...(opts.contexto ?? {}) }, regraAplicada: cbeRule,
+      skillAtivada: activatedSkill,
       itensRecuperados: retrieved.itens.map((r) => ({ ref: r.item.ref, score: r.score,
         status: r.item.status, viaRemissao: r.viaRemissao })), verificacao: verification, latenciaMs: latency }
   };

@@ -1,6 +1,7 @@
 'use client';
 
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
+import { LEXORA_FEATURES } from '@/lib/features';
 import type { RespostaPipeline } from '@/lib/types';
 
 export default function WhyPanel({
@@ -22,6 +23,19 @@ export default function WhyPanel({
           <strong>{t.intentLabel}</strong> <code>{painel.intencaoDetectada}</code> ·{' '}
           <strong>{t.manipulationLabel}</strong> {painel.sinaisManipulacao ? t.yes : t.no}
         </p>
+        {LEXORA_FEATURES.complianceSkills && painel.skillAtivada && (
+          <p style={{ margin: '0.2rem 0' }}>
+            <strong>
+              {locale === 'en'
+                ? 'Activated Compliance Skill (Progressive Disclosure):'
+                : locale === 'es'
+                  ? 'Skill de Compliance activada (Progressive Disclosure):'
+                  : 'Skill de Compliance (Carregamento Progressivo):'}
+            </strong>{' '}
+            <code>{painel.skillAtivada.id}</code> — {painel.skillAtivada.nome}{' '}
+            ({painel.skillAtivada.regrasDeterministicas.join(', ')})
+          </p>
+        )}
         <p style={{ margin: '0.2rem 0' }}>
           <strong>{t.paramsLabel}</strong>{' '}
           <code>{JSON.stringify(painel.parametrosExtraidos)}</code>

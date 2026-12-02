@@ -18,6 +18,8 @@ import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
 import { requestsInvestmentAdvice } from './security/investmentAdvice';
 import { buildSessionSummary, isSummaryRequest, type ConversationTurn } from './conversation';
+import { LEXORA_FEATURES } from './features';
+import { getSkillById, toActivatedSkillSummary } from './skills/registry';
 
 export interface RunPipelineOptions {
   pergunta: string;
@@ -202,6 +204,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       encaminharHumano: false, citacoes,
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'fora_de_escopo',
         sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        skillAtivada: LEXORA_FEATURES.complianceSkills ? toActivatedSkillSummary(getSkillById('suitability-cvm-30')) : null,
         itensRecuperados: source ? [{ ref: source.ref, score: 1, status: source.status, viaRemissao: false }] : [],
         verificacao: null, latenciaMs }
     };

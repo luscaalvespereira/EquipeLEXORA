@@ -191,6 +191,13 @@ export interface RespostaPipeline {
     sinaisManipulacao: boolean;
     parametrosExtraidos: Record<string, unknown>;
     regraAplicada: ResultadoMotor | null;
+    skillAtivada?: {
+      id: string;
+      nome: string;
+      pilar: string;
+      regrasDeterministicas: string[];
+      progressiveDisclosure: boolean;
+    } | null;
     itensRecuperados: Array<{ ref: string; score: number; status: StatusDoc; viaRemissao: boolean }>;
     verificacao: ResultadoVerificacao | null;
     latenciaMs: number;

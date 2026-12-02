@@ -20,21 +20,31 @@ flowchart TD
 
 ---
 
-## 2. Estratégia Dual-Corpus (Segregação Estrita)
+## 2. Compliance Skills com Carregamento Progressivo (*Progressive Disclosure*)
 
-- **Corpus Fictício Oficial (`docs-fiction/`, 5 documentos, 24 itens):** núcleo ativo do Desafio 07 (`regulamento@2.0`, `regulamento@1.0`, `tabela_taxas@1.0`, `politica_kyc@1.0`, `faq@1.0`). Todas as métricas de ablação (`eval/gabarito.json`) operam exclusivamente neste universo.
-- **Extensão Regulatória Oficial (`corpus/documents.json`, 11 fontes reais em 4 pilares):** módulo segregado e educativo (`src/lib/official.ts` + regra `R7-cbe-anual`) com leis brasileiras e normativos oficiais (Leis nº 14.286/2021, 14.754/2023, 9.613/1998, Resoluções BCB 277 e 279, CVM 182 e Form W-8BEN).
+Em vez de empilhar múltiplos agentes pesados ou um prompt monolítico propenso a alucinação, o Lexora organiza os domínios regulatórios em **6 Compliance Skills declarativas** (`src/lib/skills/registry.ts`), seguindo o padrão em 3 camadas:
+
+1. **Camada 1 — Descoberta leve:** apenas gatilhos curtos (`id`, `nome`, `pilar`, `gatilho`) sem inflar o contexto.
+2. **Camada 2 — Escopo sob demanda:** carrega apenas as fontes oficiais permitidas para o domínio acionado (`suitability-cvm-30`, `cbe-bcb-279`, `tributacao-lei-14754`, `estruturas-bdr-w8ben`, `kyc-pld-3978`, `cambio-lei-14286`).
+3. **Camada 3 — Execução determinística:** delega cálculos quantitativos (ex.: soma de ativos em USD na CBE), prazos e validações ao motor simbólico (`R1–R7`) e ao verificador `V1–V7`, exibindo a skill ativada diretamente no painel **"Por que respondi isso?" (`WhyPanel`)**.
 
 ---
 
-## 3. Soberania Tecnológica e Modo Autônomo
+## 3. Estratégia Dual-Corpus (Segregação Estrita)
+
+- **Corpus Fictício Oficial (`docs-fiction/`, 5 documentos, 24 itens):** núcleo ativo do Desafio 07 (`regulamento@2.0`, `regulamento@1.0`, `tabela_taxas@1.0`, `politica_kyc@1.0`, `faq@1.0`). Todas as métricas de ablação (`eval/gabarito.json`) operam exclusivamente neste universo.
+- **Extensão Regulatória Oficial (`corpus/documents.json`, 13 documentos reais / 19 trechos em 4 pilares):** módulo segregado e educativo (`src/lib/official.ts` + regra `R7-cbe-anual`) com leis brasileiras e normativos oficiais (Leis nº 14.286/2021, 14.754/2023, 9.613/1998, Resoluções BCB 277 e 279, CVM 30 e 182, IN RFB 2.180/2024 e Form W-8BEN).
+
+---
+
+## 4. Soberania Tecnológica e Modo Autônomo
 
 - **100% funcional sem IA externa:** quando não há chave de API configurada (ou diante de timeout > 8s / teto `LLM_SPEND_CAP_USD`), o motor determinístico entrega o trecho literal da norma e o veredito calculado em **1–2 ms a custo R$ 0,00**.
 - **BYOM (Bring Your Own Model) opcional:** suporta `groq`, `gemini`, `openai`, `anthropic` e `openai-compatible` via servidor ou configuração opcional de sessão, sempre subordinada ao Verificador Formal `V1–V7`.
 
 ---
 
-## 4. Tríade de Entrada Blindada e Navegação Segura
+## 5. Tríade de Entrada Blindada e Navegação Segura
 
 - **Texto (≤ 500 chars):** aceita digitação e `Ctrl+C` / `Ctrl+V` com sanitização de delimitadores XML no servidor.
 - **Áudio Trilíngue (`VoiceInput.tsx`):** Web Speech API nativa em `pt-BR`, `en-US` e `es-ES` (latência zero, custo zero).
