@@ -1,6 +1,6 @@
 'use client';
 
-import { Cpu, History, Settings2 } from 'lucide-react';
+import { Cpu, History, Settings2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
@@ -21,19 +21,22 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       count: 'mensagens nesta sessão',
       fresh: 'Nova conversa',
       you: 'Você',
-      memoryBadge: 'Memória de sessão ativa'
+      memoryBadge: 'Memória de sessão ativa',
+      clearMemory: 'Limpar memória'
     },
     en: {
       count: 'messages in this session',
       fresh: 'New conversation',
       you: 'You',
-      memoryBadge: 'Session memory active'
+      memoryBadge: 'Session memory active',
+      clearMemory: 'Clear memory'
     },
     es: {
       count: 'mensajes en esta sesión',
       fresh: 'Nueva conversación',
       you: 'Tú',
-      memoryBadge: 'Memoria de sesión activa'
+      memoryBadge: 'Memoria de sesión activa',
+      clearMemory: 'Limpiar memoria'
     }
   }[locale];
 
@@ -192,16 +195,46 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
                 <span>{byomMode === 'native' ? 'Motor Nativo (Grátis)' : `IA: ${byomMode.toUpperCase()}`}</span>
               </button>
             )}
-            <span
-              className="tool-chip"
-              style={{ cursor: 'default' }}
-              title="Mantém o contexto das últimas mensagens desta sessão no navegador (sem login e sem salvar no servidor)"
-            >
-              <History size={15} />
-              <span>
-                {conversationLabels.memoryBadge} ({turns.length})
+            <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+              <span
+                className="tool-chip"
+                style={{ cursor: 'default' }}
+                title="Mantém o contexto das últimas mensagens desta sessão no navegador (sem login e sem salvar no servidor)"
+              >
+                <History size={15} />
+                <span>
+                  {conversationLabels.memoryBadge} ({turns.length})
+                </span>
               </span>
-            </span>
+              <button
+                type="button"
+                disabled={turns.length === 0}
+                onClick={() => {
+                  setTurns([]);
+                  setErro(null);
+                  try {
+                    sessionStorage.removeItem(`lexora-chat-${locale}`);
+                  } catch {
+                    /* opcional */
+                  }
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  padding: '2px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid rgba(44, 41, 36, 0.2)',
+                  background: 'transparent',
+                  color: 'var(--muted)'
+                }}
+              >
+                <Trash2 size={12} />
+                <span>{conversationLabels.clearMemory}</span>
+              </button>
+            </div>
           </div>
 
           {showByom && (
