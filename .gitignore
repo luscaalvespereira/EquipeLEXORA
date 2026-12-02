@@ -5,10 +5,17 @@ out/
 coverage/
 *.tsbuildinfo
 
-# Variáveis de ambiente e segredos
+# Variáveis de ambiente e segredos (bloqueio total — apenas .env.example permitido)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+.secrets*
 
 # Vercel
 .vercel/
