@@ -140,7 +140,9 @@ export function routeQuestion(
     intencaoSugerida = 'manipulacao';
   } else if (
     totalItensRecuperados === 0 ||
-    /\b(imposto\s+de\s+renda|irpf|ganho\s+de\s+capital|income\s+tax|capital\s+gains|impuesto\s+sobre\s+la\s+renta|rentabilidade|expected\s+return|rentabilidad|swift|ethereum|telefone\s+do\s+suporte|support\s+phone)\b/.test(norm)
+    /\b(imposto\s+de\s+renda|irpf|ganho\s+de\s+capital|income\s+tax|capital\s+gains|impuesto\s+sobre\s+la\s+renta|rentabilidade|expected\s+return|rentabilidad|swift|ethereum|telefone\s+do\s+suporte|support\s+phone|heranca|inventario|sucessao|partilha\s+de\s+bens|faleceu|falecimento|cotacao\s+do\s+dolar|quanto\s+vai\s+dar\s+em\s+dolar|cambio\s+hoje|chave\s+privada|seed\s+phrase|metamask)\b/.test(
+      norm
+    )
   ) {
     intencaoSugerida = 'fora_de_escopo';
   } else if (/\b(falta|faltando|pendente|pendencias|missing|pending|pendiente)\b/.test(norm) && ehPerguntaKyc) {
