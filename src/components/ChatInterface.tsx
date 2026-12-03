@@ -105,7 +105,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
 
   return <div className="chat-shell">
     {turns.length === 0 && <section className="chat-welcome" aria-label={t.examplesTitle}>
-      <span className="chat-welcome-icon"><Cpu size={23} aria-hidden="true" /></span>
       <h3>{t.examplesTitle}</h3>
       <p>{locale === 'pt-BR'
         ? 'Pergunte em português simples. Consulto as fontes disponíveis, aplico as regras calculáveis e mostro como a resposta foi fundamentada.'
