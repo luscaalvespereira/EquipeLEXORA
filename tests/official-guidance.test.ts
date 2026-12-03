@@ -54,7 +54,7 @@ describe('fontes reais separadas da demonstração', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: {
       content: JSON.stringify({ intencao: 'consulta', parametros: {},
         citacoes: [{ ref: 'lei_14286_2021-p1' }],
-        resposta: 'A operação de câmbio deve passar por instituição autorizada pelo Banco Central.',
+        resposta: 'A operação de câmbio deve passar por instituição autorizada pelo Banco Central [lei_14286_2021-p1].',
         encaminharHumano: false, motivo: null }) } }] }), { status: 200 })));
     const result = await runPipeline({ pergunta: 'Posso fazer remessa ao exterior por instituição de câmbio?', skipLog: true });
     expect(result.painelPorque.verificacao?.aprovado).toBe(true);

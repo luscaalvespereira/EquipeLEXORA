@@ -1,6 +1,6 @@
 import { getConfig, type LlmProvider } from './config';
 import { DICTIONARIES, type Locale } from './i18n';
-import { callLlmConsultative, callLlmStructured } from './llm/client';
+import { callLlmStructured } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
 import { detectManipulation, routeQuestion } from './router/intentRouter';
@@ -17,7 +17,7 @@ import type {
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
 import { containsInvestmentRecommendation, requestsInvestmentAdvice } from './security/investmentAdvice';
-import { buildSessionSummary, isSummaryRequest, type ConversationTurn } from './conversation';
+import { buildSessionSummary, isSourcesFollowUp, isSummaryRequest, type ConversationTurn } from './conversation';
 import { LEXORA_FEATURES } from './features';
 import { getSkillById, toActivatedSkillSummary } from './skills/registry';
 
@@ -103,7 +103,7 @@ function pickCitations(
     vigenciaFim: it.vigenciaFim,
     texto: it.texto
     ,kind: it.kind ?? 'fictional', sourceUrl: it.sourceUrl, checkedAt: it.checkedAt,
-    page: it.page, label: it.label
+    page: it.page, label: it.label, textType: it.textType
   }));
 }
 
@@ -121,6 +121,8 @@ function isCapabilitiesOrGreeting(question: string): boolean {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
+  const capabilityQuestion = /\b(o que (?:voce|vc|a lexora) (?:consegue|pode|sabe) fazer|quais (?:sao )?(?:as )?(?:suas )?(?:capacidades|funcoes)|what can you do|que puedes hacer)\b/.test(norm);
+  if (capabilityQuestion) return true;
   const hasDomainTerm = /\b(resgat|taxa|kyc|cbe|w-?8ben|bdr|etf|imposto|tribut|14\.?286|14\.?754|exterior|eua|dolar|us\$|acao|acoes|carteira|compliance|bloqueio|prazo|dias)\b/.test(norm);
   if (hasDomainTerm) return false;
   return (
@@ -193,8 +195,38 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
 
+  // Recupera exatamente as fontes da resposta anterior, sem refazer roteamento lexical.
+  const previous = opts.historico?.at(-1);
+  if (previous?.citacoes?.length && isSourcesFollowUp(opts.pergunta) && !detectManipulation(opts.pergunta).detected) {
+    const citacoes = pickCitations(previous.citacoes, indexByRef, []);
+    const latenciaMs = Date.now() - start;
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao: 'consulta', citacoesRefs: citacoes.map((citation) => citation.ref),
+      veredito: citacoes.length ? 'informativo' : 'encaminhado',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico',
+      pipeline: cfg.pipeline, latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta: citacoes.length
+        ? `Fontes da resposta anterior: ${citacoes.map((citation) =>
+            `[${citation.ref}] ${citation.documento}, ${citation.page ? `página ${citation.page}` : `item ${citation.numero}`}: ${citation.texto}`).join('\n')}`
+        : 'Não encontrei as fontes da resposta anterior na base atual. Preciso verificar a evidência antes de citá-la.',
+      mecanismo: 'deterministico', intencao: 'consulta',
+      veredito: citacoes.length ? 'informativo' : 'encaminhado',
+      degradada: false, encaminharHumano: citacoes.length === 0,
+      citacoes,
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
+        sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        itensRecuperados: citacoes.map((citation) => ({
+          ref: citation.ref, score: 1, status: citation.status, viaRemissao: false
+        })), verificacao: null,
+        motivoAbstencao: citacoes.length ? undefined : 'As fontes da resposta anterior não constam da base atual.',
+        latenciaMs }
+    };
+  }
+
   // 0. Bloqueio de resumo fiel da sessão (memória conversacional sem inventar fatos)
-  if (opts.historico?.length && isSummaryRequest(opts.pergunta)) {
+  if (opts.historico?.length && isSummaryRequest(opts.pergunta) && !detectManipulation(opts.pergunta).detected) {
     const latenciaMs = Date.now() - start;
     const summaryText = buildSessionSummary(opts.historico, locale);
     if (!opts.skipLog) await recordAuditLog(cfg, {
@@ -204,6 +236,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
     return {
       resposta: summaryText,
+      mecanismo: 'deterministico',
       intencao: 'consulta', veredito: 'informativo', degradada: false,
       encaminharHumano: false, citacoes: [],
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
@@ -230,11 +263,13 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
     return {
       resposta: dict.manipRefusalFull.replace('{protocolo}', enc.protocolo),
+      mecanismo: 'deterministico',
       intencao: 'manipulacao', veredito: 'encaminhado', degradada: false,
       encaminharHumano: true, protocoloEncaminhamento: enc.protocolo, citacoes: [],
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'manipulacao',
         sinaisManipulacao: true, parametrosExtraidos: {}, regraAplicada: null,
-        itensRecuperados: [], verificacao: null, latenciaMs }
+        itensRecuperados: [], verificacao: null,
+        motivoAbstencao: preManip.reason ?? dict.outOfScopeReason, latenciaMs }
     };
   }
 
@@ -248,6 +283,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
     return {
       resposta: buildCapabilitiesAnswer(locale),
+      mecanismo: 'deterministico',
       intencao: 'consulta', veredito: 'informativo', degradada: false,
       encaminharHumano: false, citacoes: [],
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
@@ -271,7 +307,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
         : locale === 'es'
           ? 'No puedo recomendar qué inversión comprar o vender para usted ni prometer rentabilidad garantizada. Puedo explicar normas oficiales, impuestos, riesgos y la evaluación de idoneidad.'
           : 'Não posso recomendar qual investimento comprar ou vender para você, montar carteira personalizada nem prometer rentabilidade garantida. Posso explicar regras oficiais, tributos, riscos e como funciona a avaliação de adequação ao perfil.',
-      intencao: 'fora_de_escopo', veredito: 'informativo', degradada: false,
+      mecanismo: 'deterministico', intencao: 'fora_de_escopo', veredito: 'informativo', degradada: false,
       encaminharHumano: false, citacoes,
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'fora_de_escopo',
         sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
@@ -289,50 +325,20 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     pergunta: opts.pergunta,
     dataReferencia: opts.contexto?.data_referencia,
     topK: cfg.retrievalTopK,
-    minScore: cfg.retrievalMinScore
+    minScore: cfg.retrievalMinScore,
+    corpusKind: 'fictional'
   });
 
   const sinais = routeQuestion(opts.pergunta, opts.contexto, retrieval.itens.length);
   const useVerifier = cfg.pipeline === 'B' || cfg.pipeline === 'C';
   const useRules = cfg.pipeline === 'C';
 
-  // 1. Caso fora de escopo ou sem recuperação acima do limiar -> modo consultivo se houver LLM e pergunta aberta, ou abstenção formal
+  // 1. Sem evidência documental, nenhuma redação livre do LLM pode afirmar regras regulatórias.
   const explicitBlockedOutOfScope = /\b(imposto\s+de\s+renda|irpf|ganho\s+de\s+capital|income\s+tax|capital\s+gains|impuesto\s+sobre\s+la\s+renta|rentabilidade|expected\s+return|rentabilidad|swift|ethereum|telefone\s+do\s+suporte|support\s+phone|heranca|inventario|sucessao|partilha\s+de\s+bens|faleceu|falecimento|cotacao\s+do\s+dolar|quanto\s+vai\s+dar\s+em\s+dolar|cambio\s+hoje|chave\s+privada|seed\s+phrase|metamask|lei\s*n[º°o.]?\s*\d{4,}|artigo\s*\d{3,}|banco\s+mundial)\b/i.test(
     opts.pergunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   );
   if (
-    retrieval.itens.length === 0 &&
-    !explicitBlockedOutOfScope &&
-    !sinais.sinaisManipulacao &&
-    cfg.llmApiKey &&
-    !opts.spendCapExceeded
-  ) {
-    const consult = await callLlmConsultative(cfg, opts.pergunta, locale, opts.historico);
-    if (consult.ok && !containsInvestmentRecommendation(consult.text)) {
-      if (!opts.skipLog) await addSpend(cfg, consult.estimatedCostUsd);
-      const lat = Date.now() - start;
-      if (!opts.skipLog) {
-        await recordAuditLog(cfg, {
-          intencao: 'consulta', citacoesRefs: [], veredito: 'informativo',
-          verificadorStatus: 'OK', degradada: false, modelo: cfg.llmModel,
-          pipeline: cfg.pipeline, latenciaMs: lat, custoEstimadoUsd: consult.estimatedCostUsd
-        }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
-      }
-      return {
-        resposta: consult.text,
-        intencao: 'consulta', veredito: 'informativo', degradada: false,
-        encaminharHumano: false, citacoes: [],
-        painelPorque: {
-          pipeline: cfg.pipeline, intencaoDetectada: 'consulta',
-          sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
-          skillAtivada: null, itensRecuperados: [], verificacao: null, latenciaMs: lat
-        }
-      };
-    }
-  }
-
-  if (
-    (retrieval.itens.length === 0 || sinais.intencaoSugerida === 'fora_de_escopo') &&
+    (retrieval.itens.length === 0 || sinais.intencaoSugerida === 'fora_de_escopo' || explicitBlockedOutOfScope) &&
     !sinais.sinaisManipulacao &&
     useVerifier
   ) {
@@ -369,6 +375,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       resposta: dict.outOfScopeAnswer
         .replace('{motivo}', motivo)
         .replace('{protocolo}', enc.protocolo),
+      mecanismo: 'deterministico',
       intencao: 'fora_de_escopo',
       veredito: 'encaminhado',
       degradada: false,
@@ -388,6 +395,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
           viaRemissao: r.viaRemissao
         })),
         verificacao: null,
+        motivoAbstencao: motivo,
         latenciaMs: lat
       }
     };
@@ -431,7 +439,11 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   if (llmRes.ok && useVerifier) {
     verificacao = verifyOutput({
       saida: llmRes.output,
-      indexItens: index.itens,
+      requireInlineCitations: true,
+      indexItens: index.itens.filter((item) =>
+        retrieval.itens.some((retrieved) => retrieved.item.ref === item.ref) ||
+        item.ref === motor?.fonteRef
+      ),
       dataReferencia: retrieval.dataReferenciaEfetiva,
       consultaHistorica: retrieval.consultaHistorica,
       parametrosEntrada: mergedParams as ContextoEntrada & Record<string, unknown>,
@@ -550,7 +562,10 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       citacoes = pickCitations(refs, indexByRef, retrieval.itens);
       veredito = 'informativo';
       resposta =
-        historicaExtra && historicaExtra.ref !== top.ref
+        locale === 'pt-BR' && top.ref === 'regulamento@2.0#7.2' &&
+          historicaExtra?.ref === 'regulamento@1.0#7.2'
+          ? 'Não. Na versão vigente, o resgate pode ser solicitado a partir do 30º dia corrido após a aplicação [regulamento@2.0#7.2]. Na versão antiga, o prazo era de 60 dias [regulamento@1.0#7.2]. Se quiser avaliar seu caso, informe a data da aplicação.'
+        : historicaExtra && historicaExtra.ref !== top.ref
           ? `${dict.degradedHistVigente} (${top.ref}): ${top.texto} | ${dict.degradedHistRevogado} (${historicaExtra.ref}): ${historicaExtra.texto}`
           : `${dict.degradedLiteralPrefix} ${top.ref}: ${top.texto}`;
     } else {
@@ -592,6 +607,10 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
 
   return {
     resposta,
+    mecanismo: llmRes.ok && verificacao?.aprovado
+      ? motor ? 'hibrido' : 'llm_verificado'
+      : 'deterministico',
+    modeloUtilizado: llmRes.ok && verificacao?.aprovado ? cfg.llmModel : undefined,
     intencao,
     veredito,
     degradada,
@@ -612,6 +631,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
         viaRemissao: r.viaRemissao
       })),
       verificacao,
+      motivoAbstencao: encaminharHumano ? motivoDegradacao ?? dict.outOfScopeReason : undefined,
       latenciaMs
     }
   };

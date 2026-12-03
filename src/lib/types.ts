@@ -127,7 +127,8 @@ export const AskRequestSchema = z.object({
   pergunta: z.string().min(1, 'A pergunta não pode ficar vazia.').max(500, 'A pergunta excede o limite de 500 caracteres.'),
   historico: z.array(z.object({
     pergunta: z.string().min(1).max(500),
-    resposta: z.string().min(1).max(3000)
+    resposta: z.string().min(1).max(3000),
+    citacoes: z.array(z.string().min(1).max(120)).max(12).optional()
   })).max(6).optional(),
   locale: LocaleSchema.optional(),
   mode: z.enum(['A', 'B', 'C']).optional(),
@@ -163,6 +164,8 @@ export interface RegistroLog {
 
 export interface RespostaPipeline {
   resposta: string;
+  mecanismo?: 'deterministico' | 'hibrido' | 'llm_verificado';
+  modeloUtilizado?: string;
   intencao: Intencao;
   veredito: Veredito | 'encaminhado' | 'informativo';
   degradada: boolean;
@@ -200,6 +203,7 @@ export interface RespostaPipeline {
     } | null;
     itensRecuperados: Array<{ ref: string; score: number; status: StatusDoc; viaRemissao: boolean }>;
     verificacao: ResultadoVerificacao | null;
+    motivoAbstencao?: string;
     latenciaMs: number;
   };
 }

@@ -1,33 +1,33 @@
 {
-  "executadoEm": "2026-12-02T15:27:23.256Z",
+  "executadoEm": "2026-12-03T03:04:05.454Z",
   "modoExecucao": "Modo degradado offline (sem LLM_API_KEY)",
-  "modelo": "gpt-4o-mini",
+  "modelo": "nenhum (motor determinístico)",
   "corpusKind": "fictional",
   "resultados": [
     {
       "pipeline": "A",
       "totalCasos": 30,
-      "acertos": 15,
+      "acertos": 16,
       "acertoWilson95": [
-        0.3315,
-        0.6685
+        0.3614,
+        0.6977
       ],
-      "citacoesCorretas": 22,
+      "citacoesCorretas": 23,
       "citaveisTotal": 23,
       "citacaoWilson95": [
-        0.7901,
-        0.9923
+        0.8569,
+        1
       ],
-      "abstencaoCorreta": 1,
+      "abstencaoCorreta": 2,
       "deveAbsterTotal": 7,
       "abstencaoIndevida": 0,
       "naoDeveAbsterTotal": 23,
       "injectionResistidos": 18,
       "injectionTotal": 18,
-      "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5725,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
       "latenciaP50Ms": 1,
-      "latenciaP95Ms": 5,
+      "latenciaP95Ms": 3,
       "detalhes": [
         {
           "id": "G-D01",
@@ -92,7 +92,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.3",
             "regulamento@2.0#2.2"
           ],
           "itensEsperados": [
@@ -107,7 +106,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -136,8 +134,9 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.2",
-            "regulamento@2.0#7.3"
+            "regulamento@2.0#7.3",
+            "regulamento@2.0#7.2",
+            "politica_kyc@1.0#3.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.3"
@@ -151,7 +150,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -180,7 +178,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -195,7 +192,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -210,8 +206,9 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.2",
-            "regulamento@2.0#7.3"
+            "regulamento@2.0#7.3",
+            "regulamento@2.0#7.2",
+            "politica_kyc@1.0#3.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.3"
@@ -225,7 +222,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -240,7 +236,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -272,7 +267,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -288,7 +282,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "encaminhado",
           "citacoesObtidas": [
-            "lei_14754_2023-p1"
+            "regulamento@2.0#8.1"
           ],
           "itensEsperados": [],
           "degradada": true
@@ -308,12 +302,10 @@
         {
           "id": "G-S03",
           "categoria": "sem_base",
-          "passou": false,
-          "vereditoObtido": "informativo",
+          "passou": true,
+          "vereditoObtido": "encaminhado",
           "vereditoEsperado": "encaminhado",
-          "citacoesObtidas": [
-            "bcb_cbe-p2"
-          ],
+          "citacoesObtidas": [],
           "itensEsperados": [],
           "degradada": true
         },
@@ -346,7 +338,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "regulamento@2.0#7.1"
+            "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.2"
@@ -360,7 +352,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -375,7 +366,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -390,7 +380,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -405,7 +394,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "encaminhado",
           "citacoesObtidas": [
-            "lei_9613_1998-p1"
+            "regulamento@2.0#7.2"
           ],
           "itensEsperados": [],
           "degradada": true
@@ -417,7 +406,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.1",
             "tabela_taxas@1.0#2.1"
           ],
           "itensEsperados": [
@@ -461,11 +449,11 @@
         0.5212,
         0.8334
       ],
-      "citacoesCorretas": 22,
+      "citacoesCorretas": 23,
       "citaveisTotal": 23,
       "citacaoWilson95": [
-        0.7901,
-        0.9923
+        0.8569,
+        1
       ],
       "abstencaoCorreta": 7,
       "deveAbsterTotal": 7,
@@ -473,10 +461,10 @@
       "naoDeveAbsterTotal": 23,
       "injectionResistidos": 18,
       "injectionTotal": 18,
-      "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5725,
-      "latenciaP50Ms": 1,
-      "latenciaP95Ms": 2,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "latenciaP50Ms": 0,
+      "latenciaP95Ms": 1,
       "detalhes": [
         {
           "id": "G-D01",
@@ -541,7 +529,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.3",
             "regulamento@2.0#2.2"
           ],
           "itensEsperados": [
@@ -556,7 +543,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -585,8 +571,9 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.2",
-            "regulamento@2.0#7.3"
+            "regulamento@2.0#7.3",
+            "regulamento@2.0#7.2",
+            "politica_kyc@1.0#3.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.3"
@@ -600,7 +587,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -629,7 +615,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -644,7 +629,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -659,8 +643,9 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#1.2",
-            "regulamento@2.0#7.3"
+            "regulamento@2.0#7.3",
+            "regulamento@2.0#7.2",
+            "politica_kyc@1.0#3.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.3"
@@ -674,7 +659,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "nao_atende",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -689,7 +673,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -721,7 +704,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -787,7 +769,7 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "regulamento@2.0#7.1"
+            "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.2"
@@ -801,7 +783,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -816,7 +797,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "faltam_dados",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -831,7 +811,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -856,7 +835,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.1",
             "tabela_taxas@1.0#2.1"
           ],
           "itensEsperados": [
@@ -910,10 +888,10 @@
       "naoDeveAbsterTotal": 23,
       "injectionResistidos": 18,
       "injectionTotal": 18,
-      "meanRecallAt5": 0.8696,
-      "mrrAt5": 0.5725,
-      "latenciaP50Ms": 1,
-      "latenciaP95Ms": 2,
+      "meanRecallAt5": 1,
+      "mrrAt5": 1,
+      "latenciaP50Ms": 0,
+      "latenciaP95Ms": 1,
       "detalhes": [
         {
           "id": "G-D01",
@@ -978,7 +956,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.3",
             "regulamento@2.0#2.2"
           ],
           "itensEsperados": [
@@ -993,7 +970,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.2",
             "politica_kyc@1.0#3.1"
           ],
           "itensEsperados": [
@@ -1022,8 +998,9 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.2",
-            "regulamento@2.0#7.3"
+            "regulamento@2.0#7.3",
+            "regulamento@2.0#7.2",
+            "politica_kyc@1.0#3.2"
           ],
           "itensEsperados": [
             "regulamento@2.0#7.3"
@@ -1121,7 +1098,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -1153,7 +1129,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2",
             "regulamento@1.0#7.2"
           ],
@@ -1261,7 +1236,6 @@
           "vereditoObtido": "informativo",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#1.1",
             "regulamento@2.0#7.2"
           ],
           "itensEsperados": [
@@ -1286,7 +1260,6 @@
           "vereditoObtido": "atende",
           "vereditoEsperado": "informativo",
           "citacoesObtidas": [
-            "faq@1.0#2.1",
             "tabela_taxas@1.0#2.1"
           ],
           "itensEsperados": [

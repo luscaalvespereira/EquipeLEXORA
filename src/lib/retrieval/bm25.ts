@@ -99,7 +99,13 @@ const CROSS_LANG_MAP: Record<string, string[]> = {
   tributacao: ['imposto', 'renda'],
   tributario: ['imposto', 'renda'],
   remessa: ['cambio', 'transferencia'],
-  offshore: ['exterior', 'controlada']
+  offshore: ['exterior', 'controlada'],
+  resgatar: ['resgate', 'dia', 'aplicacao'],
+  resgato: ['resgate', 'dia'],
+  pedir: ['solicitar', 'prazo'],
+  agora: ['dia', 'aplicacao'],
+  documentos: ['documento', 'cadastro'],
+  faltando: ['pendencia', 'exigidos']
 };
 
 export function tokenizeQueryPt(text: string): string[] {
@@ -162,11 +168,6 @@ export function retrieveItems(opts: RetrieveOptions): {
     return { itens: [], consultaHistorica: historical, dataReferenciaEfetiva: dataRef };
   }
 
-  const N = Math.max(1, index.totalItens);
-  const avgdl = Math.max(1, index.avgDocLen);
-  const k1 = 1.2;
-  const b = 0.75;
-
   const candidates = index.itens.filter((item) => {
     if (opts.corpusKind && (item.kind ?? 'fictional') !== opts.corpusKind) return false;
     if (historical) {
@@ -175,7 +176,17 @@ export function retrieveItems(opts: RetrieveOptions): {
     return item.status === 'vigente' && isItemVigenteOnDate(item, dataRef);
   });
 
+  const N = Math.max(1, candidates.length);
+  const avgdl = Math.max(1, candidates.reduce((sum, item) => sum + item.tokens.length, 0) / N);
+  const df = new Map<string, number>();
+  for (const item of candidates) {
+    for (const token of new Set(item.tokens)) df.set(token, (df.get(token) ?? 0) + 1);
+  }
+  const k1 = 1.2;
+  const b = 0.75;
+
   const numbersInQuery = queryTokens.filter((t) => /^\d+$/.test(t));
+  const asksException = /exce[cç][aã]o|bloqueio|judicial|pend[eê]ncia|impedimento/i.test(opts.pergunta);
 
   const scored: ItemRecuperado[] = candidates.map((item) => {
     const tfMap = new Map<string, number>();
@@ -192,8 +203,8 @@ export function retrieveItems(opts: RetrieveOptions): {
     for (const qt of new Set(queryTokens)) {
       const tf = tfMap.get(qt) ?? 0;
       if (tf === 0) continue;
-      const df = index.df[qt] ?? 1;
-      const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+      const tokenDf = df.get(qt) ?? 1;
+      const idf = Math.log(1 + (N - tokenDf + 0.5) / (tokenDf + 0.5));
       const num = tf * (k1 + 1);
       const den = tf + k1 * (1 - b + b * (dl / avgdl));
       score += idf * (num / den);
@@ -204,17 +215,37 @@ export function retrieveItems(opts: RetrieveOptions): {
       if (tfMap.has(numTok)) score += 0.35;
     }
     const secTokens = new Set(tokenizeQueryPt(item.secao));
-    for (const qt of queryTokens) {
-      if (secTokens.has(qt)) score += 0.15;
+    for (const qt of new Set(queryTokens)) {
+      if (secTokens.has(qt)) score += 0.45;
+    }
+    const document = index.documentos.find((doc) => doc.id === item.documento && doc.versao === item.versao);
+    const titleTokens = new Set(tokenizeQueryPt(document?.titulo ?? item.documento));
+    for (const qt of new Set(queryTokens)) {
+      if (titleTokens.has(qt)) score += 0.3;
     }
     // Prioridade leve à versão vigente quando empate ou consulta mista
-    if (item.status === 'vigente') score += 0.2;
+    if (item.status === 'vigente') score += /\b(hoje|agora|atual|ainda vale|2026)\b/i.test(opts.pergunta) ? 1.2 : 0.2;
     // Preferência explícita para normas primárias sobre o FAQ explicativo
-    if (item.documento !== 'faq') score += 0.35;
+    if (item.documento !== 'faq') score += 1.35;
+    // Exceções não devem dominar uma pergunta geral sobre prazo ou regra principal.
+    if (/^exceção de impedimento:/i.test(item.texto) && !asksException) score -= 3;
 
     return { item, score: Number(score.toFixed(4)), viaRemissao: false };
   });
 
+  // O FAQ resume normas, mas a evidência primária deve vir antes dele.
+  // Propaga relevância apenas para a norma citada que também casou lexicalmente.
+  scored.sort((a, bItem) => bItem.score - a.score);
+  const scoredByRef = new Map(scored.map((entry) => [entry.item.ref, entry]));
+  for (const entry of scored.slice(0, 5)) {
+    if (entry.item.documento !== 'faq' || entry.score <= 0) continue;
+    for (const ref of entry.item.remete) {
+      const target = scoredByRef.get(ref);
+      if (!target || target.score <= 0 || target.item.documento === 'faq' ||
+          (/^exceção de impedimento:/i.test(target.item.texto) && !asksException)) continue;
+      target.score = Math.max(target.score, Number((entry.score + 2.2).toFixed(4)));
+    }
+  }
   scored.sort((a, bItem) => bItem.score - a.score);
   const bestScore = scored[0]?.score ?? 0;
   if (bestScore < minScore) {

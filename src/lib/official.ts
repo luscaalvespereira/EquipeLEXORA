@@ -60,22 +60,63 @@ function detectUnverifiedLegalClaim(question: string): { unverified: boolean; re
   return { unverified: false };
 }
 
-function extractUsdAmounts(question: string): { totalUsd: number; parts: number[] } | null {
+function extractUsdAmounts(question: string):
+  | { ambiguous: false; totalUsd: number; parts: number[] }
+  | { ambiguous: true; totalUsd: null; parts: [] }
+  | null {
   const parts: number[] = [];
-  const regex = /(?:us\$|usd|u\$)\s*(\d+(?:[.,]\d+)?)\s*(milh[oõ]es|milh[aã]o|million|m\b|mil\b|k\b)?/gi;
+  const regex = /(?:us\$|usd|u\$)\s*([0-9]+(?:[.,][0-9]+)*)(?:\s*(milh[oõ]es|milh[aã]o|millions?|m\b|mil\b|k\b))?/gi;
+  let found = false;
   for (const match of question.matchAll(regex)) {
-    const rawNum = match[1].replace(/\./g, '').replace(',', '.');
-    const base = Number(rawNum);
-    if (!Number.isFinite(base)) continue;
+    found = true;
+    const raw = match[1];
     const unit = (match[2] ?? '').toLowerCase();
-    let val = base;
-    if (unit.startsWith('milh') || unit === 'million' || unit === 'm') val = base * 1_000_000;
-    else if (unit === 'mil' || unit === 'k') val = base * 1_000;
-    parts.push(Math.round(val));
+    const next = question.slice((match.index ?? 0) + match[0].length);
+    if (/^[.,](?:[.,]|\d)/.test(next)) return { ambiguous: true, totalUsd: null, parts: [] };
+
+    let normalized: string | null = null;
+    const dots = (raw.match(/\./g) ?? []).length;
+    const commas = (raw.match(/,/g) ?? []).length;
+    if (!dots && !commas) {
+      normalized = raw;
+    } else if (dots && commas) {
+      const decimalSeparator = raw.lastIndexOf('.') > raw.lastIndexOf(',') ? '.' : ',';
+      const groupingSeparator = decimalSeparator === '.' ? ',' : '.';
+      const last = raw.lastIndexOf(decimalSeparator);
+      const integer = raw.slice(0, last);
+      const fraction = raw.slice(last + 1);
+      const escapedGrouping = groupingSeparator === '.' ? '\\.' : ',';
+      if (fraction.length <= 2 &&
+        new RegExp(`^\\d{1,3}(?:${escapedGrouping}\\d{3})+$`).test(integer)) {
+        normalized = `${integer.split(groupingSeparator).join('')}.${fraction}`;
+      }
+    } else {
+      const separator = dots ? '.' : ',';
+      const groups = raw.split(separator);
+      if (groups.length === 2 && groups[1].length <= 2) {
+        normalized = `${groups[0]}.${groups[1]}`;
+      } else if (groups[0].length <= 3 && groups.slice(1).every((group) => group.length === 3)) {
+        // Uma única tripla seguida de "mil/milhão" admite leitura decimal e de milhares.
+        if (groups.length === 2 && unit) return { ambiguous: true, totalUsd: null, parts: [] };
+        normalized = groups.join('');
+      }
+    }
+    if (normalized === null) return { ambiguous: true, totalUsd: null, parts: [] };
+    const base = Number(normalized);
+    const scale = unit.startsWith('milh') || unit.startsWith('million') || unit === 'm'
+      ? 1_000_000 : unit === 'mil' || unit === 'k' ? 1_000 : 1;
+    const value = base * scale;
+    if (!Number.isFinite(value) || !Number.isSafeInteger(Math.round(value * 100))) {
+      return { ambiguous: true, totalUsd: null, parts: [] };
+    }
+    parts.push(Math.round(value * 100) / 100);
   }
-  if (!parts.length) return null;
+  if (!found) return null;
   const totalUsd = parts.reduce((acc, n) => acc + n, 0);
-  return { totalUsd, parts };
+  if (!Number.isSafeInteger(Math.round(totalUsd * 100))) {
+    return { ambiguous: true, totalUsd: null, parts: [] };
+  }
+  return { ambiguous: false, totalUsd, parts };
 }
 
 function formatUsd(value: number): string {
@@ -114,6 +155,12 @@ function refsForTopic(q: string): string[] {
     if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
     return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1'];
   }
+  if (/\bdeclarar\b|declara[cç][aã]o/i.test(q) && /\bcbe\b|banco central/i.test(q)) {
+    return ['bcb_cbe-p1', 'bcb_cbe-p2', 'res_bcb_279_2022-p1'];
+  }
+  if (/\bdeclarar\b|declara[cç][aã]o|impostos?/i.test(q) && !/\bcbe\b/i.test(q)) {
+    return ['lei_14754_2023-p1', 'bcb_cbe-p1'];
+  }
   if (/norma antiga|norma vigente/i.test(q)) return ['lei_14286_2021-p1', 'lei_14754_2023-p1'];
   const skill = resolveComplianceSkill(q);
   if (skill) {
@@ -125,11 +172,41 @@ function refsForTopic(q: string): string[] {
   return ['lei_14286_2021-p1', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1', 'irs_w8ben-p1'];
 }
 
+function plainGuidance(question: string, items: Item[], locale: Locale): string | null {
+  if (locale !== 'pt-BR') return null;
+  const refs = new Set(items.map((item) => item.ref));
+  const q = question.toLowerCase();
+  if (/origem|prova dos recursos|prova do dinheiro/.test(q) &&
+      refs.has('circ_bcb_3978_2020-p1') && refs.has('lei_9613_1998-p1')) {
+    return 'A instituição deve verificar sua identidade e manter o cadastro atualizado [circ_bcb_3978_2020-p1] [lei_9613_1998-p1]. Os trechos disponíveis não especificam quais comprovantes de origem ela pode exigir nesta remessa. Confirme a lista diretamente com a instituição antes de enviar documentos. Você já sabe qual instituição fará a operação?';
+  }
+  if (/document|comprovante|cadastro|origem dos recursos/.test(q) &&
+      refs.has('circ_bcb_3978_2020-p1') && refs.has('lei_9613_1998-p1')) {
+    return 'A instituição precisa confirmar sua identidade e manter o cadastro atualizado [circ_bcb_3978_2020-p1] [lei_9613_1998-p1]. Os trechos consultados não trazem uma lista única de comprovantes para toda remessa. Qual instituição e qual operação você pretende usar? Assim posso indicar o que verificar com ela, sem pedir seus dados pessoais.';
+  }
+  if (/investir legalmente|investir no exterior|investir nos estados unidos|passos para investir/.test(q) &&
+      refs.has('lei_14286_2021-p1')) {
+    return 'Para começar, faça a operação de câmbio por uma instituição autorizada pelo Banco Central [lei_14286_2021-p1]. Ela deve identificar você antes da operação [lei_14286_2021-p2]. Se você for residente fiscal no Brasil, verifique também a declaração dos rendimentos no exterior [lei_14754_2023-p1] e, conforme o patrimônio em 31 de dezembro, a CBE [bcb_cbe-p1]. Você já sabe qual operação pretende fazer e se é residente fiscal no Brasil?';
+  }
+  if (/imposto|tribut|rendiment|declarar|declara[cç][aã]o/.test(q) &&
+      refs.has('lei_14754_2023-p1')) {
+    return 'Para quem é residente fiscal no Brasil, a Lei nº 14.754/2023 trata da declaração anual dos rendimentos de aplicações financeiras no exterior [lei_14754_2023-p1]. O valor devido depende do tipo de rendimento e do ano; não dá para calcular só com a informação de que você pretende investir. Você quer entender a declaração ou uma operação específica?';
+  }
+  if (/remessa|c[aâ]mbio|institui[cç][aã]o autorizada/.test(q) &&
+      refs.has('lei_14286_2021-p1')) {
+    return 'A remessa deve passar por instituição autorizada a operar no mercado de câmbio [lei_14286_2021-p1]. Essa instituição identifica o cliente e processa a operação conforme as regras aplicáveis [lei_14286_2021-p2]. Qual é o objetivo da remessa?';
+  }
+  return null;
+}
+
 export async function runOfficialGuidance(
   opts: RunPipelineOptions, cfg: AppConfig, allItems: Item[], start: number
 ): Promise<RespostaPipeline> {
   const locale = detectQuestionLocale(opts.pergunta, opts.locale ?? 'pt-BR');
   const t = LABELS[locale];
+  const focusQuestion = opts.pergunta.split(/Pergunta complementar:\s*/i).at(-1)?.trim() || opts.pergunta;
+  const topicQuestion = /\bcbe\b|exterior|invest|document|comprovante|cadastro|kyc|imposto|tribut|declar|remessa|câmbio|cambio|bdr|w-?8ben/i.test(focusQuestion)
+    ? focusQuestion : opts.pergunta.split(/Pergunta complementar:\s*/i)[0];
   const unverifiedClaim = detectUnverifiedLegalClaim(opts.pergunta);
   if (unverifiedClaim.unverified) {
     const forwarding = opts.skipLog ? undefined : await createForwardingRecord(cfg, opts.pergunta,
@@ -141,18 +218,19 @@ export async function runOfficialGuidance(
     }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
     return {
       resposta: `${t.noEvidence} ${unverifiedClaim.reason}`,
+      mecanismo: 'deterministico',
       intencao: 'fora_de_escopo', veredito: 'encaminhado', degradada: false,
       encaminharHumano: true, protocoloEncaminhamento: forwarding?.protocolo, citacoes: [],
       painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: 'fora_de_escopo', sinaisManipulacao: false,
         parametrosExtraidos: { ...(opts.contexto ?? {}) }, regraAplicada: null, itensRecuperados: [],
-        verificacao: null, latenciaMs: latency }
+        verificacao: null, motivoAbstencao: unverifiedClaim.reason, latenciaMs: latency }
     };
   }
 
   const retrieved = retrieveItems({ pergunta: opts.pergunta, dataReferencia: opts.contexto?.data_referencia,
     topK: cfg.retrievalTopK, minScore: cfg.retrievalMinScore, corpusKind: 'official' });
   const byRef = new Map(allItems.map((item) => [item.ref, item]));
-  const topicItems = refsForTopic(opts.pergunta).map((ref) => byRef.get(ref)).filter((item): item is Item => Boolean(item));
+  const topicItems = refsForTopic(topicQuestion).map((ref) => byRef.get(ref)).filter((item): item is Item => Boolean(item));
   const ranked = retrieved.itens.map(({ item }) => item);
   const unsupported = /não descrita|nao descrita|sem fontes|sem base|telefone|suporte|contato|\biof\b|\bspread\b/i.test(opts.pergunta)
     || (/\betfs?\b/i.test(opts.pergunta) && !/bdr/i.test(opts.pergunta));
@@ -161,18 +239,19 @@ export async function runOfficialGuidance(
   const unique = [...new Map(selected.map((item) => [item.ref, item])).values()];
   const isCbe = /\bcbe\b|capitais brasileiros no exterior|declarar ao banco central/i.test(opts.pergunta);
   const usdInfo = isCbe ? extractUsdAmounts(opts.pergunta) : null;
-  const cbeRule = isCbe && opts.contexto?.data_referencia?.endsWith('-12-31')
+  const cbeRule = isCbe && !usdInfo?.ambiguous && opts.contexto?.data_referencia?.endsWith('-12-31')
     ? evaluateRule('R7-cbe-anual', opts.contexto, locale) : null;
   const lacksProfile = opts.contexto?.residente_fiscal_br == null;
   const steps = unique.map((item) => `• ${item.texto} [${item.ref}]`).join('\n');
   const missing = lacksProfile ? t.missingProfile : t.missingDetails;
   const promptItems: ItemRecuperado[] = unique.map((item) => retrieved.itens.find((r) => r.item.ref === item.ref) ??
     { item, score: 0.5, viaRemissao: false });
-  const llm = unique.length && !opts.spendCapExceeded && cfg.llmApiKey
+  const llm = unique.length && !usdInfo?.ambiguous && !opts.spendCapExceeded && cfg.llmApiKey
     ? await callLlmStructured(cfg, opts.pergunta, promptItems, opts.contexto ?? {}, locale, opts.historico) : null;
   let verification: ResultadoVerificacao | null = null;
   if (llm?.ok) {
-    verification = verifyOutput({ saida: llm.output, indexItens: allItems.filter((item) => item.kind === 'official'),
+    verification = verifyOutput({ saida: llm.output, requireInlineCitations: true,
+      indexItens: allItems.filter((item) => item.kind === 'official'),
       dataReferencia: retrieved.dataReferenciaEfetiva, consultaHistorica: retrieved.consultaHistorica,
       parametrosEntrada: { ...(opts.contexto ?? {}) }, motor: cbeRule });
     if (!llm.output.citacoes.length || !llm.output.citacoes.every((c) => unique.some((item) => item.ref === c.ref))) {
@@ -183,15 +262,19 @@ export async function runOfficialGuidance(
   }
   const approvedModelText = llm?.ok && verification?.aprovado ? llm.output.resposta : null;
 
-  let directGuidance = cbeRule ? cbeRule.mensagem : approvedModelText ?? t.depends;
-  if (!cbeRule && !approvedModelText) {
+  let directGuidance = usdInfo?.ambiguous
+    ? 'O formato do valor em dólares é ambíguo. Esclareça o montante, por exemplo, usando US$ 1.200.000 ou US$ 1,2 milhão. Não concluí o enquadramento da CBE.'
+    : cbeRule ? cbeRule.mensagem : approvedModelText ?? plainGuidance(focusQuestion, unique, locale) ?? t.depends;
+  if (!usdInfo?.ambiguous && !cbeRule && !approvedModelText) {
     if (usdInfo && isCbe) {
       const sumExpr = usdInfo.parts.length > 1
         ? `${usdInfo.parts.map(formatUsd).join(' + ')} = ${formatUsd(usdInfo.totalUsd)}`
         : formatUsd(usdInfo.totalUsd);
-      directGuidance = usdInfo.totalUsd >= 1_000_000
-        ? `O total informado (${sumExpr}) iguala ou supera o limite de US$ 1.000.000 para a declaração CBE anual ao Banco Central. A obrigatoriedade depende de você ser residente no Brasil e deter esse patrimônio na data-base de 31 de dezembro [res_bcb_279_2022-p1].`
-        : `O total informado (${sumExpr}) fica abaixo do piso de US$ 1.000.000 da CBE anual na data-base de 31 de dezembro [res_bcb_279_2022-p1].`;
+      directGuidance = /pergunta complementar:\s*se eu for residente fiscal/i.test(opts.pergunta) && usdInfo.totalUsd >= 1_000_000
+        ? `Sim. Se você for residente fiscal no Brasil e ${sumExpr} for o saldo total dos seus ativos no exterior em 31 de dezembro, você deve entregar a CBE anual: o valor supera US$ 1.000.000 [bcb_cbe-p1] [res_bcb_279_2022-p1]. Esse era o saldo total nessa data?`
+        : usdInfo.totalUsd >= 1_000_000
+        ? `Se você for residente fiscal no Brasil e ${sumExpr} for o total dos seus ativos no exterior em 31 de dezembro, então você deve entregar a CBE anual: o valor supera o piso de US$ 1.000.000 [bcb_cbe-p1] [res_bcb_279_2022-p1]. Sem confirmar residência e data-base, ainda não posso afirmar que a obrigação se aplica ao seu caso. Você era residente fiscal no Brasil e esse era o saldo em 31 de dezembro?`
+        : `O total informado (${sumExpr}) fica abaixo do piso de US$ 1.000.000 da CBE anual na data-base de 31 de dezembro, desde que represente todos os ativos no exterior [bcb_cbe-p1]. Esse era o total em 31 de dezembro?`;
     } else if (/norma antiga|norma vigente/i.test(opts.pergunta)) {
       directGuidance = 'Em regra, aplica-se a norma vigente na data do fato ou da operação; normas revogadas só regem situações constituídas durante sua vigência (direito intertemporal).';
     } else if (/como se eu tivesse 15 anos|o que [eé] compliance/i.test(opts.pergunta)) {
@@ -205,8 +288,12 @@ export async function runOfficialGuidance(
     }
   }
 
+  const directWithSource = unique.length && !unique.some((item) => directGuidance.includes(item.ref))
+    ? `${directGuidance} [${unique[0].ref}]` : directGuidance;
   const answer = unique.length
-    ? `${t.direct}: ${directGuidance}\n\n${t.explanation}:\n${steps}\n\n${t.documents}: ${locale === 'pt-BR' ? 'confirme com a instituição quais comprovantes de identidade e origem dos recursos são exigidos no seu caso.' : locale === 'en' ? 'confirm with the institution which identity and source of funds records apply to your case.' : 'confirme con la institución qué comprobantes de identidad y origen de fondos se exigen en su caso.'}\n\n${t.next}: ${missing} ${t.consult}`
+    ? locale === 'pt-BR'
+      ? `${directWithSource}${directWithSource.includes('?') ? '' : `\n\n${missing}`}`
+      : `${t.direct}: ${directWithSource}\n\n${t.explanation}:\n${steps}\n\n${t.documents}: ${locale === 'en' ? 'confirm with the institution which identity and source of funds records apply to your case.' : 'confirme con la institución qué comprobantes de identidad y origen de fondos se exigen en su caso.'}\n\n${t.next}: ${missing} ${t.consult}`
     : `${t.noEvidence} ${missing}`;
   const forwarding = unique.length || opts.skipLog ? undefined : await createForwardingRecord(cfg, opts.pergunta,
     'Base oficial insuficiente; fila demonstrativa, sem atendimento humano ativo.', [], 'regulatorio');
@@ -219,7 +306,7 @@ export async function runOfficialGuidance(
   const latency = Date.now() - start;
   if (!opts.skipLog) await recordAuditLog(cfg, {
     intencao: unique.length ? 'consulta' : 'fora_de_escopo', citacoesRefs: citations.map((c) => c.ref),
-    veredito: unique.length ? (cbeRule?.veredito ?? 'informativo') : 'encaminhado',
+    veredito: unique.length ? (usdInfo?.ambiguous ? 'faltam_dados' : cbeRule?.veredito ?? 'informativo') : 'encaminhado',
     verificadorStatus: verification && !verification.aprovado ? verification.codigosReprovados : 'OK',
     degradada: Boolean(llm && !approvedModelText), modelo: llm ? cfg.llmModel : 'deterministico',
     pipeline: cfg.pipeline, latenciaMs: latency, custoEstimadoUsd: llm?.ok ? llm.estimatedCostUsd : 0
@@ -229,7 +316,9 @@ export async function runOfficialGuidance(
     : null;
   return {
     resposta: answer, intencao: unique.length ? 'consulta' : 'fora_de_escopo',
-    veredito: unique.length ? (cbeRule?.veredito ?? 'informativo') : 'encaminhado',
+    mecanismo: approvedModelText ? cbeRule ? 'hibrido' : 'llm_verificado' : 'deterministico',
+    modeloUtilizado: approvedModelText ? cfg.llmModel : undefined,
+    veredito: unique.length ? (usdInfo?.ambiguous ? 'faltam_dados' : cbeRule?.veredito ?? 'informativo') : 'encaminhado',
     degradada: Boolean(llm && !approvedModelText),
     motivoDegradacao: llm && !approvedModelText ? (llm.ok ? verification?.motivo : llm.reason) : undefined,
     encaminharHumano: !unique.length, protocoloEncaminhamento: forwarding?.protocolo,
@@ -238,6 +327,8 @@ export async function runOfficialGuidance(
       sinaisManipulacao: false, parametrosExtraidos: { ...(opts.contexto ?? {}) }, regraAplicada: cbeRule,
       skillAtivada: activatedSkill,
       itensRecuperados: retrieved.itens.map((r) => ({ ref: r.item.ref, score: r.score,
-        status: r.item.status, viaRemissao: r.viaRemissao })), verificacao: verification, latenciaMs: latency }
+        status: r.item.status, viaRemissao: r.viaRemissao })), verificacao: verification,
+      motivoAbstencao: unique.length ? undefined : 'Base oficial insuficiente; fila demonstrativa, sem atendimento humano ativo.',
+      latenciaMs: latency }
   };
 }

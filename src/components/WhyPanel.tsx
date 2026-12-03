@@ -6,10 +6,16 @@ import type { RespostaPipeline } from '@/lib/types';
 
 export default function WhyPanel({
   painel,
-  locale
+  locale,
+  mechanism,
+  model,
+  abstentionReason
 }: {
   painel: RespostaPipeline['painelPorque'];
   locale: Locale;
+  mechanism?: string;
+  model?: string;
+  abstentionReason?: string;
 }) {
   const t = DICTIONARIES[locale].why;
 
@@ -19,6 +25,10 @@ export default function WhyPanel({
         {t.summaryPrefix} (Pipeline {painel.pipeline} · {painel.latenciaMs} ms)
       </summary>
       <div style={{ marginTop: '0.6rem' }}>
+        <p style={{ margin: '0.2rem 0' }}>
+          <strong>{locale === 'pt-BR' ? 'Motor utilizado:' : locale === 'en' ? 'Engine used:' : 'Motor utilizado:'}</strong>{' '}
+          {mechanism ?? 'Motor determinístico'}{model ? ` · ${model}` : ''}
+        </p>
         <p style={{ margin: '0.2rem 0' }}>
           <strong>{t.intentLabel}</strong> <code>{painel.intencaoDetectada}</code> ·{' '}
           <strong>{t.manipulationLabel}</strong> {painel.sinaisManipulacao ? t.yes : t.no}
@@ -61,10 +71,13 @@ export default function WhyPanel({
           <strong>{t.verificationLabel}</strong>{' '}
           {painel.verificacao
             ? painel.verificacao.aprovado
-              ? t.allPassed
+              ? `V1–V7: ${Object.entries(painel.verificacao.detalhes).map(([code, passed]) => `${code} ${passed ? 'OK' : 'falhou'}`).join(', ')}`
               : `${t.failedPrefix} ${painel.verificacao.codigosReprovados.join(', ')}`
             : t.notExecuted}
         </p>
+        {abstentionReason && <p style={{ margin: '0.2rem 0' }}><strong>
+          {locale === 'pt-BR' ? 'Motivo da abstenção:' : locale === 'en' ? 'Abstention reason:' : 'Motivo de abstención:'}
+        </strong> {abstentionReason}</p>}
       </div>
     </details>
   );

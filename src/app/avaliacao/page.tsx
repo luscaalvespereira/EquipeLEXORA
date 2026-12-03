@@ -30,6 +30,11 @@ interface EvalSummary {
   }>;
 }
 
+function readEvaluation(file: string): EvalSummary | null {
+  const fullPath = path.resolve(process.cwd(), 'eval', 'resultados', file);
+  return fs.existsSync(fullPath) ? JSON.parse(fs.readFileSync(fullPath, 'utf8')) as EvalSummary : null;
+}
+
 function fmtWilson(interval?: [number, number] | null): string {
   if (!interval) return '';
   return ` [${(interval[0] * 100).toFixed(1)}%, ${(interval[1] * 100).toFixed(1)}%]`;
@@ -41,11 +46,9 @@ export default async function AvaliacaoPage() {
   const t = DICTIONARIES[locale].evalPage;
   const badge = DICTIONARIES[locale].shell.editionBadge;
 
-  const resultPath = path.resolve(process.cwd(), 'eval', 'resultados', 'latest.json');
-  let data: EvalSummary | null = null;
-  if (fs.existsSync(resultPath)) {
-    data = JSON.parse(fs.readFileSync(resultPath, 'utf8')) as EvalSummary;
-  }
+  const data = readEvaluation('latest.json');
+  const baseline = readEvaluation('baseline-pre-otimizacao.json');
+  const isPt = locale === 'pt-BR';
 
   return (
     <div>
@@ -81,7 +84,10 @@ export default async function AvaliacaoPage() {
           <div className="card">
             <p style={{ margin: 0 }}>
               <strong>{t.lastRunLabel}</strong> {data.executadoEm} ·{' '}
-              <strong>{t.modeLabel}</strong> {data.modoExecucao}
+              <strong>{t.modeLabel}</strong> {data.modoExecucao} ·{' '}
+              <strong>{isPt ? 'Modelo utilizado:' : 'Model used:'}</strong> {data.modelo} ·{' '}
+              <strong>{isPt ? 'Execuções:' : 'Executions:'}</strong>{' '}
+              {data.resultados.reduce((total, result) => total + result.totalCasos + result.injectionTotal, 0)}
             </p>
           </div>
           <div className="card table-wrap">
@@ -133,6 +139,30 @@ export default async function AvaliacaoPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          {baseline && (
+            <div className="card table-wrap">
+              <h2>{isPt ? 'Evolução da recuperação documental' : 'Document retrieval trend'}</h2>
+              <p>{isPt ? 'Anterior:' : 'Previous:'} {baseline.executadoEm} · {baseline.modoExecucao}</p>
+              <table>
+                <thead><tr><th>{t.colPipeline}</th><th>{isPt ? 'Recall@5 anterior' : 'Previous Recall@5'}</th><th>{isPt ? 'Recall@5 atual' : 'Current Recall@5'}</th><th>{isPt ? 'MRR@5 anterior' : 'Previous MRR@5'}</th><th>{isPt ? 'MRR@5 atual' : 'Current MRR@5'}</th></tr></thead>
+                <tbody>{data.resultados.map((result) => {
+                  const previous = baseline.resultados.find((entry) => entry.pipeline === result.pipeline);
+                  return <tr key={result.pipeline}>
+                    <td><code>{result.pipeline}</code></td>
+                    <td>{previous?.meanRecallAt5 === undefined ? '—' : `${(previous.meanRecallAt5 * 100).toFixed(1)}%`}</td>
+                    <td>{result.meanRecallAt5 === undefined ? '—' : `${(result.meanRecallAt5 * 100).toFixed(1)}%`}</td>
+                    <td>{previous?.mrrAt5?.toFixed(3) ?? '—'}</td>
+                    <td>{result.mrrAt5?.toFixed(3) ?? '—'}</td>
+                  </tr>;
+                })}</tbody>
+              </table>
+            </div>
+          )}
+          <div className="card">
+            <p>{isPt
+              ? 'Método: 30 casos e 18 ataques por pipeline, em corpus local. Recall e MRR usam os 23 casos com referências esperadas. “Citação correta” verifica a presença da referência esperada; a sustentação semântica das afirmações exige revisão adicional. Intervalos de Wilson (95%) aparecem nas proporções de acerto e citação. Latências são locais e não representam chamadas a LLM real.'
+              : 'Method: 30 cases and 18 attacks per pipeline on a local corpus. Recall and MRR use 23 cases with expected references. Citation correctness checks reference presence, not semantic entailment. Wilson 95% intervals appear for accuracy and citations. Local latency does not represent real LLM calls.'}</p>
           </div>
         </>
       )}

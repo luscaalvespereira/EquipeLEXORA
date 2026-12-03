@@ -1,7 +1,7 @@
 'use client';
 
-import { Cpu, History, Settings2, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Cpu, History, Send, Settings2, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import type { RespostaPipeline } from '@/lib/types';
@@ -11,37 +11,33 @@ import LinaGlossaryCard from './LinaGlossaryCard';
 import VerdictBadge from './VerdictBadge';
 import VoiceInput from './VoiceInput';
 import WhyPanel from './WhyPanel';
+import SafeMarkdown from './SafeMarkdown';
 
 type ByomMode = 'native' | 'groq' | 'gemini' | 'openai' | 'anthropic';
+type Turn = { pergunta: string; resultado: RespostaPipeline };
+
+const LABELS = {
+  'pt-BR': { newChat: 'Nova conversa', memory: 'Mensagens nesta sessão', you: 'Você',
+    sources: 'Fundamentação', processing: 'Consultando documentos e verificando a resposta…',
+    offline: 'Motor determinístico', hybrid: 'Motor híbrido', verified: 'LLM verificado',
+    demonstration: 'Fila demonstrativa: este protocolo não representa atendimento humano ativo.',
+    advanced: 'Configurações avançadas', send: 'Enviar pergunta' },
+  en: { newChat: 'New conversation', memory: 'Messages in this session', you: 'You',
+    sources: 'Evidence', processing: 'Checking documents and verifying the answer…',
+    offline: 'Deterministic engine', hybrid: 'Hybrid engine', verified: 'Verified LLM',
+    demonstration: 'Demonstration queue: this protocol is not active human support.',
+    advanced: 'Advanced settings', send: 'Send question' },
+  es: { newChat: 'Nueva conversación', memory: 'Mensajes en esta sesión', you: 'Tú',
+    sources: 'Fundamentación', processing: 'Consultando documentos y verificando la respuesta…',
+    offline: 'Motor determinista', hybrid: 'Motor híbrido', verified: 'LLM verificado',
+    demonstration: 'Cola demostrativa: este protocolo no implica atención humana activa.',
+    advanced: 'Configuración avanzada', send: 'Enviar pregunta' }
+} as const;
 
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
-  const conversationLabels = {
-    'pt-BR': {
-      count: 'mensagens nesta sessão',
-      fresh: 'Nova conversa',
-      you: 'Você',
-      memoryBadge: 'Memória de sessão ativa',
-      clearMemory: 'Limpar memória'
-    },
-    en: {
-      count: 'messages in this session',
-      fresh: 'New conversation',
-      you: 'You',
-      memoryBadge: 'Session memory active',
-      clearMemory: 'Clear memory'
-    },
-    es: {
-      count: 'mensajes en esta sesión',
-      fresh: 'Nueva conversación',
-      you: 'Tú',
-      memoryBadge: 'Memoria de sesión activa',
-      clearMemory: 'Limpiar memoria'
-    }
-  }[locale];
-
+  const labels = LABELS[locale];
   const [pergunta, setPergunta] = useState('');
-  const [showContext, setShowContext] = useState(false);
   const [showByom, setShowByom] = useState(false);
   const [byomMode, setByomMode] = useState<ByomMode>('native');
   const [byomKey, setByomKey] = useState('');
@@ -50,44 +46,45 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const [bloqueioJudicial, setBloqueioJudicial] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [turns, setTurns] = useState<Array<{ pergunta: string; resultado: RespostaPipeline }>>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(`lexora-chat-${locale}`);
-      if (saved) setTurns(JSON.parse(saved) as typeof turns);
-    } catch {
-      /* sessão sem armazenamento disponível */
-    }
+      setTurns(saved ? JSON.parse(saved) as Turn[] : []);
+    } catch { setTurns([]); }
   }, [locale]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length, loading]);
+
+  function newConversation() {
+    setTurns([]); setErro(null); setPergunta('');
+    setDataAplicacao(''); setKycDocs([]); setBloqueioJudicial(false);
+    try { sessionStorage.removeItem(`lexora-chat-${locale}`); } catch { /* optional storage */ }
+    inputRef.current?.focus();
+  }
 
   async function submitQuestion(textToSend?: string, overrideDocs?: string[]) {
+    if (loading) return;
     const q = (textToSend ?? pergunta).trim();
-    if (!q) {
-      setErro(t.emptyError);
-      return;
-    }
-
-    setLoading(true);
-    setErro(null);
-
-    const docsToSend = overrideDocs ?? (kycDocs.length > 0 ? kycDocs : undefined);
+    if (!q) { setErro(t.emptyError); return; }
+    setLoading(true); setErro(null);
+    const docsToSend = overrideDocs ?? (kycDocs.length ? kycDocs : undefined);
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (byomMode !== 'native' && byomKey.trim()) {
       headers['x-lexora-byom-provider'] = byomMode;
       headers['x-lexora-byom-key'] = byomKey.trim();
     }
-
     try {
       const res = await fetch('/api/ask', {
-        method: 'POST',
-        headers,
+        method: 'POST', headers,
         body: JSON.stringify({
-          pergunta: q,
-          locale,
-          historico: turns
-            .slice(-3)
-            .map((turn) => ({ pergunta: turn.pergunta, resposta: turn.resultado.resposta.slice(0, 1200) })),
+          pergunta: q, locale,
+          historico: turns.slice(-6).map((turn) => ({
+            pergunta: turn.pergunta, resposta: turn.resultado.resposta.slice(0, 350),
+            citacoes: turn.resultado.citacoes.map((citation) => citation.ref)
+          })),
           contexto: {
             data_aplicacao: dataAplicacao || null,
             documentos_enviados: docsToSend ?? null,
@@ -95,340 +92,135 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
           }
         })
       });
-
       const data = (await res.json()) as RespostaPipeline & { error?: string };
-      if (!res.ok) {
-        setErro(data.error ?? t.fallbackApiError);
-      } else {
-        setPergunta('');
-        setTurns((previous) => {
-          const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
-          try {
-            sessionStorage.setItem(`lexora-chat-${locale}`, JSON.stringify(next));
-          } catch {
-            /* opcional */
-          }
-          return next;
-        });
-      }
-    } catch {
-      setErro(t.networkError);
-    } finally {
-      setLoading(false);
-    }
+      if (!res.ok) { setErro(data.error ?? t.fallbackApiError); return; }
+      setPergunta('');
+      setTurns((previous) => {
+        const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
+        try { sessionStorage.setItem(`lexora-chat-${locale}`, JSON.stringify(next)); } catch { /* optional storage */ }
+        return next;
+      });
+    } catch { setErro(t.networkError); }
+    finally { setLoading(false); }
   }
 
-  function toggleDoc(id: string) {
-    setKycDocs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  }
-
-  return (
-    <div>
-      <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '0.85rem' }}>
-          {LEXORA_FEATURES.linaMascot && <LinaAvatar pose="ola" size={62} />}
-          <div>
-            <p style={{ margin: 0, fontWeight: 700, color: 'var(--ink)' }}>{t.examplesTitle}</p>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: 'var(--muted)' }}>
-              Motor determinístico autônomo ativo (1–2 ms · custo R$ 0) — aceita texto (≤ 500 caracteres) e voz (PT/EN/ES), sem upload de arquivos por segurança financeira.
-            </p>
-          </div>
-        </div>
-
-        <div className="examples-grid">
-          {t.examples.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                setPergunta(ex.pergunta);
-                if (ex.kycDocs) {
-                  setKycDocs(ex.kycDocs);
-                  setShowContext(true);
-                } else {
-                  setKycDocs([]);
-                }
-                void submitQuestion(ex.pergunta, ex.kycDocs);
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submitQuestion();
-          }}
-        >
-          <label htmlFor="pergunta-input" style={{ display: 'block', fontWeight: 600, marginBottom: '0.4rem' }}>
-            {t.inputLabel}
-          </label>
-          <textarea
-            id="pergunta-input"
-            rows={3}
-            maxLength={500}
-            value={pergunta}
-            onChange={(e) => setPergunta(e.target.value)}
-            placeholder={t.placeholder}
-          />
-
-          <div className="input-toolbar">
-            {LEXORA_FEATURES.voiceInput && (
-              <VoiceInput
-                locale={locale}
-                onTranscript={(spoken) =>
-                  setPergunta((prev) => `${prev ? `${prev} ` : ''}${spoken}`.slice(0, 500))
-                }
-              />
-            )}
-            {LEXORA_FEATURES.byomSelector && (
-              <button
-                type="button"
-                className={`tool-chip ${showByom ? 'tool-chip-active' : ''}`}
-                onClick={() => setShowByom((v) => !v)}
-                title="Motor nativo gratuito por padrão; opcionalmente conecte sua própria IA"
-              >
-                <Settings2 size={15} />
-                <span>{byomMode === 'native' ? 'Motor Nativo (Grátis)' : `IA: ${byomMode.toUpperCase()}`}</span>
-              </button>
-            )}
-            <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
-              <span
-                className="tool-chip"
-                style={{ cursor: 'default' }}
-                title="Mantém o contexto das últimas mensagens desta sessão no navegador (sem login e sem salvar no servidor)"
-              >
-                <History size={15} />
-                <span>
-                  {conversationLabels.memoryBadge} ({turns.length})
-                </span>
-              </span>
-              <button
-                type="button"
-                disabled={turns.length === 0}
-                onClick={() => {
-                  setTurns([]);
-                  setErro(null);
-                  try {
-                    sessionStorage.removeItem(`lexora-chat-${locale}`);
-                  } catch {
-                    /* opcional */
-                  }
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '0.74rem',
-                  fontWeight: 600,
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(44, 41, 36, 0.2)',
-                  background: 'transparent',
-                  color: 'var(--muted)'
-                }}
-              >
-                <Trash2 size={12} />
-                <span>{conversationLabels.clearMemory}</span>
-              </button>
-            </div>
-          </div>
-
-          {showByom && (
-            <div className="byom-panel">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 6 }}>
-                <Cpu size={15} />
-                <span>Soberania de IA — Padrão Autônomo ou Traga sua Própria IA (Opcional)</span>
-              </div>
-              <p style={{ margin: '0 0 8px 0', color: 'var(--muted)', fontSize: '0.82rem' }}>
-                O Lexora funciona 100% sozinho sem chave externa. Se desejar, escolha um provedor apenas para redação; o cálculo das regras e o verificador V1–V7 permanecem determinísticos no servidor e sua chave nunca é salva.
-              </p>
-              <div className="grid-2">
-                <div>
-                  <label htmlFor="byom-provider" style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                    Motor ativo
-                  </label>
-                  <select
-                    id="byom-provider"
-                    value={byomMode}
-                    onChange={(e) => setByomMode(e.target.value as ByomMode)}
-                  >
-                    <option value="native">Nativo Lexora (Autônomo · 1–2 ms · R$ 0)</option>
-                    <option value="groq">Groq (Llama 3.3 70B)</option>
-                    <option value="gemini">Google Gemini</option>
-                    <option value="openai">OpenAI (GPT)</option>
-                    <option value="anthropic">Anthropic (Claude)</option>
-                  </select>
-                </div>
-                {byomMode !== 'native' && (
-                  <div>
-                    <label htmlFor="byom-key" style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>
-                      Chave de API (somente nesta sessão)
-                    </label>
-                    <input
-                      id="byom-key"
-                      type="password"
-                      autoComplete="off"
-                      placeholder="Cole sua chave temporária..."
-                      value={byomKey}
-                      onChange={(e) => setByomKey(e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="meta-row">
-            <span>
-              {pergunta.length} / 500 {t.charCountSuffix}
-            </span>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setShowContext((s) => !s)}
-            >
-              {showContext ? t.hideContext : t.showContext}
-            </button>
-          </div>
-
-          {showContext && (
-            <div className="context-box">
-              <div className="grid-2">
-                <div>
-                  <label htmlFor="data-aplicacao" style={{ display: 'block', fontWeight: 600, marginBottom: '0.25rem' }}>
-                    {t.applicationDateLabel}
-                  </label>
-                  <input
-                    id="data-aplicacao"
-                    type="date"
-                    value={dataAplicacao}
-                    onChange={(e) => setDataAplicacao(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <span style={{ display: 'block', fontWeight: 600, marginBottom: '0.25rem' }}>
-                    {t.kycDocsLabel}
-                  </span>
-                  {t.kycOptions.map((opt) => (
-                    <label key={opt.id} style={{ display: 'block', fontSize: '0.9rem' }}>
-                      <input
-                        type="checkbox"
-                        checked={kycDocs.includes(opt.id)}
-                        onChange={() => toggleDoc(opt.id)}
-                      />{' '}
-                      {opt.label}
-                    </label>
-                  ))}
-                  <label style={{ display: 'block', fontSize: '0.9rem', marginTop: '0.35rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={bloqueioJudicial}
-                      onChange={(e) => setBloqueioJudicial(e.target.checked)}
-                    />{' '}
-                    {t.judicialBlockLabel}
-                  </label>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div style={{ marginTop: '0.9rem' }}>
-            <button type="submit" className="btn" disabled={loading}>
-              {loading ? t.submitLoading : t.submitIdle}
-            </button>
-          </div>
-        </form>
+  return <div className="chat-shell">
+    <header className="chat-header">
+      <div className="chat-heading">
+        {LEXORA_FEATURES.linaMascot && <LinaAvatar pose="ola" size={54} />}
+        <div><h2>Lexora Compliance</h2><p>{labels.memory}: {turns.length}</p></div>
       </div>
+      <button type="button" className="btn-secondary" onClick={newConversation} disabled={!turns.length && !pergunta}>
+        <Trash2 size={15} aria-hidden="true" /> {labels.newChat}
+      </button>
+    </header>
 
-      {erro && (
-        <div className="error-box" role="alert">
-          {erro}
-        </div>
-      )}
+    {turns.length === 0 && <section className="chat-welcome" aria-label={t.examplesTitle}>
+      <span className="chat-welcome-icon"><Cpu size={23} aria-hidden="true" /></span>
+      <h3>{t.examplesTitle}</h3>
+      <p>{locale === 'pt-BR'
+        ? 'Pergunte em português simples. Consulto as fontes disponíveis, aplico as regras calculáveis e mostro como a resposta foi fundamentada.'
+        : locale === 'en'
+          ? 'Ask in plain language. I check available sources, apply calculable rules and show the evidence behind each answer.'
+          : 'Pregunte con palabras sencillas. Consulto fuentes, aplico reglas calculables y muestro la evidencia de cada respuesta.'}</p>
+      <div className="chat-suggestions">{t.examples.map((ex) =>
+        <button key={ex.label} type="button" className="btn-secondary" disabled={loading}
+          onClick={() => { if (ex.kycDocs) setKycDocs(ex.kycDocs); void submitQuestion(ex.pergunta, ex.kycDocs); }}>
+          {ex.label}
+        </button>)}</div>
+    </section>}
 
-      {turns.length > 0 && (
-        <div className="meta-row">
-          <span>
-            {turns.length} {conversationLabels.count}
-          </span>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setTurns([]);
-              try {
-                sessionStorage.removeItem(`lexora-chat-${locale}`);
-              } catch {
-                /* opcional */
-              }
-            }}
-          >
-            {conversationLabels.fresh}
+    <div className="chat-timeline" aria-live="polite" aria-relevant="additions">
+      {turns.map((turn, index) => {
+        const result = turn.resultado;
+        const mechanism = result.mecanismo === 'hibrido' ? labels.hybrid
+          : result.mecanismo === 'llm_verificado' ? labels.verified : labels.offline;
+        return <div className="chat-exchange" key={index}>
+          <div className="chat-message chat-message-user">
+            <span className="chat-speaker">{labels.you}</span>
+            <div className="chat-bubble chat-bubble-user">{turn.pergunta}</div>
+          </div>
+          <article className="chat-message chat-message-assistant">
+            {LEXORA_FEATURES.linaMascot && <LinaAvatar pose={pickLinaPose(result.veredito, result.encaminharHumano, result.intencao)} size={46} />}
+            <div className="chat-answer">
+              <div className="chat-answer-head"><strong>Lexora</strong>
+                <span className="badge">{mechanism}{result.modeloUtilizado ? ` · ${result.modeloUtilizado}` : ''}</span>
+                <VerdictBadge veredito={result.veredito} degradada={result.degradada} locale={locale} />
+              </div>
+              <div className="chat-bubble chat-bubble-assistant">
+                <SafeMarkdown text={result.resposta} citations={result.citacoes} anchorPrefix={`citation-${index}`} />
+              </div>
+              {result.degradada && result.motivoDegradacao && <p className="chat-note">{t.degradedNoticeLabel} {result.motivoDegradacao}</p>}
+              {result.encaminharHumano && <p className="chat-note" role="note">
+                {labels.demonstration} {result.protocoloEncaminhamento && <code>{result.protocoloEncaminhamento}</code>}
+              </p>}
+              {LEXORA_FEATURES.linaGlossary && <LinaGlossaryCard text={`${turn.pergunta} ${result.resposta}`} locale={locale} />}
+              {result.citacoes.length > 0 && <section className="chat-evidence" aria-label={labels.sources}>
+                <h3>{labels.sources} · {result.citacoes.length}</h3>
+                {result.citacoes.map((citation, n) =>
+                  <CitationCard key={citation.ref} citation={citation} number={n + 1}
+                    anchorId={`citation-${index}-${n + 1}`} locale={locale} />)}
+              </section>}
+              <WhyPanel painel={result.painelPorque} locale={locale} mechanism={mechanism}
+                model={result.modeloUtilizado}
+                abstentionReason={result.painelPorque.motivoAbstencao ?? (result.encaminharHumano ? result.motivoDegradacao : undefined)} />
+            </div>
+          </article>
+        </div>;
+      })}
+      {loading && <div className="chat-processing" role="status"><span className="chat-spinner" />{labels.processing}</div>}
+      <div ref={endRef} />
+    </div>
+
+    {erro && <div className="error-box" role="alert">{erro}</div>}
+    <form className="chat-composer" onSubmit={(e) => { e.preventDefault(); void submitQuestion(); }}>
+      <label className="sr-only" htmlFor="pergunta-input">{t.inputLabel}</label>
+      <textarea id="pergunta-input" ref={inputRef} rows={2} maxLength={500} value={pergunta}
+        onChange={(e) => setPergunta(e.target.value)} placeholder={t.placeholder}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+          e.preventDefault(); void submitQuestion();
+        } }} />
+      <div className="chat-composer-actions">
+        <span className="chat-count"><History size={14} aria-hidden="true" /> {turns.length} · {pergunta.length}/500</span>
+        <div className="chat-action-group">
+          {LEXORA_FEATURES.voiceInput && <VoiceInput locale={locale}
+            onTranscript={(spoken) => setPergunta((prev) => `${prev ? `${prev} ` : ''}${spoken}`.slice(0, 500))} />}
+          <button type="submit" className="btn" disabled={loading || !pergunta.trim()} aria-label={labels.send}>
+            <Send size={17} aria-hidden="true" /> {t.submitIdle}
           </button>
         </div>
-      )}
-
-      <div aria-live="polite">
-        {turns.map((turn, turnIndex) => {
-          const linaPose = pickLinaPose(
-            turn.resultado.veredito,
-            turn.resultado.encaminharHumano,
-            turn.resultado.intencao
-          );
-          return (
-            <section className="card" key={turnIndex} style={{ marginBottom: '0.75rem' }}>
-              <strong style={{ color: 'var(--muted)', fontSize: '0.84rem' }}>{conversationLabels.you}</strong>
-              <p style={{ marginTop: '0.25rem', marginBottom: '0.85rem', fontWeight: 500 }}>{turn.pergunta}</p>
-
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', marginBottom: '0.75rem' }}>
-                {LEXORA_FEATURES.linaMascot && <LinaAvatar pose={linaPose} size={72} />}
-                <div style={{ flex: 1 }}>
-                  <div style={{ marginBottom: '0.6rem' }}>
-                    <VerdictBadge
-                      veredito={turn.resultado.veredito}
-                      degradada={turn.resultado.degradada}
-                      locale={locale}
-                    />
-                  </div>
-                  <p style={{ fontSize: '1.05rem', margin: 0, whiteSpace: 'pre-line' }}>{turn.resultado.resposta}</p>
-                </div>
-              </div>
-
-              {turn.resultado.degradada && (
-                <p style={{ fontSize: '0.85rem', color: '#78350f' }}>
-                  <strong>{t.degradedNoticeLabel}</strong> {turn.resultado.motivoDegradacao}
-                </p>
-              )}
-
-              {turn.resultado.encaminharHumano && turn.resultado.protocoloEncaminhamento && (
-                <p style={{ fontSize: '0.9rem' }}>
-                  {t.protocolNoticePrefix} <a href="/fila">{t.queueLinkLabel}</a>:{' '}
-                  <code>{turn.resultado.protocoloEncaminhamento}</code>.
-                </p>
-              )}
-
-              {LEXORA_FEATURES.linaGlossary && (
-                <LinaGlossaryCard text={`${turn.pergunta} ${turn.resultado.resposta}`} locale={locale} />
-              )}
-
-              {turn.resultado.citacoes.length > 0 && (
-                <div>
-                  <h3 style={{ marginBottom: '0.3rem', fontSize: '1rem' }}>{t.sourcesTitle}</h3>
-                  {turn.resultado.citacoes.map((c) => (
-                    <CitationCard key={c.ref} citation={c} locale={locale} />
-                  ))}
-                </div>
-              )}
-
-              <WhyPanel painel={turn.resultado.painelPorque} locale={locale} />
-            </section>
-          );
-        })}
       </div>
-    </div>
-  );
+      <details className="chat-advanced"><summary><Settings2 size={15} aria-hidden="true" /> {labels.advanced}</summary>
+        <div className="chat-advanced-content">
+          {LEXORA_FEATURES.byomSelector && <div className="byom-panel">
+            <button type="button" className="tool-chip" onClick={() => setShowByom((value) => !value)}>
+              <Cpu size={15} aria-hidden="true" /> {byomMode === 'native' ? labels.offline : byomMode.toUpperCase()}
+            </button>
+            {showByom && <div className="grid-2" style={{ marginTop: 12 }}>
+              <label>Motor opcional<select value={byomMode} onChange={(e) => setByomMode(e.target.value as ByomMode)}>
+                <option value="native">Nativo gratuito</option><option value="groq">Groq</option>
+                <option value="gemini">Gemini</option><option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+              </select></label>
+              {byomMode !== 'native' && <label>Chave de API nesta sessão
+                <input type="password" autoComplete="off" value={byomKey} onChange={(e) => setByomKey(e.target.value)} />
+              </label>}
+            </div>}
+          </div>}
+          <div className="context-box">
+            <label htmlFor="data-aplicacao">{t.applicationDateLabel}</label>
+            <input id="data-aplicacao" type="date" value={dataAplicacao} onChange={(e) => setDataAplicacao(e.target.value)} />
+            <strong>{t.kycDocsLabel}</strong>
+            {t.kycOptions.map((option) => <label key={option.id}>
+              <input type="checkbox" checked={kycDocs.includes(option.id)}
+                onChange={() => setKycDocs((old) => old.includes(option.id)
+                  ? old.filter((id) => id !== option.id) : [...old, option.id])} /> {option.label}
+            </label>)}
+            <label><input type="checkbox" checked={bloqueioJudicial}
+              onChange={(e) => setBloqueioJudicial(e.target.checked)} /> {t.judicialBlockLabel}</label>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>;
 }

@@ -1,11 +1,11 @@
 import type { Locale } from './i18n';
 
-export interface ConversationTurn { pergunta: string; resposta: string }
+export interface ConversationTurn { pergunta: string; resposta: string; citacoes?: string[] }
 
-const FOLLOW_UP_PREFIX = /^(?:e\s+|mas\s+|ent[aã]o\s+|nesse caso\b|isso\b|essa\b|esse\b|qual (?:o|a) prazo\b|quanto\b|como fica\b|quais\s+(?:documentos|impostos|tributos|passos)\b|what about\b|and\s+|y\s+)/i;
+const FOLLOW_UP_PREFIX = /^(?:e\s+|mas\s+|ent[aã]o\s+|se\s+eu\b|nesse caso\b|isso\b|essa\b|esse\b|qual (?:o|a) prazo\b|quanto\b|como fica\b|quais\s+(?:documentos|impostos|tributos|passos)\b|what about\b|and\s+|y\s+)/i;
 const ANAPHORA_MID = /\b(declarar\s+isso|sobre\s+isso|disso|nisso|dessa\s+opera[cç][aã]o|desse\s+investimento|para\s+isso|about\s+that|sobre\s+eso)\b/i;
 const SUMMARY_REQ = /\b(resuma|resumo|recapitule|o\s+que\s+(?:j[aá]\s+)?conversamos|summarize|summary\s+of\s+our|resume\s+(?:todo\s+)?lo\s+que)\b/i;
-const SOURCES_REQ = /\b(apresente|mostre|liste|quais\s+s[aã]o).*(artigos|trechos|links\s+oficiais|fontes).*(fundamentam|resposta|anterior)|(?:show|list)\s+(?:the\s+)?(?:sources|links|articles)\b/i;
+const SOURCES_REQ = /\b(apresente|mostre|liste|quais\s+s[aã]o).*(artigos|trechos|links\s+oficiais|fontes)(?:.*(fundamentam|resposta|anterior))?|(?:de\s+onde|onde)\s+(?:voc[eê]|vc|tu)\s+(?:tirou|obteve|encontrou)\s+(?:essas?\s+|as\s+)?(?:informa[cç][oõ]es|fontes|dados)|em\s+quais?\s+fontes?\s+(?:voc[eê]\s+)?(?:se\s+)?baseou|(?:show|list)\s+(?:the\s+)?(?:sources|links|articles)\b/i;
 
 export function isFollowUpQuestion(question: string): boolean {
   const q = question.trim();

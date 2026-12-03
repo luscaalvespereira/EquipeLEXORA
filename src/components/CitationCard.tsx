@@ -42,20 +42,24 @@ function formatLegalDesignLabel(ref: string, locale: Locale, customLabel?: strin
 
 export default function CitationCard({
   citation,
-  locale
+  locale,
+  number,
+  anchorId
 }: {
   citation: RespostaPipeline['citacoes'][number];
   locale: Locale;
+  number?: number;
+  anchorId?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const t = DICTIONARIES[locale].citation;
   const friendlyTitle = formatLegalDesignLabel(citation.ref, locale, citation.label);
 
   return (
-    <div className="citation-box">
+    <div className="citation-box" id={anchorId ?? (number ? `citation-${number}` : undefined)}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
-          <strong className="citation-friendly-title">{friendlyTitle}</strong>
+          <strong className="citation-friendly-title">{number ? `[${number}] ` : ''}{friendlyTitle}</strong>
           <span className="badge">
             {citation.kind === 'official'
               ? 'Fonte oficial'
@@ -104,6 +108,10 @@ export default function CitationCard({
               {citation.page ? ` · página ${citation.page}` : ''}
             </p>
           )}
+          <p style={{ margin: '0 0 0.3rem', fontSize: '0.82rem', color: 'var(--muted)' }}>
+            {citation.documento} · {citation.page ? `página ${citation.page}` : `item/seção ${citation.numero}`}
+            {citation.textType === 'summary' ? ' · resumo editorial indexado' : ' · trecho indexado do documento'}
+          </p>
           <blockquote style={{ margin: 0, paddingLeft: '0.75rem', borderLeft: '3px solid var(--primary)' }}>
             {citation.texto}
           </blockquote>

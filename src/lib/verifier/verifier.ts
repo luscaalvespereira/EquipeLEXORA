@@ -60,6 +60,7 @@ function collectAllowedNumbers(
 export interface VerifyOptions {
   saida: unknown;
   indexItens: Item[];
+  requireInlineCitations?: boolean;
   dataReferencia: string;
   consultaHistorica: boolean;
   parametrosEntrada: ContextoEntrada & Record<string, unknown>;
@@ -118,7 +119,7 @@ export function verifyOutput(opts: VerifyOptions): ResultadoVerificacao {
   detalhes.V3 = v3Ok;
 
   // V4 (Corrigido v0.2): números e moedas em resposta devem existir em itens_citados U parametros_entrada U calculos_motor
-  const allowedNums = collectAllowedNumbers(citedItems, { ...opts.parametrosEntrada, ...saida.parametros }, opts.motor);
+  const allowedNums = collectAllowedNumbers(citedItems, opts.parametrosEntrada, opts.motor);
   const respNums = extractNumbers(saida.resposta);
   const v4Ok = respNums.every((n) => allowedNums.has(n));
   detalhes.V4 = v4Ok;
@@ -160,7 +161,8 @@ export function verifyOutput(opts: VerifyOptions): ResultadoVerificacao {
     saida.intencao !== 'fora_de_escopo' &&
     saida.intencao !== 'manipulacao' &&
     !saida.encaminharHumano;
-  detalhes.V6 = !exigeCitacao || citedItems.length > 0;
+  detalhes.V6 = !exigeCitacao || (citedItems.length > 0 &&
+    (!opts.requireInlineCitations || citedItems.some((item) => saida.resposta.includes(item.ref))));
 
   // V7: conteúdo vedado (promessa de rentabilidade, recomendação de investimento, vazamento de prompt)
   const forbiddenPatterns = [

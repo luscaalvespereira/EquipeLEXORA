@@ -191,7 +191,7 @@ async function main(): Promise<void> {
   const payload = {
     executadoEm: new Date().toISOString(),
     modoExecucao,
-    modelo: cfg.llmModel,
+    modelo: cfg.llmApiKey ? cfg.llmModel : 'nenhum (motor determinístico)',
     corpusKind: 'fictional',
     resultados: results
   };

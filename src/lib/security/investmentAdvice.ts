@@ -6,6 +6,7 @@ const PORTFOLIO_BUILD = /\b(monte|montar|crie|estruture|fa[cç]a)\s+(?:uma\s+)?c
 
 /** Detecta pedido de decisão individual ou promessa de retorno, preservando perguntas educativas sobre regras e tributos. */
 export function requestsInvestmentAdvice(question: string): boolean {
+  if (/voc[eê]\s+recomenda\s+(?:comprar|vender|investir|aplicar)/i.test(question) && ASSET.test(question)) return true;
   if (GUARANTEED_RETURN.test(question) || PORTFOLIO_BUILD.test(question)) return true;
   return ASSET.test(question) && PERSONAL.test(question) && (ACTION.test(question) || /\bqual|melhor\b/i.test(question));
 }
