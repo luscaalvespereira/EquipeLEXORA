@@ -36,6 +36,7 @@ const LABELS = {
 
 export default function ChatInterface({ locale }: { locale: Locale }) {
   const t = DICTIONARIES[locale].chat;
+  const homeT = DICTIONARIES[locale].home;
   const labels = LABELS[locale];
   const [pergunta, setPergunta] = useState('');
   const [showByom, setShowByom] = useState(false);
@@ -103,16 +104,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   }
 
   return <div className="chat-shell">
-    <header className="chat-header">
-      <div className="chat-heading">
-        {LEXORA_FEATURES.linaMascot && <LinaAvatar pose="ola" size={54} />}
-        <div><h2>Lexora Compliance</h2><p>{labels.memory}: {turns.length}</p></div>
-      </div>
-      <button type="button" className="btn-secondary" onClick={newConversation} disabled={!turns.length && !pergunta}>
-        <Trash2 size={15} aria-hidden="true" /> {labels.newChat}
-      </button>
-    </header>
-
     {turns.length === 0 && <section className="chat-welcome" aria-label={t.examplesTitle}>
       <span className="chat-welcome-icon"><Cpu size={23} aria-hidden="true" /></span>
       <h3>{t.examplesTitle}</h3>
@@ -127,6 +118,24 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
           {ex.label}
         </button>)}</div>
     </section>}
+
+    <div className="section-title">
+      <div>
+        <span>{homeT.sectionIndex}</span>
+        <h3>{homeT.sectionTitle}</h3>
+      </div>
+      <span className="section-note">{homeT.sectionNote}</span>
+    </div>
+
+    <header className="chat-header">
+      <div className="chat-heading">
+        {LEXORA_FEATURES.linaMascot && <LinaAvatar pose="ola" size={54} />}
+        <div><h2>Lexora Compliance</h2><p>{labels.memory}: {turns.length}</p></div>
+      </div>
+      <button type="button" className="btn-secondary" onClick={newConversation} disabled={!turns.length && !pergunta}>
+        <Trash2 size={15} aria-hidden="true" /> {labels.newChat}
+      </button>
+    </header>
 
     <div className="chat-timeline" aria-live="polite" aria-relevant="additions">
       {turns

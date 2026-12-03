@@ -53,14 +53,6 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <div className="section-title">
-        <div>
-          <span>{t.sectionIndex}</span>
-          <h3>{t.sectionTitle}</h3>
-        </div>
-        <span className="section-note">{t.sectionNote}</span>
-      </div>
-
       <ChatInterface locale={locale} />
     </div>
   );
