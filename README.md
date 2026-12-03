@@ -158,4 +158,3 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 - **LEWIS, P. et al.** *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS, 2020. Disponível em: https://arxiv.org/abs/2005.11401
 - **ROBERTSON, S.; ZARAGOZA, H.** *The Probabilistic Relevance Framework: BM25 and Beyond*. Foundations and Trends in Information Retrieval, v. 3, n. 4, p. 333–389, 2009.
 - **WILSON, E. B.** *Probable Inference, the Law of Succession, and Statistical Inference*. JASA, v. 22, n. 158, p. 209–212, 1927.
-- **BRASIL / MGI.** *Suíte VLibras: Tradutor Automático para Língua Brasileira de Sinais*. Disponível em: https://www.gov.br/governodigital/pt-br/vlibras

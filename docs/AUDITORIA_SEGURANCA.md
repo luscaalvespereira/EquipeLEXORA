@@ -24,7 +24,7 @@ Esta auditoria documenta os 5 pilares críticos de segurança verificados direta
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)` (bloqueia câmera/upload/geolocalização no navegador)
-- `Content-Security-Policy` restritiva (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, com liberação exclusiva dos domínios oficiais do VLibras Gov.br).
+- `Content-Security-Policy` restritiva (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`).
 - **Credenciais em cabeçalho + comparação segura:** `LLM_API_KEY` enviada exclusivamente via header `x-goog-api-key` (nunca em query string `?key=`), erros sanitizados contra vazamento de token e autenticação administrativa em `/api/queue` via `crypto.timingSafeEqual`.
 
 ---

@@ -2,9 +2,7 @@ import type { Metadata } from 'next';
 import { Newsreader, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 import AppShell from '@/components/AppShell';
-import VLibrasWidget from '@/components/VLibrasWidget';
 import { getConfig } from '@/lib/config';
-import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n';
 import { loadCorpusIndex } from '@/lib/retrieval/bm25';
 import './globals.css';
@@ -27,7 +25,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: 'Lexora Compliance — Assistente de Compliance Verificável',
   description:
-    'Assistente de compliance neuro-simbólico em português simples com motor de regras determinístico, verificador formal V1-V7 e acessibilidade VLibras.'
+    'Assistente de compliance neuro-simbólico em português simples com motor de regras determinístico, verificador formal V1-V7.'
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -48,7 +46,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {children}
         </AppShell>
-        {LEXORA_FEATURES.vlibrasWidget && <VLibrasWidget />}
       </body>
     </html>
   );
