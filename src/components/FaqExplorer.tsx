@@ -28,7 +28,6 @@ const UI_COPY: Record<Locale, {
   openQueue: string;
   askAssistant: string;
   emptyState: string;
-  quickIndexTitle: string;
   blocksTitle: string;
   humanTitle: string;
   allCardsTitle: string;
@@ -45,10 +44,9 @@ const UI_COPY: Record<Locale, {
     openQueue: 'Simular encaminhamento',
     askAssistant: 'Consultar no Assistente',
     emptyState: 'Nenhuma pergunta encontrada para este filtro.',
-    quickIndexTitle: 'Índice rápido — clique para ir direto à pergunta',
     blocksTitle: 'Perguntas organizadas por blocos temáticos',
     humanTitle: 'Perguntas com encaminhamento / análise humana (15)',
-    allCardsTitle: 'Todas as perguntas e respostas'
+    allCardsTitle: 'Perguntas e respostas (clique para expandir)'
   },
   en: {
     totalQuestions: 'FAQ Questions',
@@ -62,10 +60,9 @@ const UI_COPY: Record<Locale, {
     openQueue: 'Simulate handoff',
     askAssistant: 'Ask Assistant',
     emptyState: 'No questions matched this filter.',
-    quickIndexTitle: 'Quick index — click to jump directly to a question',
     blocksTitle: 'Questions grouped by topic blocks',
     humanTitle: 'Questions requiring human review (15)',
-    allCardsTitle: 'All questions and answers'
+    allCardsTitle: 'Questions and answers (click to expand)'
   },
   es: {
     totalQuestions: 'Preguntas en el FAQ',
@@ -79,49 +76,53 @@ const UI_COPY: Record<Locale, {
     openQueue: 'Simular derivación',
     askAssistant: 'Consultar en Asistente',
     emptyState: 'No se encontraron preguntas para este filtro.',
-    quickIndexTitle: 'Índice rápido — haz clic para ir directo a la pregunta',
     blocksTitle: 'Preguntas organizadas por bloques temáticos',
     humanTitle: 'Preguntas con revisión humana (15)',
-    allCardsTitle: 'Todas las preguntas y respuestas'
+    allCardsTitle: 'Preguntas y respuestas (haz clic para expandir)'
   }
 };
 
 function FaqCard({ item, copy }: { item: FaqItem; copy: (typeof UI_COPY)['pt-BR'] }) {
   return (
-    <article id={`faq-${item.id}`} className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        <span className="badge">{`${item.id}. ${item.categoria}`}</span>
-        {item.requer_humano && (
-          <span className="badge badge-warn" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <AlertTriangle size={13} />
-            {copy.humanBadge}
-          </span>
-        )}
-      </div>
+    <details id={`faq-${item.id}`} className="card" style={{ padding: '12px 16px' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '1.02rem', lineHeight: 1.45 }}>
+        {`${item.id}. ${item.pergunta}`}
+      </summary>
 
-      <h2 style={{ fontSize: '1.08rem', margin: '4px 0 8px' }}>{item.pergunta}</h2>
-      <p style={{ margin: '0 0 10px', lineHeight: 1.55 }}>{item.resposta_simples}</p>
+      <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <span className="badge">{item.categoria}</span>
+          {item.requer_humano && (
+            <span className="badge badge-warn" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <AlertTriangle size={13} />
+              {copy.humanBadge}
+            </span>
+          )}
+        </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
-        <strong style={{ color: 'var(--muted)' }}>{copy.normativeLabel}</strong>
-        {item.base_normativa.map((ref) => (
-          <span key={ref} className="badge">
-            {ref}
-          </span>
-        ))}
-      </div>
+        <p style={{ margin: '0 0 10px', lineHeight: 1.55 }}>{item.resposta_simples}</p>
 
-      <div style={{ display: 'flex', gap: 12, marginTop: 10, fontSize: '0.86rem' }}>
-        <Link href="/" style={{ color: 'var(--accent)', fontWeight: 600 }}>
-          {copy.askAssistant} →
-        </Link>
-        {item.requer_humano && (
-          <Link href="/fila" style={{ color: 'var(--muted)', fontWeight: 600 }}>
-            {copy.openQueue} →
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+          <strong style={{ color: 'var(--muted)' }}>{copy.normativeLabel}</strong>
+          {item.base_normativa.map((ref) => (
+            <span key={ref} className="badge">
+              {ref}
+            </span>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: 12, marginTop: 10, fontSize: '0.86rem' }}>
+          <Link href="/" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+            {copy.askAssistant} →
           </Link>
-        )}
+          {item.requer_humano && (
+            <Link href="/fila" style={{ color: 'var(--muted)', fontWeight: 600 }}>
+              {copy.openQueue} →
+            </Link>
+          )}
+        </div>
       </div>
-    </article>
+    </details>
   );
 }
 
@@ -282,31 +283,12 @@ export default function FaqExplorer({ locale, items }: { locale: Locale; items: 
         </div>
       </div>
 
-      {viewMode === 'all' && !q && selectedCategory === 'ALL' && !onlyHuman && (
-        <details className="card" style={{ marginBottom: 16 }} open>
-          <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
-            {copy.quickIndexTitle} ({items.length})
-          </summary>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 6, marginTop: 12 }}>
-            {items.map((it) => (
-              <a
-                key={it.id}
-                href={`#faq-${it.id}`}
-                style={{ fontSize: '0.86rem', color: 'var(--ink)', textDecoration: 'none', padding: '4px 6px', borderRadius: 6, background: 'var(--bg)' }}
-              >
-                <strong>{it.id}.</strong> {it.pergunta}
-              </a>
-            ))}
-          </div>
-        </details>
-      )}
-
       {filtered.length === 0 ? (
         <div className="card">
           <p>{copy.emptyState}</p>
         </div>
       ) : viewMode === 'blocks' ? (
-        <div style={{ display: 'grid', gap: 16 }}>
+        <div style={{ display: 'grid', gap: 14 }}>
           <h2 style={{ fontSize: '1.1rem', margin: '4px 0 0' }}>{copy.blocksTitle}</h2>
           {categories.map((cat, idx) => {
             const catItems = filtered.filter((it) => it.categoria === cat);
@@ -316,7 +298,7 @@ export default function FaqExplorer({ locale, items }: { locale: Locale; items: 
                 <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '1.02rem' }}>
                   {`${idx + 1}. ${cat} (${catItems.length})`}
                 </summary>
-                <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+                <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
                   {catItems.map((item) => (
                     <FaqCard key={item.id} item={item} copy={copy} />
                   ))}
@@ -326,8 +308,8 @@ export default function FaqExplorer({ locale, items }: { locale: Locale; items: 
           })}
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: 12 }}>
-          <h2 style={{ fontSize: '1.1rem', margin: '4px 0 0' }}>
+        <div style={{ display: 'grid', gap: 8 }}>
+          <h2 style={{ fontSize: '1.1rem', margin: '4px 0 4px' }}>
             {viewMode === 'human' || onlyHuman ? copy.humanTitle : copy.allCardsTitle} ({filtered.length})
           </h2>
           {filtered.map((item) => (
