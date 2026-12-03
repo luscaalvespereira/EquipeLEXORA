@@ -90,7 +90,7 @@ function FaqCard({ item, copy }: { item: FaqItem; copy: (typeof UI_COPY)['pt-BR'
   return (
     <article id={`faq-${item.id}`} className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        <span className="badge">{`#${item.id} · ${item.categoria}`}</span>
+        <span className="badge">{`${item.id}. ${item.categoria}`}</span>
         {item.requer_humano && (
           <span className="badge badge-warn" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <AlertTriangle size={13} />
@@ -294,7 +294,7 @@ export default function FaqExplorer({ locale, items }: { locale: Locale; items: 
                 href={`#faq-${it.id}`}
                 style={{ fontSize: '0.86rem', color: 'var(--ink)', textDecoration: 'none', padding: '4px 6px', borderRadius: 6, background: 'var(--bg)' }}
               >
-                <strong>#{it.id}</strong> {it.pergunta}
+                <strong>{it.id}.</strong> {it.pergunta}
               </a>
             ))}
           </div>
