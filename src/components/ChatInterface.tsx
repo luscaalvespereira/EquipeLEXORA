@@ -131,7 +131,10 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
     </section>}
 
     <div className="chat-timeline" aria-live="polite" aria-relevant="additions">
-      {turns.map((turn, index) => {
+      {turns
+        .map((turn, index) => ({ turn, index }))
+        .reverse()
+        .map(({ turn, index }) => {
         const result = turn.resultado;
         const mechanism = result.mecanismo === 'hibrido' ? labels.hybrid
           : result.mecanismo === 'llm_verificado' ? labels.verified : labels.offline;
@@ -177,9 +180,12 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       <label className="sr-only" htmlFor="pergunta-input">{t.inputLabel}</label>
       <textarea id="pergunta-input" ref={inputRef} rows={2} maxLength={500} value={pergunta}
         onChange={(e) => setPergunta(e.target.value)} placeholder={t.placeholder}
-        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-          e.preventDefault(); void submitQuestion();
-        } }} />
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          if (!loading) void submitQuestion();
+        }}
+        enterKeyHint="send" />
       <div className="chat-composer-actions">
         <span className="chat-count"><History size={14} aria-hidden="true" /> {turns.length} · {pergunta.length}/500</span>
         <div className="chat-action-group">
