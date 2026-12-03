@@ -1,0 +1,538 @@
+[
+  {
+    "id": 1,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Investir fora do Brasil morando no país é legal?",
+    "resposta_simples": "Sim. Pessoas físicas residentes no Brasil podem investir legalmente no exterior desde que utilizem instituições autorizadas, observem as regras cambiais e fiscais e mantenham a origem lícita dos recursos.",
+    "base_normativa": [
+      "Lei nº 14.286/2021",
+      "Res. BCB nº 277/2022",
+      "Lei nº 9.613/1998"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 2,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Preciso de valor mínimo para começar a investir fora do Brasil?",
+    "resposta_simples": "Não há valor mínimo exigido por lei para investir no exterior, mas cada corretora, banco ou estrutura (como contas globais, ETFs/BDRs ou sociedades offshore) define seus próprios mínimos operacionais e de custos.",
+    "base_normativa": [
+      "Lei nº 14.286/2021",
+      "Regulamento da instituição"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 3,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Como o dinheiro sai legalmente do Brasil para o exterior?",
+    "resposta_simples": "A operação de câmbio deve ser feita por meio de instituição autorizada pelo Banco Central do Brasil (conforme a Lei nº 14.286/2021 e a Resolução BCB nº 277/2022), nunca por canais informais.",
+    "base_normativa": [
+      "Lei nº 14.286/2021",
+      "Res. BCB nº 277/2022"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 4,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Qual a diferença entre remessa para disponibilidade e remessa para investimento?",
+    "resposta_simples": "Na operação cambial, o motivo declarado da remessa define o enquadramento da operação e pode impactar tarifas, regras operacionais e o IOF aplicável.",
+    "base_normativa": [
+      "Res. BCB nº 277/2022"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 5,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Qual é o IOF cobrado em remessas ao exterior?",
+    "resposta_simples": "As alíquotas de IOF-Câmbio passaram por alterações relevantes (como os Decretos nº 12.466/2025 e nº 12.499/2025), com alíquotas distintas conforme a finalidade (por exemplo, remessas para disponibilidade/cartões/moeda em espécie versus remessas para investimento direto) — por isso, consulte sempre a alíquota vigente na data da operação e a base legal correspondente.",
+    "base_normativa": [
+      "Decreto nº 12.466/2025",
+      "Decreto nº 12.499/2025"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 6,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "O que é spread cambial e como ele afeta o valor que chega lá fora?",
+    "resposta_simples": "É a diferença entre a cotação de referência da moeda e a taxa efetivamente praticada pela instituição na operação de câmbio, somada a eventuais tarifas da operação, reduzindo o montante final convertido.",
+    "base_normativa": [
+      "Res. BCB nº 277/2022",
+      "Regulamento da instituição"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 7,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "A variação do dólar entre o envio e a conversão afeta o meu investimento?",
+    "resposta_simples": "Sim. Tanto na entrada (quanto em dólar você compra com os reais disponíveis) quanto na saída ou apuração fiscal (conversão de valores em moeda estrangeira para reais).",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 8,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Posso enviar dinheiro em nome de outra pessoa ou de conta conjunta?",
+    "resposta_simples": "Transferências e contas conjuntas exigem atenção redobrada a regras de titularidade, origem dos recursos e declaração — em estruturas como a CBE, ativos em conta conjunta ou condomínio têm regras próprias de apuração e declaração por parte.",
+    "base_normativa": [
+      "Res. BCB nº 279/2022",
+      "Circular BCB nº 3.978/2020"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 9,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Posso levar dinheiro em espécie para investir fora do Brasil?",
+    "resposta_simples": "O porte de moeda em espécie tem regras específicas no Marco Legal do Câmbio (Lei nº 14.286/2021, art. 14) e limites de isenção/tributação sobre variação cambial na alienação de moeda em espécie (como o limite anual de US$ 5.000 previsto na Lei nº 14.754/2023), além de riscos de segurança e custos maiores.",
+    "base_normativa": [
+      "Lei nº 14.286/2021 (art. 14)",
+      "Lei nº 14.754/2023"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 10,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "O que acontece se eu mandar dinheiro sem declarar ou sem lastro compatível com minha renda?",
+    "resposta_simples": "A instituição pode bloquear ou recusar a operação por exigências de PLD/KYC (Lei nº 9.613/1998 e normas do BCB), e omissão fiscal expõe o contribuinte a autuações, multas e juros pela Receita Federal.",
+    "base_normativa": [
+      "Lei nº 9.613/1998",
+      "Circular BCB nº 3.978/2020"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 11,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "Por quanto tempo preciso guardar comprovantes de câmbio e investimentos no exterior?",
+    "resposta_simples": "A documentação comprobatória deve ser conservada por prazos regulatórios e fiscais relevantes — por exemplo, a Resolução BCB nº 279/2022 estabelece guarda documental de 10 anos a partir da conclusão da operação de capital brasileiro no exterior, e normas de PLD/KYC também tratam de retenção documental.",
+    "base_normativa": [
+      "Res. BCB nº 279/2022",
+      "Circular BCB nº 3.978/2020"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 12,
+    "categoria": "Legalidade, câmbio e custos da remessa",
+    "pergunta": "É verdade que o dinheiro no exterior fica \"invisível\" para a Receita Federal?",
+    "resposta_simples": "Não. Existem mecanismos de transparência fiscal internacional, troca automática de informações entre jurisdições e obrigações declaratórias no Brasil, além de informações consolidadas em declarações fiscais.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 13,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Qual a diferença entre investir diretamente no exterior e investir via BDR ou ETF na B3?",
+    "resposta_simples": "No investimento direto, você abre conta ou estrutura fora do país e opera diretamente em moeda e mercado estrangeiros; via BDRs ou ETFs listados na B3, você negocia em reais no ambiente brasileiro com lastro ou exposição a ativos internacionais.",
+    "base_normativa": [
+      "Res. CVM nº 182/2023",
+      "Lei nº 14.754/2023"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 14,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "O que é um BDR e como ele funciona para quem mora no Brasil?",
+    "resposta_simples": "Brazilian Depositary Receipt é um certificado emitido no Brasil (regulado pela CVM, como na Resolução CVM nº 182/2023) lastreado em valores mobiliários emitidos no exterior, negociado em reais na bolsa brasileira.",
+    "base_normativa": [
+      "Res. CVM nº 182/2023"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 15,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Investir em ETF no exterior é igual a comprar um ETF na B3?",
+    "resposta_simples": "Não. Embora ambos sejam fundos negociados em bolsa, diferem em jurisdição, moeda de negociação, custódia, regras tributárias e forma de acesso.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "Res. CVM nº 182/2023"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 16,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "O que é uma conta global e como ela difere de uma conta de investimentos internacional?",
+    "resposta_simples": "A conta global costuma oferecer funcionalidades de câmbio, saldo em moeda estrangeira, cartão e/ou acesso a investimentos, enquanto a conta de investimentos é voltada à custódia e negociação de ativos financeiros (ações, bonds, ETFs, fundos).",
+    "base_normativa": [
+      "Lei nº 14.286/2021",
+      "Res. BCB nº 277/2022"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 17,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "O que é uma offshore e quando vale a pena considerar uma?",
+    "resposta_simples": "É uma empresa constituída fora do Brasil (em outra jurisdição) utilizada para gestão patrimonial, planejamento sucessório ou estruturação de investimentos, envolvendo custos de abertura, manutenção, contabilidade e regras fiscais específicas.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 18,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "O que é um trust e como ele se relaciona com investimentos internacionais?",
+    "resposta_simples": "É um arranjo jurídico internacional em que um instituidor transfere ativos a um trustee (administrador fiduciário) para gestão e destinação a beneficiários conforme regras pré-definidas, sujeito a normas fiscais e declaratórias específicas no Brasil (como a Lei nº 14.754/2023 e a IN RFB nº 2.180/2024).",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 19,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Posso investir em imóveis no exterior como pessoa física?",
+    "resposta_simples": "Sim, mas envolve custos de transação, impostos locais na jurisdição do imóvel, gestão/manutenção à distância e regras de declaração de bens e eventuais ganhos ou aluguéis no Brasil.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "Res. BCB nº 279/2022"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 20,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Posso investir em renda fixa internacional (Treasuries, bonds) morando no Brasil?",
+    "resposta_simples": "Sim, por meio de plataformas/corretoras ou fundos habilitados, avaliando risco de crédito, taxa de juros, liquidez, variação cambial e tributação aplicável.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "Res. CVM nº 30/2021"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 21,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Posso investir em criptoativos ou ativos tokenizados no exterior?",
+    "resposta_simples": "É possível acessar mercados de ativos digitais e estruturas tokenizadas, mas há riscos específicos (volatilidade, custódia, tecnologia, liquidez e regulação em evolução), além de obrigações de reporte e tributação previstas em normas como a Lei nº 14.754/2023 e atualizações regulatórias do BCB.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "Regulação BCB"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 22,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "O que significa \"cota tokenizada\" e ela elimina riscos de mercado ou de câmbio?",
+    "resposta_simples": "Cota tokenizada representa uma fração de um ativo ou estrutura registrada em blockchain/ledger. A tokenização não elimina risco de mercado, risco de crédito nem variação cambial.",
+    "base_normativa": [
+      "Regulamento do produto"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 23,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Quem faz a custódia dos meus ativos no exterior?",
+    "resposta_simples": "Instituições custodiantes ou corretoras/depositárias habilitadas no país onde o ativo é mantido, conforme a arquitetura do produto ou da plataforma.",
+    "base_normativa": [
+      "Regulamento da instituição"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 24,
+    "categoria": "Caminhos e estruturas de investimento",
+    "pergunta": "Meu dinheiro no exterior tem proteção do FGC ou de seguros equivalentes lá fora?",
+    "resposta_simples": "O FGC (Fundo Garantidor de Créditos) protege depósitos e instrumentos elegíveis no Brasil, não se aplicando automaticamente a contas e ativos no exterior. No exterior, podem existir mecanismos locais (como SIPC ou FDIC nos EUA, a depender do tipo de conta/instituição e dos limites legais), que devem ser verificados caso a caso.",
+    "base_normativa": [
+      "Regras FGC / SIPC / FDIC (EUA)"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 25,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Como funciona o Imposto de Renda sobre aplicações financeiras no exterior para pessoa física residente no Brasil?",
+    "resposta_simples": "Pela Lei nº 14.754/2023 (e regulamentação da Receita Federal, como a IN RFB nº 2.180/2024), rendimentos de aplicações financeiras no exterior de residentes fiscais no Brasil são apurados e tributados na Declaração de Ajuste Anual (DAA) à alíquota de 15%, observadas as regras legais específicas.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 26,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "A variação cambial pode gerar imposto mesmo se o ativo não subir em dólar?",
+    "resposta_simples": "Sim. Na apuração em reais segundo a legislação aplicável, a variação da moeda estrangeira frente ao real pode compor o rendimento ou ganho apurado no resgate/evento tributável, exceto nas hipóteses de isenção expressamente previstas em lei (como depósitos não remunerados em conta corrente ou alienação de moeda em espécie dentro do limite legal).",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 27,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Posso compensar prejuízos de um investimento no exterior com ganhos de outro?",
+    "resposta_simples": "A Lei nº 14.754/2023 (art. 9º) prevê regras para compensação de perdas realizadas em aplicações financeiras no exterior com rendimentos do mesmo regime no período de apuração, desde que comprovadas por documentação hábil e idônea e observados os requisitos legais.",
+    "base_normativa": [
+      "Lei nº 14.754/2023 (art. 9º)",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 28,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Como funciona a tributação de dividendos e juros recebidos no exterior?",
+    "resposta_simples": "Dividendos, juros e demais proventos auferidos no exterior por residente fiscal no Brasil estão sujeitos à declaração e tributação conforme as regras da legislação brasileira (Lei nº 14.754/2023), verificando-se também eventuais retenções no país de origem.",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 29,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Existe bitributação se já paguei imposto no país onde o investimento está localizado?",
+    "resposta_simples": "A legislação brasileira (como o art. 4º da Lei nº 14.754/2023) prevê regras para dedução/compensação do imposto sobre a renda pago no país de origem dentro dos limites legais, quando houver acordo/tratado para evitar a dupla tributação ou reciprocidade de tratamento, sem exceder o imposto brasileiro correspondente ao rendimento.",
+    "base_normativa": [
+      "Lei nº 14.754/2023 (art. 4º)"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 30,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Como lucros de empresas controladas no exterior (offshores) são tributados?",
+    "resposta_simples": "A Lei nº 14.754/2023 estabeleceu regimes distintos conforme o enquadramento da controlada (por exemplo, tributação em 31 de dezembro para controladas enquadradas nas hipóteses legais — inclusive com regime de transparência ou apuração conforme a lei — versus disponibilização em hipóteses específicas).",
+    "base_normativa": [
+      "Lei nº 14.754/2023",
+      "IN RFB nº 2.180/2024"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 31,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Preciso declarar no Imposto de Renda mesmo que não tenha vendido nenhum ativo ou resgatado lucros?",
+    "resposta_simples": "Bens, saldos em contas e direitos no exterior costumam constar na declaração de bens e direitos, e a obrigatoriedade de entrega da declaração ou de apuração de rendimentos depende das regras anuais da Receita Federal e da natureza do ativo/estrutura.",
+    "base_normativa": [
+      "IN RFB nº 2.180/2024",
+      "RFB Perguntas e Respostas"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 32,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "Qual cotação do dólar devo usar para converter valores para o Imposto de Renda?",
+    "resposta_simples": "Em regra, utilizam-se as cotações oficiais de fechamento divulgadas pelo Banco Central do Brasil para a data do fato gerador ou data prevista na norma específica (por exemplo, data de recebimento/resgate ou último dia útil do período conforme o caso).",
+    "base_normativa": [
+      "IN RFB nº 2.180/2024",
+      "Banco Central (PTAX)"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 33,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "O que é a declaração CBE (Capitais Brasileiros no Exterior) do Banco Central?",
+    "resposta_simples": "É a declaração eletrônica obrigatória ao Banco Central (Resolução BCB nº 279/2022) sobre bens, direitos, saldos e ativos de qualquer natureza mantidos no exterior por residentes no Brasil quando atingidos os patamares normativos.",
+    "base_normativa": [
+      "Res. BCB nº 279/2022"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 34,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "A partir de qual valor a declaração CBE é obrigatória?",
+    "resposta_simples": "Pela Resolução BCB nº 279/2022, a declaração anual é obrigatória quando os capitais brasileiros no exterior somarem valor igual ou superior a US$ 1.000.000,00 na data-base de 31 de dezembro (e há declaração trimestral para patamares a partir de US$ 100.000.000,00 em datas-base específicas), observadas as exclusões/regras do normativo.",
+    "base_normativa": [
+      "Res. BCB nº 279/2022"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 35,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "CBE e Imposto de Renda são a mesma coisa?",
+    "resposta_simples": "Não. O CBE é uma obrigação estatística/regulatória perante o Banco Central (Resolução BCB nº 279/2022), enquanto o IRPF é uma obrigação tributária perante a Receita Federal (Lei nº 14.754/2023).",
+    "base_normativa": [
+      "Res. BCB nº 279/2022",
+      "Lei nº 14.754/2023"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 36,
+    "categoria": "Imposto de Renda, variação cambial e CBE",
+    "pergunta": "O que acontece se eu morar fora do Brasil e não fizer a Saída Definitiva do País?",
+    "resposta_simples": "Enquanto não formalizada a saída fiscal nos termos da legislação aplicável, a pessoa continua sendo tratada como residente fiscal no Brasil, sujeita às regras brasileiras de tributação sobre renda mundial e obrigações correlatas.",
+    "base_normativa": [
+      "Legislação RFB (Saída Definitiva)"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 37,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "Que documentos são exigidos para abrir conta e operar no exterior?",
+    "resposta_simples": "Em geral, exige-se CPF regular, documento de identidade válido (RG, CNH ou passaporte), comprovante de residência, informações/declarações fiscais e, frequentemente, comprovantes de renda ou origem dos recursos.",
+    "base_normativa": [
+      "Circular BCB nº 3.978/2020",
+      "Lei nº 9.613/1998"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 38,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "O que significa KYC e Source of Funds (origem dos recursos) na prática?",
+    "resposta_simples": "KYC (Know Your Customer) é a verificação de identidade e perfil do cliente; Source of Funds é a comprovação de que o dinheiro investido tem origem lícita e compatibilidade patrimonial/financeira (como IRPF, holerites, pró-labore, contratos ou balanços).",
+    "base_normativa": [
+      "Circular BCB nº 3.978/2020",
+      "Lei nº 9.613/1998"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 39,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "Por que a corretora ou banco pede comprovante de renda ou patrimônio?",
+    "resposta_simples": "Para cumprir obrigações legais de prevenção à lavagem de dinheiro e ao financiamento do terrorismo (como a Lei nº 9.613/1998 e normas do BCB) e políticas internas de compliance.",
+    "base_normativa": [
+      "Lei nº 9.613/1998",
+      "Circular BCB nº 3.978/2020"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 40,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "O que é o formulário W-8BEN e por que ele é pedido em investimentos nos EUA?",
+    "resposta_simples": "É o formulário do IRS norte-americano (Certificate of Foreign Status of Beneficial Owner for United States Tax Withholding and Reporting — Individuals) pelo qual a pessoa física não americana declara sua condição de não residente fiscal nos EUA perante a instituição pagadora/retentora.",
+    "base_normativa": [
+      "IRS Form W-8BEN"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 41,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "Preciso pagar imposto de renda nos EUA por investir na bolsa americana morando no Brasil?",
+    "resposta_simples": "Como regra geral para pessoa física não residente fiscal nos EUA, o tratamento tributário local (incluindo retenções na fonte sobre dividendos, por exemplo) difere do de um residente americano, mas você deve verificar as regras da jurisdição do ativo e cumprir suas obrigações fiscais no Brasil.",
+    "base_normativa": [
+      "IRS Form W-8BEN",
+      "Lei nº 14.754/2023"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 42,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "Quais leis de outro país podem impactar meu investimento fora do Brasil?",
+    "resposta_simples": "Além das leis brasileiras (câmbio, tributação, PLD/KYC, valores mobiliários), aplicam-se as regras da jurisdição onde o ativo, a corretora ou a estrutura está domiciliada (como normas de mercado de capitais, custódia, tributação local e sucessão).",
+    "base_normativa": [
+      "Normas da jurisdição de destino"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 43,
+    "categoria": "Documentação, KYC/AML e regras internacionais",
+    "pergunta": "Qual a diferença entre elisão/planejamento tributário lícito e evasão fiscal?",
+    "resposta_simples": "Planejamento tributário/elisão utiliza caminhos legais previstos em lei para estruturar operações; ocultar patrimônio, omitir rendimentos ou simular operações para não pagar tributos configura ilícito fiscal.",
+    "base_normativa": [
+      "Lei nº 9.613/1998",
+      "Legislação tributária"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 44,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Quais são os principais riscos de investir no exterior além da queda do ativo?",
+    "resposta_simples": "Risco cambial (oscilação da moeda estrangeira frente ao real), risco de liquidez, risco político/regulatório do país do ativo, risco de contraparte/custódia e incerteza tributária ou de custos.",
+    "base_normativa": [
+      "Res. CVM nº 30/2021 (Suitability)"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 45,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Diversificar em dólar ou em ativos globais elimina todos os riscos?",
+    "resposta_simples": "Não. A diversificação ajuda a reduzir riscos específicos (como concentração em um único emissor ou em uma única economia/moeda), mas não elimina risco de mercado, crises sistêmicas nem perda de valor.",
+    "base_normativa": [
+      "Res. CVM nº 30/2021"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 46,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Como funciona a sucessão (herança) de investimentos no exterior?",
+    "resposta_simples": "A sucessão envolve regras de inventário, transferência de titularidade, verificação documental/identitária e impostos sobre herança/transmissão tanto no Brasil quanto no país onde o ativo ou estrutura está localizado — variando conforme a jurisdição e o tipo de veículo (conta individual, joint account, offshore, trust, etc.).",
+    "base_normativa": [
+      "Legislação sucessória local e BR"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 47,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Meu filho ou menor de idade pode ter conta ou ser cotista/investidor?",
+    "resposta_simples": "Depende das regras da instituição, da jurisdição e do produto, bem como de representação/assistência legal e requisitos cadastrais; em estruturas de compliance, dúvidas específicas de elegibilidade devem ser verificadas na política/regulamento do produto ou encaminhadas a atendimento humano quando houver ambiguidade.",
+    "base_normativa": [
+      "Regulamento do produto"
+    ],
+    "requer_humano": true
+  },
+  {
+    "id": 48,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Como funcionam carência, prazo de resgate e liquidez em investimentos no exterior?",
+    "resposta_simples": "Cada produto ou estrutura tem suas próprias regras de liquidez, prazos de cotização/liquidação e eventuais janelas ou restrições de resgate — não existe um prazo único universal para todo investimento internacional.",
+    "base_normativa": [
+      "Regulamento do produto"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 49,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Por que o valor que vejo na tela ou no extrato às vezes parece diferente do que eu esperava?",
+    "resposta_simples": "Pode haver impacto da taxa de câmbio do dia, spread e IOF na entrada ou saída, taxas de administração/estrutura/corretagem, arredondamento de cotas ou oscilação cambial no período.",
+    "base_normativa": [
+      "Res. BCB nº 277/2022",
+      "Regulamento do produto"
+    ],
+    "requer_humano": false
+  },
+  {
+    "id": 50,
+    "categoria": "Riscos, sucessão, prazos e operação",
+    "pergunta": "Como saber se uma plataforma ou oferta de investimento internacional é confiável e regularizada?",
+    "resposta_simples": "Verifique se a instituição intermediária no Brasil é autorizada pelo Banco Central / CVM (quando aplicável), se o custodiante/corretora no exterior é regulado por autoridade competente, leia os termos e regulamentos oficiais e desconfie de promessas de retorno garantido ou pedidos de pagamento por canais não oficiais.",
+    "base_normativa": [
+      "Lei nº 14.286/2021",
+      "Circular BCB nº 3.978/2020",
+      "CVM"
+    ],
+    "requer_humano": false
+  }
+]

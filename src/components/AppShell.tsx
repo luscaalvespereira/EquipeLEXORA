@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileSearch,
   GitBranch,
+  HelpCircle,
   Inbox
 } from 'lucide-react';
 import Link from 'next/link';
@@ -50,6 +51,7 @@ export default function AppShell({
     { href: '/', label: t.nav.chat, icon: FileSearch },
     { href: '/gps', label: t.nav.gps, icon: GitBranch },
     { href: '/documentos', label: t.nav.documents, icon: BookOpen },
+    { href: '/faq', label: t.nav.faq, icon: HelpCircle },
     { href: '/fila', label: t.nav.queue, icon: Inbox },
     { href: '/avaliacao', label: t.nav.eval, icon: ChartNoAxesCombined }
   ];

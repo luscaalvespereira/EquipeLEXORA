@@ -39,6 +39,7 @@ export interface Dictionary {
     chat: string;
     gps: string;
     documents: string;
+    faq: string;
     queue: string;
     eval: string;
     languageLabel: string;
@@ -234,6 +235,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Assistente',
       gps: 'GPS Regulatório',
       documents: 'Documentos',
+      faq: 'FAQ (50 Perguntas)',
       queue: 'Fila simulada',
       eval: 'Avaliação',
       languageLabel: 'Idioma'
@@ -476,6 +478,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Assistant',
       gps: 'Regulatory GPS',
       documents: 'Documents',
+      faq: 'FAQ (50 Questions)',
       queue: 'Demo Queue',
       eval: 'Evaluation',
       languageLabel: 'Language'
@@ -717,6 +720,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       chat: 'Asistente',
       gps: 'GPS Regulatorio',
       documents: 'Documentos',
+      faq: 'FAQ (50 Preguntas)',
       queue: 'Cola simulada',
       eval: 'Evaluación',
       languageLabel: 'Idioma'
