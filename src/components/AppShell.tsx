@@ -15,6 +15,7 @@ import { usePathname } from 'next/navigation';
 import { LEXORA_FEATURES } from '@/lib/features';
 import { DICTIONARIES, type Locale } from '@/lib/i18n';
 import LanguageSwitcher from './LanguageSwitcher';
+import ScrollControls from './ScrollControls';
 
 const TEAM_MEMBERS = [
   {
@@ -181,6 +182,8 @@ export default function AppShell({
           );
         })}
       </nav>
+
+      <ScrollControls locale={locale} />
     </>
   );
 }

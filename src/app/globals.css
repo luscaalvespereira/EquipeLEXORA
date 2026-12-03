@@ -1157,3 +1157,59 @@ textarea, input, select { background: #fdfbf8; border-color: rgba(44, 41, 36, 0.
   .chat-composer { bottom: 67px; margin: 0 -8px; padding: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .chat-spinner { animation: none; } }
+
+
+/* === SCROLL CONTROLS & VISIBLE SCROLLBAR (REVERSIBLE) === */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #a0805a #eae6dc;
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: #eae6dc;
+}
+::-webkit-scrollbar-thumb {
+  background: #a0805a;
+  border-radius: 999px;
+  border: 2px solid #eae6dc;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2c2924;
+}
+.scroll-controls {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.scroll-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(44, 41, 36, 0.22);
+  background: #faf8f3;
+  color: #2c2924;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(44, 41, 36, 0.14);
+}
+.scroll-btn:hover {
+  background: #2c2924;
+  color: #f2efe7;
+}
+@media (max-width: 720px) {
+  .scroll-controls {
+    right: 12px;
+    bottom: 84px;
+  }
+}
