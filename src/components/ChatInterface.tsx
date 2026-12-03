@@ -47,7 +47,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -56,7 +55,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       setTurns(saved ? JSON.parse(saved) as Turn[] : []);
     } catch { setTurns([]); }
   }, [locale]);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length, loading]);
 
   function newConversation() {
     setTurns([]); setErro(null); setPergunta('');
@@ -172,7 +170,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         </div>;
       })}
       {loading && <div className="chat-processing" role="status"><span className="chat-spinner" />{labels.processing}</div>}
-      <div ref={endRef} />
     </div>
 
     {erro && <div className="error-box" role="alert">{erro}</div>}
