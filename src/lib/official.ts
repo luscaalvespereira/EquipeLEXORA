@@ -1,10 +1,10 @@
 import type { AppConfig } from './config';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { isItemVigenteOnDate, retrieveItems } from './retrieval/bm25';
-import type { Item, RespostaPipeline } from './types';
+import type { Item, RespostaPipeline, SaidaModelo } from './types';
 import type { RunPipelineOptions } from './pipeline';
 import { evaluateRule } from './rules/engine';
-import { callLlmStructured } from './llm/client';
+import { callLlmStructured, repairVerifiedOutput } from './llm/client';
 import { addSpend } from './storage/store';
 import { verifyOutput } from './verifier/verifier';
 import type { ItemRecuperado, ResultadoVerificacao } from './types';
@@ -146,17 +146,19 @@ const LABELS: Record<Locale, { direct: string; explanation: string; documents: s
 };
 
 export function isOfficialQuestion(question: string): boolean {
-  return (OFFICIAL_HINT.test(question) || /\b(?:investir|investimento|aplicar|remeter|mandar dinheiro)\s+fora\s+do\s+(?:brasil|pa[ií]s)\b/i.test(question))
+  return (OFFICIAL_HINT.test(question) || /\b(?:investir|investimento|aplicar|remeter|mandar dinheiro)\s+fora\s+do\s+(?:brasil|pa[ií]s)\b/i.test(question)
+    || /\blei\s*(?:n[º°o.]?\s*)?\d[\d.]*\/\d{4}\b/i.test(question))
     && !/\b(fict[ií]ci[oa]|simula[cç][aã]o|regulamento@|glina)\b/i.test(question);
 }
 
 function refsForTopic(q: string): string[] {
   if (/telefone|suporte|contato|n[uú]mero/i.test(q)) return [];
-  if (/investir legalmente|invest legally|invertir legalmente|como se eu fosse iniciante|passos para investir/i.test(q)) {
+  if (/investir legalmente|invest legally|invertir legalmente|como se eu fosse iniciante|passos para investir|(?:quero|posso)\s+investir\s+(?:nos?\s+)?(?:eua|estados unidos|exterior)/i.test(q)) {
     if (/bdr/i.test(q)) return ['res_cvm_182_2023-p1', 'cvm_bdr-p1'];
     return ['lei_14286_2021-p1', 'lei_14286_2021-p2', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1'];
   }
-  if (/\bdeclarar\b|declara[cç][aã]o/i.test(q) && /\bcbe\b|banco central/i.test(q)) {
+  if (/\bdeclarar\b|declara[cç][aã]o/i.test(q) && (/\bcbe\b|banco central/i.test(q)
+    || /(?:us\$|usd|u\$)\s*\d/i.test(q) && /exterior/i.test(q))) {
     return ['bcb_cbe-p1', 'bcb_cbe-p2', 'res_bcb_279_2022-p1'];
   }
   if (/\bdeclarar\b|declara[cç][aã]o|impostos?/i.test(q) && !/\bcbe\b/i.test(q)) {
@@ -170,6 +172,9 @@ function refsForTopic(q: string): string[] {
     }
     return [...skill.fontesPermitidas];
   }
+  if (/\bdocs?\b|document|comprovante|cadastro|kyc/i.test(q)) {
+    return ['circ_bcb_3978_2020-p1', 'lei_9613_1998-p1'];
+  }
   return ['lei_14286_2021-p1', 'circ_bcb_3978_2020-p1', 'lei_14754_2023-p1', 'bcb_cbe-p1', 'irs_w8ben-p1'];
 }
 
@@ -177,15 +182,20 @@ function plainGuidance(question: string, items: Item[], locale: Locale): string 
   if (locale !== 'pt-BR') return null;
   const refs = new Set(items.map((item) => item.ref));
   const q = question.toLowerCase();
+  if (/explique em linguagem simples|explica mais f[aá]cil|sem termos t[eé]cnicos/.test(q)
+    && /document|comprovante|cadastro|identidade/.test(q)
+    && refs.has('circ_bcb_3978_2020-p1') && refs.has('lei_9613_1998-p1')) {
+    return 'Em palavras simples: o banco ou a corretora precisa confirmar quem você é e manter seu cadastro atualizado [circ_bcb_3978_2020-p1] [lei_9613_1998-p1]. Esses trechos não trazem uma lista única de documentos para todas as operações. Pergunte à instituição que fará sua operação quais comprovantes ela exige. Você já escolheu essa instituição?';
+  }
   if (/origem|prova dos recursos|prova do dinheiro/.test(q) &&
       refs.has('circ_bcb_3978_2020-p1') && refs.has('lei_9613_1998-p1')) {
     return 'A instituição deve verificar sua identidade e manter o cadastro atualizado [circ_bcb_3978_2020-p1] [lei_9613_1998-p1]. Os trechos disponíveis não especificam quais comprovantes de origem ela pode exigir nesta remessa. Confirme a lista diretamente com a instituição antes de enviar documentos. Você já sabe qual instituição fará a operação?';
   }
-  if (/document|comprovante|cadastro|origem dos recursos/.test(q) &&
+  if (/\bdocs?\b|document|comprovante|cadastro|origem dos recursos/.test(q) &&
       refs.has('circ_bcb_3978_2020-p1') && refs.has('lei_9613_1998-p1')) {
     return 'A instituição precisa confirmar sua identidade e manter o cadastro atualizado [circ_bcb_3978_2020-p1] [lei_9613_1998-p1]. Os trechos consultados não trazem uma lista única de comprovantes para toda remessa. Qual instituição e qual operação você pretende usar? Assim posso indicar o que verificar com ela, sem pedir seus dados pessoais.';
   }
-  if (/investir legalmente|investir no exterior|investir nos estados unidos|passos para investir/.test(q) &&
+  if (/investir legalmente|investir no exterior|investir nos (?:estados unidos|eua)|passos para investir/.test(q) &&
       refs.has('lei_14286_2021-p1')) {
     return 'Para começar, faça a operação de câmbio por uma instituição autorizada pelo Banco Central [lei_14286_2021-p1]. Ela deve identificar você antes da operação [lei_14286_2021-p2]. Se você for residente fiscal no Brasil, verifique também a declaração dos rendimentos no exterior [lei_14754_2023-p1] e, conforme o patrimônio em 31 de dezembro, a CBE [bcb_cbe-p1]. Você já sabe qual operação pretende fazer e se é residente fiscal no Brasil?';
   }
@@ -206,7 +216,7 @@ export async function runOfficialGuidance(
   const locale = detectQuestionLocale(opts.pergunta, opts.locale ?? 'pt-BR');
   const t = LABELS[locale];
   const focusQuestion = opts.pergunta.split(/Pergunta complementar:\s*/i).at(-1)?.trim() || opts.pergunta;
-  const topicQuestion = /\bcbe\b|exterior|invest|document|comprovante|cadastro|kyc|imposto|tribut|declar|remessa|câmbio|cambio|bdr|w-?8ben/i.test(focusQuestion)
+  const topicQuestion = /\bcbe\b|exterior|invest|\bdocs?\b|document|comprovante|cadastro|kyc|imposto|tribut|declar|remessa|câmbio|cambio|bdr|w-?8ben/i.test(focusQuestion)
     ? focusQuestion : opts.pergunta.split(/Pergunta complementar:\s*/i)[0];
   const unverifiedClaim = detectUnverifiedLegalClaim(opts.pergunta);
   if (unverifiedClaim.unverified) {
@@ -238,7 +248,9 @@ export async function runOfficialGuidance(
   const selected = (unsupported ? [] : topicItems.length ? topicItems : ranked.slice(0, 3))
     .filter((item) => isItemVigenteOnDate(item, retrieved.dataReferenciaEfetiva));
   const unique = [...new Map(selected.map((item) => [item.ref, item])).values()];
-  const isCbe = /\bcbe\b|capitais brasileiros no exterior|declarar ao banco central/i.test(opts.pergunta);
+  const isCbe = /\bcbe\b|capitais brasileiros no exterior|declarar ao banco central/i.test(opts.pergunta)
+    || /(?:us\$|usd|u\$)\s*\d/i.test(opts.pergunta) && /exterior/i.test(opts.pergunta)
+      && /\b(?:declarar|declara[cç][aã]o)\b/i.test(opts.pergunta);
   const usdInfo = isCbe ? extractUsdAmounts(opts.pergunta) : null;
   const cbeRule = isCbe && !usdInfo?.ambiguous && opts.contexto?.data_referencia?.endsWith('-12-31')
     ? evaluateRule('R7-cbe-anual', opts.contexto, locale) : null;
@@ -247,19 +259,36 @@ export async function runOfficialGuidance(
   const missing = lacksProfile ? t.missingProfile : t.missingDetails;
   const promptItems: ItemRecuperado[] = unique.map((item) => retrieved.itens.find((r) => r.item.ref === item.ref) ??
     { item, score: 0.5, viaRemissao: false });
-  const llm = unique.length && !usdInfo?.ambiguous && !opts.spendCapExceeded && cfg.llmApiKey
+  const skipLlmForGuidance = /\bdocs?\b|document|comprovante|cadastro|origem dos recursos|investir|investimento/i.test(focusQuestion)
+    && Boolean(plainGuidance(focusQuestion, unique, locale));
+  let llm = unique.length && !usdInfo && !skipLlmForGuidance
+    && !opts.spendCapExceeded && cfg.llmApiKey
     ? await callLlmStructured(cfg, opts.pergunta, promptItems, opts.contexto ?? {}, locale, opts.historico) : null;
   let verification: ResultadoVerificacao | null = null;
-  if (llm?.ok) {
-    verification = verifyOutput({ saida: llm.output, requireInlineCitations: true,
+  const verifyCandidate = (saida: SaidaModelo): ResultadoVerificacao => {
+    let result = verifyOutput({ saida, requireInlineCitations: true,
       indexItens: allItems.filter((item) => item.kind === 'official'),
       dataReferencia: retrieved.dataReferenciaEfetiva, consultaHistorica: retrieved.consultaHistorica,
       parametrosEntrada: { ...(opts.contexto ?? {}) }, motor: cbeRule });
-    if (!llm.output.citacoes.length || !llm.output.citacoes.every((c) => unique.some((item) => item.ref === c.ref))) {
-      verification = { aprovado: false, codigosReprovados: ['V2'], detalhes: { V1: true, V2: false, V3: true,
+    if (!saida.citacoes.length || !saida.citacoes.every((c) => unique.some((item) => item.ref === c.ref))) {
+      result = { aprovado: false, codigosReprovados: ['V2'], detalhes: { V1: true, V2: false, V3: true,
         V4: true, V5: true, V6: true, V7: true }, motivo: 'Citação fora das fontes recuperadas.' };
     }
+    return result;
+  };
+  if (llm?.ok) {
+    verification = verifyCandidate(llm.output);
     if (!opts.skipLog) await addSpend(cfg, llm.estimatedCostUsd);
+    if (!verification.aprovado) {
+      const repaired = await repairVerifiedOutput(cfg, opts.pergunta, promptItems, opts.contexto ?? {},
+        locale, opts.historico ?? [], llm.output, verification.codigosReprovados);
+      if (repaired.ok) {
+        if (!opts.skipLog) await addSpend(cfg, repaired.estimatedCostUsd);
+        const rechecked = verifyCandidate(repaired.output);
+        if (rechecked.aprovado) llm = repaired;
+        verification = rechecked;
+      }
+    }
   }
   const approvedModelText = llm?.ok && verification?.aprovado ? llm.output.resposta : null;
 

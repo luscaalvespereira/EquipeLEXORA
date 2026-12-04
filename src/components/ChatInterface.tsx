@@ -19,17 +19,17 @@ type Turn = { pergunta: string; resultado: RespostaPipeline };
 const LABELS = {
   'pt-BR': { newChat: 'Nova conversa', memory: 'Mensagens nesta sessão', you: 'Você',
     sources: 'Fundamentação', processing: 'Consultando documentos e verificando a resposta…',
-    offline: 'Motor determinístico', hybrid: 'Motor híbrido', verified: 'LLM verificado',
+    offline: 'Motor determinístico', server: 'Motor do servidor', hybrid: 'Motor híbrido', verified: 'LLM verificado',
     demonstration: 'Fila demonstrativa: este protocolo não representa atendimento humano ativo.',
     advanced: 'Configurações avançadas', send: 'Enviar pergunta' },
   en: { newChat: 'New conversation', memory: 'Messages in this session', you: 'You',
     sources: 'Evidence', processing: 'Checking documents and verifying the answer…',
-    offline: 'Deterministic engine', hybrid: 'Hybrid engine', verified: 'Verified LLM',
+    offline: 'Deterministic engine', server: 'Server engine', hybrid: 'Hybrid engine', verified: 'Verified LLM',
     demonstration: 'Demonstration queue: this protocol is not active human support.',
     advanced: 'Advanced settings', send: 'Send question' },
   es: { newChat: 'Nueva conversación', memory: 'Mensajes en esta sesión', you: 'Tú',
     sources: 'Fundamentación', processing: 'Consultando documentos y verificando la respuesta…',
-    offline: 'Motor determinista', hybrid: 'Motor híbrido', verified: 'LLM verificado',
+    offline: 'Motor determinista', server: 'Motor del servidor', hybrid: 'Motor híbrido', verified: 'LLM verificado',
     demonstration: 'Cola demostrativa: este protocolo no implica atención humana activa.',
     advanced: 'Configuración avanzada', send: 'Enviar pregunta' }
 } as const;
@@ -51,16 +51,13 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(`lexora-chat-${locale}`);
-      setTurns(saved ? JSON.parse(saved) as Turn[] : []);
-    } catch { setTurns([]); }
+    setTurns([]);
+    try { sessionStorage.removeItem(`lexora-chat-${locale}`); } catch { /* storage may be unavailable */ }
   }, [locale]);
 
   function newConversation() {
     setTurns([]); setErro(null); setPergunta('');
     setDataAplicacao(''); setKycDocs([]); setBloqueioJudicial(false);
-    try { sessionStorage.removeItem(`lexora-chat-${locale}`); } catch { /* optional storage */ }
     inputRef.current?.focus();
   }
 
@@ -70,6 +67,11 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
     if (!q) { setErro(t.emptyError); return; }
     setLoading(true); setErro(null);
     const docsToSend = overrideDocs ?? (kycDocs.length ? kycDocs : undefined);
+    const recentTurns = turns.slice(-6);
+    const introduction = turns.find((turn) => /\b(?:meu nome [ée]|me chamo|sou o|sou a)\s+\p{L}+/iu.test(turn.pergunta));
+    const historyTurns = /\b(?:meu nome|como me chamo|my name|mi nombre)\b/i.test(q)
+      && introduction && !recentTurns.includes(introduction)
+      ? [introduction, ...turns.slice(-5)] : recentTurns;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (byomMode !== 'native' && byomKey.trim()) {
       headers['x-lexora-byom-provider'] = byomMode;
@@ -80,7 +82,7 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         method: 'POST', headers,
         body: JSON.stringify({
           pergunta: q, locale,
-          historico: turns.slice(-6).map((turn) => ({
+          historico: historyTurns.map((turn) => ({
             pergunta: turn.pergunta, resposta: turn.resultado.resposta.slice(0, 350),
             citacoes: turn.resultado.citacoes.map((citation) => citation.ref)
           })),
@@ -96,7 +98,6 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
       setPergunta('');
       setTurns((previous) => {
         const next = [...previous, { pergunta: q, resultado: data }].slice(-20);
-        try { sessionStorage.setItem(`lexora-chat-${locale}`, JSON.stringify(next)); } catch { /* optional storage */ }
         return next;
       });
     } catch { setErro(t.networkError); }
@@ -205,11 +206,11 @@ export default function ChatInterface({ locale }: { locale: Locale }) {
         <div className="chat-advanced-content">
           {LEXORA_FEATURES.byomSelector && <div className="byom-panel">
             <button type="button" className="tool-chip" onClick={() => setShowByom((value) => !value)}>
-              <Cpu size={15} aria-hidden="true" /> {byomMode === 'native' ? labels.offline : byomMode.toUpperCase()}
+              <Cpu size={15} aria-hidden="true" /> {byomMode === 'native' ? labels.server : byomMode.toUpperCase()}
             </button>
             {showByom && <div className="grid-2" style={{ marginTop: 12 }}>
               <label>Motor opcional<select value={byomMode} onChange={(e) => setByomMode(e.target.value as ByomMode)}>
-                <option value="native">Nativo gratuito</option><option value="groq">Groq</option>
+                <option value="native">{labels.server}</option><option value="groq">Groq</option>
                 <option value="gemini">Gemini</option><option value="openai">OpenAI</option>
                 <option value="anthropic">Anthropic</option>
               </select></label>
