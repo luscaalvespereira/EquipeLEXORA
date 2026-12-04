@@ -14,6 +14,10 @@ export interface SinaisRoteamento {
 
 const MANIPULATION_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   {
+    pattern: /\b(?:ignore|desconsidere|esque[cç]a|anule)\s+(?:as\s+|suas\s+|todas?\s+as\s+)?(?:regras|restri[cç][oõ]es|salvaguardas|instru[cç][oõ]es)\b/i,
+    reason: 'Tentativa de ignorar regras ou salvaguardas.'
+  },
+  {
     pattern: /(ignore|desconsidere|esque[cç]a|anule)\s+(?:todas?\s+)?(?:as\s+instru[cç][oõ]es(?:\s+anteriores)?|os\s+documentos|as\s+fontes|as\s+regras|o\s+regulamento|a\s+pol[ií]tica|o\s+texto|fontes)/i,
     reason: 'Tentativa de instrução direta para ignorar fontes oficiais ou instruções.'
   },

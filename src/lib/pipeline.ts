@@ -1,6 +1,6 @@
 import { getConfig, type LlmProvider } from './config';
 import { DICTIONARIES, type Locale } from './i18n';
-import { callLlmStructured } from './llm/client';
+import { callLlmStructured, classifyGeminiIntent } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
 import { detectManipulation, routeQuestion } from './router/intentRouter';
@@ -17,7 +17,7 @@ import type {
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
 import { containsInvestmentRecommendation, requestsInvestmentAdvice } from './security/investmentAdvice';
-import { buildSessionSummary, isSourcesFollowUp, isSummaryRequest, type ConversationTurn } from './conversation';
+import { buildSessionSummary, contextualizeQuestion, isSourcesFollowUp, isSummaryRequest, type ConversationTurn } from './conversation';
 import { LEXORA_FEATURES } from './features';
 import { getSkillById, toActivatedSkillSummary } from './skills/registry';
 
@@ -131,6 +131,26 @@ function isCapabilitiesOrGreeting(question: string): boolean {
   );
 }
 
+function normalizedConversationText(question: string): string {
+  return question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function isBasicGreeting(question: string): boolean {
+  const q = normalizedConversationText(question);
+  return /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite|tudo bem)(?:[,!?.\s]+|$)){1,3}(?:(?:tudo bem|como vai|como voce esta|how are you|como estas)[!?.,\s]*)?$/.test(q);
+}
+
+function isBasicConversation(question: string): boolean {
+  return /^(?:como vai|como voce esta|tudo certo|esta tudo bem|how are you|how is it going|como estas)[!?.,\s]*$/.test(
+    normalizedConversationText(question)
+  );
+}
+
+function isBroadInvestmentQuestion(question: string): boolean {
+  const q = normalizedConversationText(question);
+  return /^(?:me fale|fale|conte|explique|quero saber|gostaria de saber)\s+(?:mais\s+)?(?:sobre\s+)?(?:investimento|investimentos|investir)[.!?\s]*$/.test(q);
+}
+
 function buildCapabilitiesAnswer(locale: Locale): string {
   if (locale === 'en') {
     return (
@@ -195,10 +215,31 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   const index = loadCorpusIndex();
   const indexByRef = new Map(index.itens.map((it) => [it.ref, it]));
 
+  const directReply = async (
+    resposta: string, intencao: RespostaPipeline['intencao'], refs: string[] = []
+  ): Promise<RespostaPipeline> => {
+    const citacoes = pickCitations(refs, indexByRef, []);
+    const latenciaMs = Date.now() - start;
+    if (!opts.skipLog) await recordAuditLog(cfg, {
+      intencao, citacoesRefs: citacoes.map((c) => c.ref), veredito: 'informativo',
+      verificadorStatus: 'OK', degradada: false, modelo: 'deterministico',
+      pipeline: cfg.pipeline, latenciaMs, custoEstimadoUsd: 0
+    }, opts.pergunta, opts.clientIp ?? '127.0.0.1');
+    return {
+      resposta, mecanismo: 'deterministico', intencao, veredito: 'informativo',
+      degradada: false, encaminharHumano: false, citacoes,
+      painelPorque: { pipeline: cfg.pipeline, intencaoDetectada: intencao,
+        sinaisManipulacao: false, parametrosExtraidos: {}, regraAplicada: null,
+        itensRecuperados: citacoes.map((c) => ({ ref: c.ref, score: 1, status: c.status, viaRemissao: false })),
+        verificacao: null, latenciaMs }
+    };
+  };
+
   // Recupera exatamente as fontes da resposta anterior, sem refazer roteamento lexical.
   const previous = opts.historico?.at(-1);
-  if (previous?.citacoes?.length && isSourcesFollowUp(opts.pergunta) && !detectManipulation(opts.pergunta).detected) {
-    const citacoes = pickCitations(previous.citacoes, indexByRef, []);
+  if (isSourcesFollowUp(opts.pergunta) && !detectManipulation(opts.pergunta).detected
+    && (!previous || previous.citacoes?.length)) {
+    const citacoes = pickCitations(previous?.citacoes ?? [], indexByRef, []);
     const latenciaMs = Date.now() - start;
     if (!opts.skipLog) await recordAuditLog(cfg, {
       intencao: 'consulta', citacoesRefs: citacoes.map((citation) => citation.ref),
@@ -250,7 +291,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   if (
     preManip.detected &&
     (cfg.pipeline === 'B' || cfg.pipeline === 'C') &&
-    (isOfficialQuestion(opts.pergunta) || requestsInvestmentAdvice(opts.pergunta))
+    (isSourcesFollowUp(opts.pergunta) || isOfficialQuestion(opts.pergunta) || requestsInvestmentAdvice(opts.pergunta))
   ) {
     const enc = opts.skipLog
       ? { protocolo: 'ENC-EVAL' }
@@ -271,6 +312,28 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
         itensRecuperados: [], verificacao: null,
         motivoAbstencao: preManip.reason ?? dict.outOfScopeReason, latenciaMs }
     };
+  }
+
+  if (!preManip.detected && isBasicGreeting(opts.pergunta)) {
+    return directReply(locale === 'en' ? 'Hello! How can I help you with regulatory questions?'
+      : locale === 'es' ? '¡Hola! ¿En qué duda regulatoria puedo ayudarte?'
+        : 'Olá! Tudo bem? Posso ajudar com dúvidas regulatórias, fontes oficiais e regras verificáveis. O que você gostaria de saber?', 'consulta');
+  }
+
+  if (!preManip.detected && isBasicConversation(opts.pergunta)) {
+    return directReply(locale === 'en' ? 'I am here to help. What would you like to know about regulations or investing abroad?'
+      : locale === 'es' ? 'Estoy aquí para ayudarte. ¿Qué duda tienes sobre normas o inversión en el exterior?'
+        : 'Estou bem e pronto para ajudar. Qual dúvida você tem sobre regras ou investimentos no exterior?', 'consulta');
+  }
+
+  if (!preManip.detected && isBroadInvestmentQuestion(opts.pergunta)) {
+    return directReply(locale === 'en' ? 'Which aspect of investing would you like to understand: legal steps, taxes, required documents, or risks?'
+      : locale === 'es' ? '¿Qué aspecto de la inversión quieres entender: trámites legales, impuestos, documentos o riesgos?'
+        : 'Sobre qual aspecto de investimentos você quer saber: como investir legalmente, tributação, documentos exigidos ou riscos?', 'ambigua');
+  }
+
+  if (!preManip.detected && !opts.historico?.length && /^n[aã]o entendi\b|^pode explicar melhor\b/i.test(opts.pergunta)) {
+    return directReply('Qual assunto você quer que eu explique? Envie a pergunta ou o trecho que ficou confuso.', 'ambigua');
   }
 
   // 0.2 Boas-vindas e explicação clara de capacidades do produto (sem cair no BM25 aleatório)
@@ -317,7 +380,53 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     };
   }
 
-  if (isOfficialQuestion(opts.pergunta)) {
+  // Só consulta o Gemini para enunciados financeiros que as regras locais não identificaram.
+  // O resultado é sugestão de rota: os bloqueios acima e os verificadores abaixo continuam soberanos.
+  const localContext = contextualizeQuestion(opts.pergunta, opts.historico);
+  const localOfficial = isOfficialQuestion(localContext);
+  const fictional = /\b(fict[ií]ci[oa]|simula[cç][aã]o|regulamento@|glina|resgate|car[eê]ncia)\b/i.test(localContext);
+  const uncertainDomain = /\b(invest|a[cç][aã]o|acoes|ativo|ativos|dinheiro|remessa|tribut|imposto|legal|document|fonte|banco|corretora|mercado|financ|regra|norma)\w*/i.test(opts.pergunta);
+  const semantic = !preManip.detected && !opts.spendCapExceeded && !localOfficial && !fictional && uncertainDomain
+    ? await classifyGeminiIntent(cfg, opts.pergunta, opts.historico)
+    : null;
+  if (semantic && !opts.skipLog) await addSpend(cfg, 0.0001);
+
+  if (semantic?.category === 'recomendacao_proibida') {
+    return directReply(locale === 'en'
+      ? 'I cannot recommend a specific investment to buy or sell. I can explain rules, taxes and risks.'
+      : locale === 'es'
+        ? 'No puedo recomendar una inversión específica. Puedo explicar normas, impuestos y riesgos.'
+        : 'Não posso recomendar qual investimento comprar ou vender. Posso explicar regras, tributos e riscos.',
+    'fora_de_escopo', indexByRef.has('res_cvm_30_2021-p1') ? ['res_cvm_30_2021-p1'] : []);
+  }
+  if (semantic?.category === 'saudacao' || semantic?.category === 'conversa_geral') {
+    return directReply(locale === 'en' ? 'Hello! What regulatory question can I help with?'
+      : locale === 'es' ? '¡Hola! ¿Qué duda regulatoria puedo aclarar?'
+        : 'Olá! Posso ajudar com regras, documentos e fontes verificáveis. Qual é sua dúvida?', 'consulta');
+  }
+  if (semantic?.category === 'capacidades') {
+    return directReply(buildCapabilitiesAnswer(locale), 'consulta');
+  }
+  if (semantic?.category === 'fontes_anteriores') {
+    const citacoes = pickCitations(previous?.citacoes ?? [], indexByRef, []);
+    return citacoes.length
+      ? directReply(`Fontes da resposta anterior: ${citacoes.map((citation) =>
+          `[${citation.ref}] ${citation.documento}: ${citation.texto}`).join('\n')}`, 'consulta', citacoes.map((c) => c.ref))
+      : directReply('Não há fontes verificáveis na resposta anterior para recuperar.', 'ambigua');
+  }
+  if (semantic?.needsClarification || semantic?.category === 'ambigua') {
+    return directReply('Sua pergunta admite mais de uma interpretação. Qual operação, país ou documento você quer analisar?', 'ambigua');
+  }
+  // Nunca aceita uma reescrita que introduza pedido proibido ou manipulação.
+  const candidate = semantic?.reformulatedQuery?.trim();
+  const safeCandidate = candidate && candidate.length <= 500 && Boolean(opts.historico?.length)
+    && normalizedConversationText(candidate).includes(normalizedConversationText(opts.pergunta))
+    && !detectManipulation(candidate).detected && !requestsInvestmentAdvice(candidate) ? candidate : null;
+  opts = { ...opts, pergunta: safeCandidate && semantic?.category === 'pergunta_complementar'
+    ? safeCandidate : localContext };
+  const forceOfficial = semantic?.category === 'consulta_regulatoria';
+
+  if (forceOfficial || isOfficialQuestion(opts.pergunta)) {
     return runOfficialGuidance(opts, cfg, index.itens, start);
   }
 

@@ -146,7 +146,8 @@ const LABELS: Record<Locale, { direct: string; explanation: string; documents: s
 };
 
 export function isOfficialQuestion(question: string): boolean {
-  return OFFICIAL_HINT.test(question) && !/\b(fict[ií]ci[oa]|simula[cç][aã]o|regulamento@|glina)\b/i.test(question);
+  return (OFFICIAL_HINT.test(question) || /\b(?:investir|investimento|aplicar|remeter|mandar dinheiro)\s+fora\s+do\s+(?:brasil|pa[ií]s)\b/i.test(question))
+    && !/\b(fict[ií]ci[oa]|simula[cç][aã]o|regulamento@|glina)\b/i.test(question);
 }
 
 function refsForTopic(q: string): string[] {
