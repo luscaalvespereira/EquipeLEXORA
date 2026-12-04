@@ -1,83 +1,66 @@
-# Transcrição Completa do Pitch (≤ 3 min · 2 min 45 s) — Lexora Compliance
+# Roteiro e Transcrição do Pitch (Fala Direta e Pausada · ~2 min 40 s) — Lexora Compliance
 
 **Evento:** HackLab Glina 2026 · **Desafio 07 (*Compliance que fala português*)**  
 **Apresentador:** **Lucas Alves Pereira**  
-**Equipe:** **Equipe Lexora** — formada por **Lucas Alves Pereira** e **Allyson Aires Pimentel da Silva**  
-**Duração:** **2 min 45 s (`0:00 – 2:45`)** *(margem de 15 s dentro do limite de 3 minutos)*  
-**Formato visual sugerido:** Gravação contínua da interface (`https://equipe-lexora.vercel.app/`) com título do bloco no canto superior direito, legendas em português e cartela final limpa.  
-**Objeto estruturado:** [`docs/pitch-deck.json`](./pitch-deck.json)
+**Equipe:** **Equipe Lexora** — **Lucas Alves Pereira** e **Allyson Aires Pimentel da Silva**  
+**Duração:** **~2 min 40 s** *(folga de 20 s dentro do teto de 3 minutos, permitindo falar com calma)*  
+**Regra de leitura:** Frases curtas, diretas, sem trava-línguas e com `[pausa]` marcada para respirar.
 
 ---
 
-## 1. `0:00 – 0:15` | Gancho e Critério Central
+## 1. `0:00 – 0:15` | Abertura Direta
 - **Título na tela:** `Uma resposta clara precisa da regra certa`
-- **Tela:** Home do `Lexora Compliance` (`https://equipe-lexora.vercel.app/`).
-- **Fala (Lucas Alves Pereira):**
-  > "Imagine perguntar se já pode pedir um resgate ou se precisa declarar seus investimentos no exterior, e receber uma resposta bonita — mas baseada em uma norma revogada ou em um número inventado. Em compliance, uma resposta clara só tem valor quando vem da regra certa e pode ser conferida."
+- **Fala:**
+  > "Imagine perguntar se já pode sacar um investimento. A IA te dá uma resposta bonita, mas usando uma regra antiga que já mudou. [pausa] Em compliance, responder claro só serve se a regra estiver certa e puder ser conferida."
 
 ---
 
-## 2. `0:15 – 0:31` | Apresentação do Apresentador, da Equipe e Tagline
+## 2. `0:15 – 0:30` | Quem Somos
 - **Título na tela:** `Lucas Alves Pereira • Equipe Lexora`
-- **Tela:** Destaque da interface principal com o nome do projeto.
-- **Fala (Lucas Alves Pereira):**
-  > "Olá, jurados. Eu sou **Lucas Alves Pereira**, e apresento a solução da **Equipe Lexora**, formada por mim, **Lucas Alves Pereira**, e por **Allyson Aires Pimentel da Silva**, para o **Desafio 07: Compliance que fala português**. Este é o **Lexora Compliance**: *compliance que conversa, respostas que você pode verificar*."
+- **Fala:**
+  > "Olá, jurados. Eu sou **Lucas Alves Pereira**. [pausa] Apresento o projeto da **Equipe Lexora**, formada por mim, **Lucas Alves Pereira**, e por **Allyson Aires Pimentel da Silva**, para o **Desafio 07**. [pausa] Esse é o **Lexora Compliance**: conversa simples, com resposta que você pode conferir."
 
 ---
 
-## 3. `0:31 – 0:46` | Contexto do Problema e Por Que Isso Importa
-- **Título na tela:** `Fontes • normas, versões e barreiras`
-- **Tela:** Transição rápida mostrando a barra de navegação (`/`, `/gps`, `/documentos`, `/faq`, `/fila`, `/avaliacao`).
-- **Fala (Lucas Alves Pereira):**
-  > "Normas de câmbio, tributação e regulamentos internos costumam misturar linguagem técnica densa com versões antigas e atualizadas. Para quem investe, isso gera insegurança; para equipes de compliance, gera dúvidas repetitivas. E usar IA sem controle documental cria o risco maior: respostas plausíveis, mas sem lastro."
+## 3. `0:30 – 0:45` | O Problema
+- **Título na tela:** `O Problema`
+- **Fala:**
+  > "Normas financeiras têm texto difícil e mudam com o tempo. [pausa] Quem investe fica perdido. Quem trabalha com compliance responde sempre as mesmas dúvidas. [pausa] E usar IA comum é perigoso, porque ela inventa regra quando não sabe."
 
 ---
 
-## 4. `0:46 – 1:49` | Demonstração na Interface (Fluxo, Verificação, Cálculos e Limites)
-- **4.1 (`0:46 – 1:03`) | Resposta em Português Simples**
-  - **Título na tela:** `Resposta em português simples`
-  - **Tela:** Enviar `"Posso solicitar resgate com 20 dias?"` no chat (`/`).
-  - **Fala (Lucas Alves Pereira):**
-    > "Na prática, o usuário faz a pergunta em linguagem natural. A nossa arquitetura combina recuperação lexical BM25, seis *Compliance Skills* modulares, motor determinístico próprio e o modelo `gpt-4.1-mini` apenas para estruturar a intenção e redigir em até três frases simples."
-- **4.2 (`1:03 – 1:26`) | Verificação, Rastreabilidade e Cálculos**
-  - **Título na tela:** `Verificação • motor R1–R7 e auditoria V1–V7`
-  - **Tela:** Mostrar o chip vermelho **Não atende**, a citação `regulamento@2.0#7.2`, o painel *"Por que respondi isso?"* e passar rápido em `/gps`.
-  - **Fala (Lucas Alves Pereira):**
-    > "Quem decide o veredito é código determinístico sem `eval()`: ele compara 20 contra o mínimo de 30 dias da versão vigente 2.0, anexa o trecho literal e passa pelo verificador `V1–V7`, que confere vigência e números. No GPS regulatório em `/gps`, também somamos valores em dólar automaticamente contra o piso de 1 milhão da CBE anual."
-- **4.3 (`1:26 – 1:49`) | Versão Revogada, *Prompt Injection* e Abstenção Segura**
-  - **Título na tela:** `Limites • versão vigente, bloqueios e /fila`
-  - **Tela:** Mostrar consulta sobre a versão antiga (`v1.0` 60 dias vs `v2.0` 30 dias), bloqueio de recomendação/injeção e abertura de `/fila` (`ENC-XXXXXX`).
-  - **Fala (Lucas Alves Pereira):**
-    > "Se alguém cita a regra revogada de 60 dias, o sistema prioriza a versão vigente. Se tenta pedir recomendação de ação ou aplicar *prompt injection*, a guarda bloqueia. E quando falta base documental, o sistema não chuta: ele se abstém e gera um protocolo na fila simulada `/fila`."
+## 4. `0:45 – 1:45` | Demonstração ao Vivo (`https://equipe-lexora.vercel.app/`)
+- **4.1 (`0:45 – 1:05`) | Pergunta Real e Resposta Simples** *(Título: `Resposta em português simples`)*
+  > "Veja o sistema funcionando sem precisar de login. [pausa] Eu pergunto: *'Posso solicitar resgate com 20 dias?'* [pausa] O GPT-4.1 mini ajuda a entender a pergunta e escrever em até três frases simples."
+- **4.2 (`1:05 – 1:25`) | Motor de Regras e Prova da Fonte** *(Título: `Regras e fontes conferidas`)*
+  > "Mas quem faz a conta não é a IA: é o nosso código fixo. [pausa] Ele compara 20 dias com o mínimo de 30, mostra **Não atende**, e exibe o texto exato da regra 2.0. [pausa] No menu `/gps`, ele também soma valores em dólar para checar o limite de 1 milhão da CBE."
+- **4.3 (`1:25 – 1:45`) | Regra Antiga, Bloqueio e Fila Humana** *(Título: `Segurança e limites`)*
+  > "Se alguém cita a regra antiga de 60 dias, o sistema usa a regra nova de 30. [pausa] Se pede dica de qual ação comprar ou tenta enganar o sistema, ele bloqueia. [pausa] E se não tem prova nos documentos, ele não chuta: manda para a fila simulada `/fila`."
 
 ---
 
-## 5. `1:49 – 2:13` | Cenários de Avaliação e Métricas Reais
-- **Título na tela:** `Avaliação • ablação A/B/C e 111 testes`
-- **Tela:** Abrir `/avaliacao` mostrando a tabela de ablação `A/B/C`.
-- **Fala (Lucas Alves Pereira):**
-  > "Na aba `/avaliacao`, comprovamos por ablação (`npm run eval:ablation`) o ganho da arquitetura híbrida: um RAG base acerta 53,3% (`16/30`); com o verificador `V1–V7` sobe para 70% (`21/30`); e com o motor completo chega a **30 de 30 (100%)**, com `18/18` ataques de *prompt injection* neutralizados, **111 testes automatizados aprovados**, zero licenças copyleft em 63 pacotes e operação ao vivo com `gpt-4.1-mini` e fallback determinístico em 1 a 2 milissegundos."
+## 5. `1:45 – 2:10` | Provas e Números Reais
+- **Título na tela:** `Testes e resultados`
+- **Fala:**
+  > "Aqui em `/avaliacao` estão os números reais. [pausa] Uma busca simples acertou 53% dos casos. Com o nosso verificador e motor de regras, subiu para **30 de 30 — 100% de acerto**. [pausa] Também passamos em **111 testes automáticos**, bloqueamos **18 de 18 ataques**, e temos **zero licenças proibidas** em 63 pacotes."
 
 ---
 
-## 6. `2:13 – 2:21` | Escopo, Dados Fictícios e Uso Responsável
-- **Título na tela:** `Transparência • fictício vs. oficial`
-- **Tela:** Mostrar o banner de aviso no topo e `/documentos`.
-- **Fala (Lucas Alves Pereira):**
-  > "O Lexora tem caráter técnico, informacional e educacional: separa os 5 documentos fictícios de teste das 13 fontes oficiais reais, usa fila demonstrativa e não substitui parecer jurídico."
+## 6. `2:10 – 2:22` | Transparência e Limites
+- **Título na tela:** `Uso responsável`
+- **Fala:**
+  > "O Lexora é uma ferramenta educativa e informativa. [pausa] Ele separa os 5 documentos fictícios de teste das 13 fontes oficiais reais, e não substitui um advogado."
 
 ---
 
-## 7. `2:21 – 2:37` | Próximos Passos
-- **Título na tela:** `Próximo passo • validação com usuários`
-- **Tela:** Manter a interface limpa ou `/documentos`.
-- **Fala (Lucas Alves Pereira):**
-  > "Como próximo passo após o hackathon, queremos validar o fluxo com usuários reais e especialistas jurídicos, ampliar o conjunto cego de testes externos e integrar a triagem de `/fila` a um atendimento humano real."
+## 7. `2:22 – 2:35` | Próximos Passos
+- **Título na tela:** `Próximos passos`
+- **Fala:**
+  > "O próximo passo é testar com usuários reais e especialistas da área, e ligar a fila simulada a um atendimento humano de verdade."
 
 ---
 
-## 8. `2:37 – 2:45` | Cartela Final e Fechamento
-- **Título na tela:** `Lexora Compliance`
-- **Tela:** Cartela escura minimalista com: **Lexora Compliance** · *Compliance que conversa. Respostas que você pode verificar.* · **Equipe Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)** · `https://equipe-lexora.vercel.app/`
-- **Fala (Lucas Alves Pereira):**
-  > "Acesse `equipe-lexora.vercel.app` sem login e teste na hora. **Lexora Compliance**: linguagem simples, regras verificáveis e transparência do início ao fim. Obrigado!"
+## 8. `2:35 – 2:45` | Fechamento
+- **Título na tela:** `Lexora Compliance • equipe-lexora.vercel.app`
+- **Fala:**
+  > "Acesse `equipe-lexora.vercel.app` no navegador e teste agora mesmo. [pausa] **Lexora Compliance**: simples de entender, fácil de conferir. Muito obrigado!"
