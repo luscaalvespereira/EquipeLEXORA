@@ -18,7 +18,7 @@
 ## 2. `0:15 – 0:30` | Quem Somos
 - **Título na tela:** `Lucas Alves Pereira • Equipe Lexora`
 - **Fala:**
-  > "Olá, jurados. Eu sou **Lucas Alves Pereira**. [pausa] Apresento o projeto da **Equipe Lexora**, formada por mim, **Lucas Alves Pereira**, e por **Allyson Aires Pimentel da Silva**, para o **Desafio 07**. [pausa] Esse é o **Lexora Compliance**: conversa simples, com resposta que você pode conferir."
+  > "Olá. Eu sou **Lucas Alves Pereira**. [pausa] Apresento o projeto da **Equipe Lexora**, formada por mim, **Lucas Alves Pereira**, e por **Allyson Aires Pimentel da Silva**, para o **Desafio 07**. [pausa] Esse é o **Lexora Compliance**: conversa simples, com resposta que você pode conferir."
 
 ---
 
