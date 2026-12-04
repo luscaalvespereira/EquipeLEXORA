@@ -6,6 +6,7 @@
     "login_necessario": false,
     "rotas": ["/", "/gps", "/documentos", "/faq", "/fila", "/avaliacao", "/api/health"]
   },
+  "video_pitch_url": "https://youtu.be/zzn_ZSOouLs",
   "evento": "HackLab Glina 2026",
   "desafio": {
     "numero": 7,

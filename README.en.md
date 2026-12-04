@@ -15,7 +15,7 @@
 ## Public Links (Checklist 9.2-A)
 
 - **Public Demo (Vercel, no login required):** `https://equipe-lexora.vercel.app/`
-- **Pitch Video (≤ 3 minutes):** `[insert public or unlisted video URL]`
+- **Pitch Video (≤ 3 minutes):** `https://youtu.be/zzn_ZSOouLs`
 - **GitHub Repository:** `https://github.com/luscaalvespereira/LEXORA-Compliance`
 
 ---

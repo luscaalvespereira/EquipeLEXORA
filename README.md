@@ -29,7 +29,7 @@ Execute `npm run docs:lint`, `npm run build:index`, `npm test` e `npm run build`
 ## Links Públicos (Checklist 9.2-A)
 
 - **Demonstração Pública (Vercel, sem login):** `https://equipe-lexora.vercel.app/`
-- **Vídeo Pitch (≤ 3 minutos):** `[inserir URL pública ou não listada do vídeo]`
+- **Vídeo Pitch (≤ 3 minutos):** `https://youtu.be/zzn_ZSOouLs`
 - **Repositório GitHub:** `https://github.com/luscaalvespereira/LEXORA-Compliance`
 
 ---
