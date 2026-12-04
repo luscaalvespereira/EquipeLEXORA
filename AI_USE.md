@@ -16,7 +16,7 @@ Em conformidade com as exigências do edital do **HackLab Glina 2026**, o **Time
 - **Fallback autônomo:** em caso de ausência de chave, timeout (`> 8 s`) ou teto de gasto (`LLM_SPEND_CAP_USD`), o sistema opera em **modo determinístico offline** (`1–2 ms`, `R$ 0,00`), sem chamadas a LLMs externos.
 
 ### B) No Desenvolvimento e Engenharia do Projeto
-- **Assistentes de código e modelos de linguagem (LLMs de apoio à engenharia):** utilizados pelo Time Lexora durante o desenvolvimento no IDE/CLI para revisão de TypeScript/Python, geração inicial de testes unitários, estruturação do corpus fictício de demonstração e revisão da documentação técnica.
+- **Assistentes de código e modelos de linguagem (LLMs de apoio à engenharia):** utilizados pelos integrantes do Time Lexora (**ChatGPT / Codex** e **Google Antigravity / Gemini**) durante o desenvolvimento no IDE/CLI para propostas de arquitetura, revisão de TypeScript/Python, geração inicial de testes unitários, estruturação do corpus fictício de demonstração, diagnóstico de falhas e revisão da documentação técnica.
 - **Revisão humana integral:** todo código, regra declarativa, métrica de avaliação e texto final publicado foi revisado, executado e validado pelos integrantes da equipe.
 
 ---
