@@ -2,7 +2,7 @@
 
 # Lexora Compliance — Asistente de Cumplimiento con Fundamentación Documental
 
-> Asistente de cumplimiento que responde en lenguaje sencillo utilizando exclusivamente documentos ficticios definidos como fuente oficial. Cada respuesta incluye el ítem citado, la versión vigente y un veredicto calculado por un motor de reglas determinístico. Sin evidencia suficiente, se abstiene y deriva a un humano. Incluye evaluación automatizada y pruebas contra prompt injection.
+> Asistente de cumplimiento de carácter **técnico, científico, informativo y educativo** que explica conceptos regulatorios en lenguaje claro, separando fuentes oficiales verificables de escenarios ficticios de demostración (`docs-fiction/`). Cada respuesta incluye el ítem citado, la versión vigente y un veredicto calculado por un motor de reglas determinístico. Sin evidencia suficiente, se abstiene y deriva a una cola simulada. Incluye evaluación automatizada y pruebas contra prompt injection.
 
 **Hacklab Glina 2026 · Desafío 07 (*Compliance que fala português*, Nivel Medio)**  
 **Equipo:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  

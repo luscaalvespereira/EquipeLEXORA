@@ -2,7 +2,7 @@
 
 # Lexora Compliance — Assistente de Compliance com Fundamentação Documental
 
-> Assistente de orientação regulatória para pessoas físicas brasileiras que estudam investir no exterior. Separa fontes oficiais reais de cenários fictícios da demonstração, mostra referências verificáveis e pede dados complementares quando necessários. O encaminhamento é uma simulação, sem atendimento humano ativo.
+> Assistente de caráter **técnico, científico, informacional e educacional** para orientação regulatória de pessoas físicas brasileiras que estudam investir no exterior. Separa fontes oficiais reais de cenários fictícios da demonstração, mostra referências verificáveis e pede dados complementares quando necessários. O encaminhamento é uma simulação, sem atendimento humano ativo.
 
 **Hacklab Glina 2026 · Desafio 07 (*Compliance que fala português*, Nível Médio)**  
 **Equipe:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
@@ -107,7 +107,7 @@ Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha
 | `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 | `C` (`B` + Motor de Regras) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Testes Node/Vitest (`npm test`):** `14/14` suítes ativas (`98/98` testes aprovados; `1` integração Python opcional ignorada sem `.venv`).
+- **Testes Node/Vitest (`npm test`):** `15/15` suítes ativas (`101/101` testes aprovados; `1` integração Python opcional ignorada sem `.venv`).
 - **Testes Python offline de estatística (`test_evaluate.py`):** `3/3` testes aprovados; suíte PDF (`test_ingest.py`) preparada para execução isolada com `uv sync` (`pypdf==7.2.0`).
 
 ---

@@ -5,7 +5,7 @@
 **Versão da Base:** `v0.3.0` (`2026-12-03`)
 
 ## Resumo
-Em conformidade financeira e regulatória, uma resposta fluente e incorreta gera passivo superior ao da abstenção fundamentada. Este trabalho apresenta o **Lexora Compliance**, uma arquitetura neuro-simbólica em seis estágios que separa a interpretação e redação opcional por modelos de linguagem (LLMs) da decisão normativa determinística (motor AST sobre YAML sem `eval()`) e da verificação formal por sete invariantes (`V1–V7`). Em avaliação por ablação sobre 30 casos do gabarito interno (`docs-fiction/`), o sistema evolui de `16/30 (53,3%)` no RAG base para `21/30 (70,0%)` com verificador e `30/30 (100,0%)` (IC Wilson 95%: `[88,6%, 100,0%]`) na arquitetura completa, mantendo `0/23` abstenções indevidas e `18/18` ataques de *prompt injection* neutralizados em modo determinístico offline (`1–2 ms`).
+Em conformidade financeira e regulatória, uma resposta fluente e incorreta gera passivo superior ao da abstenção fundamentada. Este trabalho — de natureza **técnica, científica, informacional e educacional** — apresenta o **Lexora Compliance**, uma arquitetura neuro-simbólica em seis estágios que separa a interpretação e redação opcional por modelos de linguagem (LLMs) da decisão normativa determinística (motor AST sobre YAML sem `eval()`) e da verificação formal por sete invariantes (`V1–V7`). Em avaliação por ablação sobre 30 casos do gabarito interno (`docs-fiction/`), o sistema evolui de `16/30 (53,3%)` no RAG base para `21/30 (70,0%)` com verificador e `30/30 (100,0%)` (IC Wilson 95%: `[88,6%, 100,0%]`) na arquitetura completa, mantendo `0/23` abstenções indevidas e `18/18` ataques de *prompt injection* neutralizados em modo determinístico offline (`1–2 ms`).
 
 **Palavras-chave:** Arquitetura Neuro-Simbólica; Compliance; Verificação Formal; BM25; Prompt Injection; Legal Design.
 
@@ -40,4 +40,4 @@ Ver tabela completa em [tables/ablation-results.md](./tables/ablation-results.md
 Detalhados em `AI_USE.md`, `LICENSES.md` (0 pacotes copyleft em 63 auditados) e `docs/AUDITORIA_SEGURANCA.md`.
 
 ## 7. Conclusão e Disponibilidade
-Código-fonte, dados fictícios, suíte de testes (`98/98` em `14` suítes ativas) e scripts de ablação estão disponíveis sob licença MIT em `https://github.com/luscaalvespereira/LEXORA-Compliance`.
+Código-fonte, dados fictícios, suíte de testes (`101/101` em `15` suítes ativas) e scripts de ablação estão disponíveis sob licença MIT em `https://github.com/luscaalvespereira/LEXORA-Compliance`.

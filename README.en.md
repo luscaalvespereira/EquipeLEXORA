@@ -2,7 +2,7 @@
 
 # Lexora Compliance — Document-Grounded Compliance Assistant
 
-> Compliance assistant that answers in plain language using strictly fictitious documents defined as official sources. Every answer provides the cited clause, active version, and a deterministic rule-engine verdict. Without sufficient evidence, it abstains and escalates to a human. Includes reproducible automated evaluation and prompt-injection tests.
+> **Technical, scientific, informational, and educational** compliance assistant that explains regulatory concepts in plain language, separating verifiable official sources from strictly fictional demonstration scenarios (`docs-fiction/`). Every answer provides the cited clause, active version, and a deterministic rule-engine verdict. Without sufficient evidence, it abstains and routes to a simulated queue. Includes reproducible automated evaluation and prompt-injection tests.
 
 **Hacklab Glina 2026 · Challenge 07 (*Compliance que fala português*, Medium Level)**  
 **Team:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  

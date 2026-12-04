@@ -217,8 +217,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'pt-BR',
     localeName: 'Português (BR)',
     banner: {
-      prefix: 'FONTES OFICIAIS + SIMULAÇÕES IDENTIFICADAS:',
-      body: 'trechos legais reais são separados das normas fictícias de teste. Não é parecer jurídico nem recomendação de investimento. Não insira dados pessoais.'
+      prefix: 'PROJETO TÉCNICO, CIENTÍFICO, INFORMACIONAL E EDUCACIONAL:',
+      body: 'fontes oficiais reais são separadas das normas fictícias de teste. Finalidade exclusivamente educativa e informacional: não é parecer jurídico nem recomendação de investimento. Não insira dados pessoais.'
     },
     shell: {
       subtitle: 'COMPLIANCE VERIFICÁVEL',
@@ -241,21 +241,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       languageLabel: 'Idioma'
     },
     footer: {
-      tagline: 'Time Lexora · Respostas verificáveis, rastreáveis e com fonte conferida',
+      tagline: 'Time Lexora · Projeto técnico, científico, informacional e educacional · Respostas verificáveis e rastreáveis',
       versionLabel: 'Versão unificada: 0.3'
     },
     home: {
       eyebrow: 'COMPLIANCE QUE FALA PORTUGUÊS',
-      title: 'Clareza para decidir.',
+      title: 'Clareza para compreender.',
       subtitle:
-        'Entenda câmbio, remessas, documentação e obrigações de investimentos no exterior com dispositivos oficiais verificáveis. Simulações antigas continuam identificadas.',
+        'Ferramenta informacional e educacional para entender câmbio, remessas, documentação e obrigações de investimentos no exterior com dispositivos oficiais verificáveis. Simulações de teste permanecem identificadas.',
       heroPill: 'ARQUITETURA NEURO-SIMBÓLICA',
       heroHeading: 'Uma resposta só é útil quando você pode',
       heroEmphasis: 'verificar.',
       heroBody:
-        'Explore normas brasileiras e orientações institucionais. O assistente mostra o dispositivo original, sua fonte e o que ainda precisa ser confirmado para o seu caso.',
+        'Explore normas brasileiras e orientações institucionais em linguagem acessível. O assistente mostra o dispositivo original, sua fonte e o que ainda precisa ser confirmado para estudo do tema.',
       heroCheck1: 'Fontes e vigências rastreáveis',
-      heroCheck2: 'Verificador V1–V7 + motor R1–R6',
+      heroCheck2: 'Verificador V1–V7 + motor R1–R7',
       sectionIndex: '01 / CONSULTA',
       sectionTitle: 'O que você precisa confirmar?',
       sectionNote: 'Respostas com lastro documental'
@@ -460,8 +460,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'en',
     localeName: 'English',
     banner: {
-      prefix: 'OFFICIAL SOURCES + LABELED SIMULATIONS:',
-      body: 'real legal excerpts are separate from fictional test rules. This is not legal advice or an investment recommendation. Do not enter personal data.'
+      prefix: 'TECHNICAL, SCIENTIFIC, INFORMATIONAL & EDUCATIONAL PROJECT:',
+      body: 'real legal excerpts are separate from fictional test rules. Strictly for informational and educational purposes: not legal advice or an investment recommendation. Do not enter personal data.'
     },
     shell: {
       subtitle: 'VERIFIABLE COMPLIANCE',
@@ -484,21 +484,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       languageLabel: 'Language'
     },
     footer: {
-      tagline: 'Team Lexora · Verifiable, traceable answers with checked sources',
+      tagline: 'Team Lexora · Technical, scientific, informational & educational project · Verifiable, traceable answers',
       versionLabel: 'Unified version: 0.3'
     },
     home: {
       eyebrow: 'COMPLIANCE IN PLAIN LANGUAGE',
-      title: 'Clarity to decide.',
+      title: 'Clarity to understand.',
       subtitle:
-        'Explore exchange, transfers, documentation and foreign investment duties with verifiable official sources. Earlier simulations remain labeled.',
+        'Informational and educational tool to understand exchange, transfers, documentation and foreign investment duties with verifiable official sources. Test simulations remain labeled.',
       heroPill: 'NEURO-SYMBOLIC ARCHITECTURE',
       heroHeading: 'An answer is only useful when you can',
       heroEmphasis: 'verify it.',
       heroBody:
-        'Explore Brazilian rules and institutional guidance. The assistant shows the original provision, its source and what still needs checking for your case.',
+        'Explore Brazilian rules and institutional guidance in plain language. The assistant shows the original provision, its source and what still needs checking for your study.',
       heroCheck1: 'Traceable sources and versions',
-      heroCheck2: 'V1–V7 verifier + R1–R6 engine',
+      heroCheck2: 'V1–V7 verifier + R1–R7 engine',
       sectionIndex: '01 / QUERY',
       sectionTitle: 'What do you need to confirm?',
       sectionNote: 'Source-backed responses'
@@ -702,8 +702,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     htmlLang: 'es',
     localeName: 'Español',
     banner: {
-      prefix: 'FUENTES OFICIALES + SIMULACIONES IDENTIFICADAS:',
-      body: 'los textos legales reales están separados de las reglas ficticias de prueba. No es asesoramiento jurídico ni recomendación de inversión. No ingrese datos personales.'
+      prefix: 'PROYECTO TÉCNICO, CIENTÍFICO, INFORMATIVO Y EDUCATIVO:',
+      body: 'los textos legales reales están separados de las reglas ficticias de prueba. Fines exclusivamente informativos y educativos: no es asesoramiento jurídico ni recomendación de inversión. No ingrese datos personales.'
     },
     shell: {
       subtitle: 'CUMPLIMIENTO VERIFICABLE',
@@ -726,21 +726,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       languageLabel: 'Idioma'
     },
     footer: {
-      tagline: 'Equipo Lexora · Respuestas verificables, trazables y con fuente comprobada',
+      tagline: 'Equipo Lexora · Proyecto técnico, científico, informativo y educativo · Respuestas verificables y trazables',
       versionLabel: 'Versión unificada: 0.3'
     },
     home: {
       eyebrow: 'CUMPLIMIENTO EN LENGUAJE CLARO',
-      title: 'Claridad para decidir.',
+      title: 'Claridad para comprender.',
       subtitle:
-        'Explore cambio, transferencias, documentación y deberes de inversión exterior con fuentes oficiales verificables. Las simulaciones anteriores siguen identificadas.',
+        'Herramienta informativa y educativa para comprender cambio, transferencias, documentación y deberes de inversión exterior con fuentes oficiales verificables. Las simulaciones de prueba siguen identificadas.',
       heroPill: 'ARQUITECTURA NEURO-SIMBÓLICA',
       heroHeading: 'Una respuesta solo es útil cuando puede',
       heroEmphasis: 'verificarla.',
       heroBody:
-        'Explore normas brasileñas y guías institucionales. El asistente muestra la disposición original, su fuente y lo que aún debe confirmarse para su caso.',
+        'Explore normas brasileñas y guías institucionales en lenguaje claro. El asistente muestra la disposición original, su fuente y lo que aún debe confirmarse para su estudio.',
       heroCheck1: 'Fuentes y vigencias trazables',
-      heroCheck2: 'Verificador V1–V7 + motor R1–R6',
+      heroCheck2: 'Verificador V1–V7 + motor R1–R7',
       sectionIndex: '01 / CONSULTA',
       sectionTitle: '¿Qué necesita confirmar?',
       sectionNote: 'Respuestas con respaldo documental'
