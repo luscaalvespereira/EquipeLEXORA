@@ -31,3 +31,5 @@ eval/resultados/official-latest.json
 .DS_Store
 Thumbs.db
 *.log
+.vercel
+.env*
