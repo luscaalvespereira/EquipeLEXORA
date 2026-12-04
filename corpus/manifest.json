@@ -1,0 +1,112 @@
+{
+  "version": "0.3.0",
+  "generated_at": "2026-12-03",
+  "separation_policy": "Dual-Corpus estrito: fontes oficiais educativas isoladas de docs-fiction/ (Desafio 07).",
+  "total_documents": 13,
+  "documents": [
+    {
+      "id": "lei_14286_2021",
+      "title": "Lei 14.286/2021 — marco legal do câmbio",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "res_bcb_277_2022",
+      "title": "Resolução BCB 277/2022 — mercado de câmbio",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "lei_9613_1998",
+      "title": "Lei 9.613/1998 — prevenção à lavagem de dinheiro",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "circ_bcb_3978_2020",
+      "title": "Circular BCB 3.978/2020 — controles de PLD/FT",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "lei_14754_2023",
+      "title": "Lei 14.754/2023 — renda e aplicações no exterior",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "in_rfb_2180_2024",
+      "title": "IN RFB 2.180/2024 — regulamentação da renda no exterior",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "res_bcb_279_2022",
+      "title": "Resolução BCB 279/2022 — capitais brasileiros no exterior",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "bcb_cbe",
+      "title": "Banco Central — Capitais Brasileiros no Exterior (CBE)",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "cvm_bdr",
+      "title": "Portal do Investidor — Brazilian Depositary Receipts",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "res_cvm_182_2023",
+      "title": "Resolução CVM 182/2023 — BDR",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "res_cvm_30_2021",
+      "title": "Resolução CVM 30/2021 — adequação ao perfil do cliente",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "rfb_perguntas_exterior_2024",
+      "title": "Receita Federal — Perguntas e respostas sobre tributação no exterior",
+      "source_type": "official",
+      "jurisdiction": "Brasil",
+      "url": null,
+      "status": null
+    },
+    {
+      "id": "irs_w8ben",
+      "title": "IRS — About Form W-8BEN",
+      "source_type": "official",
+      "jurisdiction": "Estados Unidos",
+      "url": null,
+      "status": null
+    }
+  ]
+}

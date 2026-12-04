@@ -1,0 +1,9 @@
+flowchart LR
+    U["Consulta <= 500 chars"] --> G["Perímetro & PII Mask (guard.ts)"]
+    G --> R["Roteador de Intenção"]
+    R --> B["Recuperação BM25 + Vigência + Remissões"]
+    B --> L["LLM Opcional (SaidaModelo) / Fallback Offline"]
+    L --> M["Motor AST YAML (R1-R7) sem eval()"]
+    M --> V["Verificador Formal (V1-V7)"]
+    V -->|Aprovado| O["Resposta + Citações + WhyPanel"]
+    V -->|Reprovado / Sem Base| F["Abstenção + Protocolo ENC-XXXXXX (/fila)"]
