@@ -1,0 +1,137 @@
+{
+  "projeto": "Lexora Compliance",
+  "versao": "0.3.0",
+  "evento": "HackLab Glina 2026",
+  "desafio": {
+    "numero": 7,
+    "titulo": "Compliance que fala português",
+    "nivel": "Médio"
+  },
+  "equipe": {
+    "nome": "Time Lexora",
+    "id_glina": "kpp2xz4uz6",
+    "integrantes": [
+      "Lucas Alves Pereira",
+      "Allyson Aires Pimentel da Silva"
+    ]
+  },
+  "pitch": {
+    "duracao_total_segundos": 180,
+    "formato": "3 minutos exatos",
+    "blocos": [
+      {
+        "inicio": "0:00",
+        "fim": "0:30",
+        "tema": "O Desafio (Desafio 07) e o Problema",
+        "responsavel": "Allyson"
+      },
+      {
+        "inicio": "0:30",
+        "fim": "1:00",
+        "tema": "Por Que a Solução é Importante",
+        "responsavel": "Lucas"
+      },
+      {
+        "inicio": "1:00",
+        "fim": "1:45",
+        "tema": "A Solução e Demonstração ao Vivo",
+        "responsavel": "Lucas"
+      },
+      {
+        "inicio": "1:45",
+        "fim": "2:20",
+        "tema": "Arquitetura e Diferencial Tecnológico",
+        "responsavel": "Allyson"
+      },
+      {
+        "inicio": "2:20",
+        "fim": "2:45",
+        "tema": "Evidências de Validação Reprodutíveis",
+        "responsavel": "Allyson"
+      },
+      {
+        "inicio": "2:45",
+        "fim": "3:00",
+        "tema": "Limites, Transparência e Fechamento",
+        "responsavel": "Lucas"
+      }
+    ]
+  },
+  "slides": [
+    {
+      "numero": 1,
+      "tempo": "0:00–0:10",
+      "titulo": "Capa — Lexora Compliance",
+      "subtitulo": "Assistente Neuro-Simbólico de Compliance com Fundamentação Documental"
+    },
+    {
+      "numero": 2,
+      "tempo": "0:10–0:30",
+      "titulo": "O Desafio (Desafio 07) e o Problema",
+      "topicos": [
+        "Compliance em linguagem simples sem perda de rigor técnico",
+        "Risco de alucinação, mistura de versões revogadas/vigentes e erros de cálculo",
+        "Vulnerabilidade a prompt injection em chatbots comuns"
+      ]
+    },
+    {
+      "numero": 3,
+      "tempo": "0:30–1:00",
+      "titulo": "Por Que a Solução é Importante",
+      "topicos": [
+        "Segurança decisória para investidores e equipes de compliance",
+        "Rastreabilidade jurídica e matemática auditável",
+        "Abstenção segura (ENC-XXXXXX) quando faltam evidências",
+        "Acessibilidade linguística (ISO 24495-1) e suporte trilíngue"
+      ]
+    },
+    {
+      "numero": 4,
+      "tempo": "1:00–1:45",
+      "titulo": "A Solução: Arquitetura Neuro-Simbólica",
+      "topicos": [
+        "Guarda HTTP (8 KB, rate limit, anti-injection)",
+        "Recuperação BM25 cross-lingual (PT-BR/EN/ES)",
+        "LLM estruturada em JSON (gpt-4.1-mini + Zod SaidaModelo) com fallback determinístico",
+        "Motor AST determinístico R1–R7 sem eval()",
+        "Verificador formal V1–V7"
+      ]
+    },
+    {
+      "numero": 5,
+      "tempo": "1:45–2:20",
+      "titulo": "Dual-Corpus, Compliance Skills e Demo",
+      "topicos": [
+        "18 documentos / 43 itens (5 fictícios em docs-fiction/ + 13 oficiais reais em corpus/documents.json)",
+        "6 Compliance Skills modulares com carregamento progressivo",
+        "Rotas públicas sem login: /, /gps, /documentos, /fila, /avaliacao"
+      ]
+    },
+    {
+      "numero": 6,
+      "tempo": "2:20–2:45",
+      "titulo": "Evidências Reprodutíveis",
+      "metricas": {
+        "ablacao_pipeline_a": "16/30 (53.3%)",
+        "ablacao_pipeline_b": "21/30 (70.0%)",
+        "ablacao_pipeline_c": "30/30 (100.0%)",
+        "citacoes_validas": "23/23",
+        "abstencoes_corretas": "7/7",
+        "abstencoes_indevidas": "0/23",
+        "testes_vitest": "110 aprovados (1 skipped de integração Python)",
+        "prompt_injection": "18/18 neutralizados",
+        "licencas_copyleft": 0
+      }
+    },
+    {
+      "numero": 7,
+      "tempo": "2:45–3:00",
+      "titulo": "Limites, Declarações e Fechamento",
+      "topicos": [
+        "Caráter técnico, científico, informacional e educacional",
+        "Fila /fila simulada sem atendimento humano ativo",
+        "AI_USE.md e docs/DADOS_FICTICIOS.md abertos para auditoria"
+      ]
+    }
+  ]
+}
