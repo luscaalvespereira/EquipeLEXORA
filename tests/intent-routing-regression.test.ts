@@ -216,4 +216,12 @@ describe('roteamento conversacional e salvaguardas', () => {
     expect(result.resposta.length).toBeGreaterThan(0);
     fetchMock.mockRestore();
   });
+
+  it('responde saudações informais com alongamentos e abreviações sem encaminhar para fila', async () => {
+    for (const pergunta of ['Oi. TUdo bemm com você?', 'tudo bem com vc?', 'e aí, tudo bom com voce?']) {
+      const result = await runPipeline({ pergunta, skipLog: true });
+      expect(result.encaminharHumano).toBe(false);
+      expect(result.veredito).toBe('informativo');
+    }
+  });
 });

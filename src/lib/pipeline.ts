@@ -136,10 +136,23 @@ function normalizedConversationText(question: string): string {
   return question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
+function normalizeSocialText(question: string): string {
+  return normalizedConversationText(question)
+    .replace(/(.)\1{2,}/g, '$1')
+    .replace(/\boii+\b/g, 'oi')
+    .replace(/\bbemm+\b/g, 'bem')
+    .replace(/\bbomm+\b/g, 'bom')
+    .replace(/\btd\b/g, 'tudo')
+    .replace(/\bvc\b/g, 'voce')
+    .replace(/\bvcs\b/g, 'voces');
+}
+
 function isBasicGreeting(question: string): boolean {
-  const q = normalizedConversationText(question);
-  return /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite|tudo bem)(?:[,!?.\s]+|$)){1,3}(?:(?:tudo bem|como vai|como voce esta|how are you|como estas)[!?.,\s]*)?$/.test(q)
-    || /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite)[,!?.\s]+)?(?:meu nome e|me chamo|sou o|sou a)\s+[a-z]{2,30}(?:\s+[a-z]{2,30})?[!?.\s]*$/.test(q);
+  const q = normalizeSocialText(question);
+  const greetingPart = '(?:oi+|ola+|opa+|eae+|e\\s*ai+|fala|salve|hello|hi+|hey|hola|bom dia|boa tarde|boa noite|buenos dias|buenas tardes|buenas noches)';
+  const followPart = '(?:(?:tudo bem|tudo bom|tudo certo|beleza|blz|como vai|como voce esta|como esta|how are you|how is it going|como estas)(?:\\s+com\\s+(?:voce|voces|tu))?)';
+  return new RegExp(`^(?:${greetingPart}(?:[,!?.\\s]+|$)){1,3}(?:${followPart}[!?.\\s]*)?$`).test(q)
+    || /^(?:(?:oi+|ola+|opa+|hello|hi+|hey|hola|bom dia|boa tarde|boa noite)[,!?\s]+)?(?:meu nome e|me chamo|sou o|sou a)\s+[a-z]{2,30}(?:\s+[a-z]{2,30})?[!?\s]*$/.test(q);
 }
 
 function introducedName(question: string): string | null {
@@ -148,8 +161,9 @@ function introducedName(question: string): string | null {
 }
 
 function isBasicConversation(question: string): boolean {
-  return /^(?:como vai|como voce esta|tudo certo|esta tudo bem|how are you|how is it going|como estas)[!?.,\s]*$/.test(
-    normalizedConversationText(question)
+  const q = normalizeSocialText(question);
+  return /^(?:(?:tudo\s+(?:bem|bom|certo|joia|ok)|beleza|blz|como vai|como voce esta|esta tudo bem|how are you|how is it going|como estas)(?:\s+com\s+(?:voce|voces|tu))?)[!?.,\s]*$/.test(
+    q
   );
 }
 
