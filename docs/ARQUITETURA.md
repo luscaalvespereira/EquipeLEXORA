@@ -1,4 +1,4 @@
-# Arquitetura Neuro-Simbólica — Lexora Compliance (`v0.4.0`)
+# Arquitetura Neuro-Simbólica — Lexora Compliance (`v0.3.0`)
 
 O **Lexora Compliance** desacopla a interpretação linguística (camada neural opcional) da verdade normativa, dos cálculos de regras e da auditoria de citações (camada simbólica determinística).
 

@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "license": "MIT",
-  "description": "Assistente de compliance que responde em português simples usando só documentos fictícios definidos como fonte oficial. Cada resposta traz o item citado, a versão vigente e um veredito calculado por um motor de regras. Sem evidências, ele se abstém e encaminha a um humano. Inclui avaliação automatizada com métricas e testes contra prompt injection.",
+  "description": "Assistente neuro-simbólico de compliance (Next.js 16, motor AST R1–R7 + R1-resgate-v1 sem eval(), verificador formal V1–V7) com corpus fictício para o Desafio 07 do Hacklab Glina 2026 e extensão regulatória oficial separada (Dual-Corpus), avaliação por ablação e defesa contra prompt injection.",
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run docs:lint && npm run build:index && npm run typecheck",
@@ -17,8 +17,8 @@
     "test:integration": "vitest run tests/python-index-integration.test.ts",
     "test:python": "python -m unittest discover -s python/tests -v",
     "eval": "tsx eval/run-eval.ts",
-    "eval:ablation": "tsx eval/run-eval.ts --ablation"
-    ,"eval:official": "tsx eval/run-official.ts"
+    "eval:ablation": "tsx eval/run-eval.ts --ablation",
+    "eval:official": "tsx eval/run-official.ts"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",

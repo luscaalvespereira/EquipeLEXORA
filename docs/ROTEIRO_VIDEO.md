@@ -32,7 +32,7 @@ Execute em sequência rápida (cada resposta surge em milissegundos no modo aut�
 
 - **Tela:** abrir `/avaliacao` (tabela de ablação) e `/documentos` (links oficiais com `SafeExternalLink`).
 - **Fala sugerida:**
-  > "Na aba de avaliação, provamos com um comando reproduzível (`npm run eval:ablation`) por que a arquitetura neuro-simbólica importa: um RAG base acerta 50% (15/30); somando nosso verificador V1–V7 sobe para 70%; e com o motor determinístico completo chega a **30/30 (100%)** no gabarito oficial, somados a **81 testes automatizados** (incluindo o protocolo de 40 casos, memória conversacional e 6 *Compliance Skills*), **18/18 ataques de prompt injection repelidos**, **0 abstenções indevidas** e **0 licenças copyleft**. O Lexora roda 100% autônomo em 1–2 ms a custo zero, aceita a IA que o cliente preferir de forma opcional e está pronto para teste público em aba anônima no link da Vercel. Obrigado!"
+  > "Na aba de avaliação, provamos com um comando reproduzível (`npm run eval:ablation`) por que a arquitetura neuro-simbólica importa: um RAG base acerta 53,3% (16/30); somando nosso verificador V1–V7 sobe para 70%; e com o motor determinístico completo chega a **30/30 (100%)** no gabarito oficial, somados a **98 testes automatizados em 14 suítes ativas** (incluindo o protocolo de 40 casos, memória conversacional e 6 *Compliance Skills*), **18/18 ataques de prompt injection repelidos**, **0 abstenções indevidas** e **0 licenças copyleft**. O Lexora roda 100% autônomo em 1–2 ms a custo zero, aceita a IA que o cliente preferir de forma opcional e está pronto para teste público em aba anônima no link da Vercel. Obrigado!"
 
 ---
 

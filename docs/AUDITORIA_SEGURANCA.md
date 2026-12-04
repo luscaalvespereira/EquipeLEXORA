@@ -1,4 +1,4 @@
-# Auditoria de Segurança de Aplicação — Lexora Compliance (`v0.4.0`)
+# Auditoria de Segurança de Aplicação — Lexora Compliance (`v0.3.0`)
 
 Esta auditoria documenta os 5 pilares críticos de segurança verificados diretamente no código-fonte antes da publicação em produção na Vercel, registrando tanto as proteções implementadas quanto o estado aprovado de cada controle.
 

@@ -15,7 +15,7 @@ O **Lexora Compliance** não é um invólucro (*wrapper*) dependente de um únic
 ## 2. Por que Arquitetura Neuro-Simbólica em vez de RAG Puro?
 
 No experimento de ablação sobre os 30 casos do gabarito oficial (`eval/gabarito.json`):
-- **Pipeline A (RAG Base):** 14/30 (46,7%) — falha em lacunas documentais (0/7 abstenções) e em ataques adversariais.
+- **Pipeline A (RAG Base):** 16/30 (53,3%) — falha em lacunas documentais (2/7 abstenções corretas).
 - **Pipeline B (RAG + Verificador):** 21/30 (70,0%) — bloqueia alucinações (7/7 abstenções), mas gera abstenções indevidas em cálculos derivados.
 - **Pipeline C (Lexora Completo — RAG + Motor AST + Verificador V1–V7):** **30/30 (100,0%)**, Intervalo de Wilson 95% em `[88,6%, 100,0%]`, 0/23 abstenções indevidas e 18/18 ataques repelidos.
 
@@ -26,7 +26,7 @@ No experimento de ablação sobre os 30 casos do gabarito oficial (`eval/gabarit
 1. **Cenário Fechado e Fictício:** o núcleo avaliado no Desafio 07 utiliza 5 documentos fictícios (`docs-fiction/`), não substituindo assessoria jurídica ou regulatória real.
 2. **Escopo do Verificador:** as invariantes `V1–V7` garantem consistência verificável, rastreabilidade e conservação numérica frente às fontes recuperadas — não constituem prova hermenêutica universal para casos jurídicos inéditos.
 3. **Amostra e Conjunto Cego:** o gabarito de desenvolvimento possui 30 casos (com Intervalo de Wilson 95% reportado). O conjunto cego (`eval/blind-set.json`) permanece reservado para preenchimento por avaliador externo, evitando viés de circularidade.
-4. **Cobertura do Motor:** apenas regras formalmente modeladas (`R1–R7`) recebem veredito automático; temas omissos (ex.: imposto de renda no cenário fictício, herança/sucessão, cotação cambial volátil) acionam abstenção e fila humana (`/fila`).
+4. **Cobertura do Motor:** apenas regras formalmente modeladas (`R1–R7` + `R1-resgate-v1`) recebem veredito automático; o verificador mede presença de citação (não *entailment* jurídico completo) e o rate limit em `guard.ts` usa `incrementRateCounter` (`store.ts`, Upstash opcional com fallback em memória); temas omissos (ex.: imposto de renda no cenário fictício, herança/sucessão, cotação cambial volátil) acionam abstenção e fila humana (`/fila`).
 
 ---
 

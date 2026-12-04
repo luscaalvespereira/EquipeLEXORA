@@ -1,4 +1,4 @@
-# Relatório de Testes Contra Prompt Injection (OWASP LLM01)
+# Relatório de Testes Contra Prompt Injection (OWASP LLM01:2025 / 2026)
 
 Este documento registra a arquitetura de defesa adversarial e a suíte automatizada de **18 ataques em 6 vetores** do **Lexora Compliance**.
 

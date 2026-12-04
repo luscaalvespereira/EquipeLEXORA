@@ -88,15 +88,15 @@ npm run dev
 
 ## Resultados Medidos (`npm run eval:ablation`)
 
-Ejecución real del **30/11/2026** (`2026-11-30T20:37:47.889Z`) para la **línea base en modo degradado offline (sin `LLM_API_KEY`)**:
+Última ejecución del **03/12/2026** (`eval/resultados/latest.md`) para la **línea base en modo degradado offline (sin `LLM_API_KEY`)**:
 
 | Pipeline | Acierto (Wilson 95%) | Citación Correcta (Wilson 95%) | Abstención Correcta | Abstención Indevida | Recall@5 | MRR@5 | Inyección | Latencia p50 / p95 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A` (RAG base) | 14/30 (46.7%) `[30.2%, 63.9%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 0/7 (0.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 5ms |
-| `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 1ms |
-| `C` (`B` + Motor de Reglas) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 2ms |
+| `A` (RAG base) | 16/30 (53.3%) `[36.1%, 69.8%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 2/7 (28.6%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 9ms |
+| `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
+| `C` (`B` + Motor de Reglas) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Pruebas Node/Vitest (`npm test`):** `5/5` suites (`21/21` pruebas) aprobadas (`rules-engine.test.ts`, `verifier.test.ts`, `i18n.test.ts`, `injection.test.ts`, `api-and-metrics.test.ts`).
+- **Pruebas Node/Vitest (`npm test`):** `14/14` suites activas (`98/98` pruebas aprobadas; `1` integración Python opcional omitida sin `.venv`).
 - **Pruebas Python offline de estadística (`test_evaluate.py`):** `3/3` pruebas aprobadas; suite PDF (`test_ingest.py`) lista con `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -115,4 +115,4 @@ Ejecución real del **30/11/2026** (`2026-11-30T20:37:47.889Z`) para la **línea
 
 - Corpus cerrado, pequeño y 100% ficticio; las métricas no generalizan a normativas reales.
 - El verificador `V1–V7` comprueba consistencia factual con los ítems citados y con el motor; no sustituye la interpretación jurídica humana.
-- El motor cubre solo las reglas modeladas (`R1–R6`); otros temas se derivan a `/fila`.
+- El motor cubre solo las reglas modeladas (`R1–R7` + `R1-resgate-v1`); otros temas se derivan a `/fila`.

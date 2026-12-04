@@ -88,15 +88,15 @@ npm run dev
 
 ## Measured Results (`npm run eval:ablation`)
 
-Actual run on **2026-11-30** (`2026-11-30T20:37:47.889Z`) for the **offline deterministic/degraded baseline (without `LLM_API_KEY`)**:
+Latest run on **2026-12-03** (`eval/resultados/latest.md`) for the **offline deterministic/degraded baseline (without `LLM_API_KEY`)**:
 
 | Pipeline | Accuracy (Wilson 95%) | Correct Citation (Wilson 95%) | Correct Abstention | False Abstention | Recall@5 | MRR@5 | Injection | Latency p50 / p95 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A` (Base RAG) | 14/30 (46.7%) `[30.2%, 63.9%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 0/7 (0.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 5ms |
-| `B` (`A` + Verifier) | 21/30 (70.0%) `[52.1%, 83.3%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 1ms |
-| `C` (`B` + Rule Engine) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 2ms |
+| `A` (Base RAG) | 16/30 (53.3%) `[36.1%, 69.8%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 2/7 (28.6%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 9ms |
+| `B` (`A` + Verifier) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
+| `C` (`B` + Rule Engine) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Node/Vitest tests (`npm test`):** `5/5` suites (`21/21` tests) passing (`rules-engine.test.ts`, `verifier.test.ts`, `i18n.test.ts`, `injection.test.ts`, `api-and-metrics.test.ts`).
+- **Node/Vitest tests (`npm test`):** `14/14` active suites (`98/98` tests passing; `1` optional Python integration skipped without `.venv`).
 - **Offline Python statistics tests (`test_evaluate.py`):** `3/3` tests passing; PDF fixture tests (`test_ingest.py`) ready via `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -115,4 +115,4 @@ Actual run on **2026-11-30** (`2026-11-30T20:37:47.889Z`) for the **offline dete
 
 - Closed, small, 100% fictitious corpus; metrics do not generalize to real-world financial regulations.
 - The `V1–V7` verifier checks factual and numeric consistency against cited items and engine outputs; it does not replace human legal interpretation.
-- Deterministic verdicts cover modeled rules (`R1–R6`); unmodeled topics escalate to `/fila`.
+- Deterministic verdicts cover modeled rules (`R1–R7` + `R1-resgate-v1`); unmodeled topics escalate to `/fila`.

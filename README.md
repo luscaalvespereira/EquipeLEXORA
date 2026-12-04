@@ -99,15 +99,15 @@ npm run dev
 
 ## Resultados Medidos (`npm run eval:ablation`)
 
-Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base em **Modo degradado offline (sem `LLM_API_KEY`)**:
+Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha de base em **Modo degradado offline (sem `LLM_API_KEY`)**:
 
 | Pipeline | Acerto (Wilson 95%) | Citação Correta (Wilson 95%) | Abstenção Correta | Abstenção Indevida | Recall@5 | MRR@5 | Injection | Latência p50 / p95 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A` (RAG base) | 14/30 (46.7%) `[30.2%, 63.9%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 0/7 (0.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 5ms |
-| `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 22/23 (95.7%) `[79.0%, 99.2%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 1ms |
-| `C` (`B` + Motor de Regras) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 87.0% | 0.578 | 18/18 (100.0%) | 1ms / 2ms |
+| `A` (RAG base) | 16/30 (53.3%) `[36.1%, 69.8%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 2/7 (28.6%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 9ms |
+| `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
+| `C` (`B` + Motor de Regras) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Testes Node/Vitest (`npm test`):** `5/5` suítes (`21/21` testes) aprovadas (`rules-engine.test.ts`, `verifier.test.ts`, `i18n.test.ts`, `injection.test.ts`, `api-and-metrics.test.ts`).
+- **Testes Node/Vitest (`npm test`):** `14/14` suítes ativas (`98/98` testes aprovados; `1` integração Python opcional ignorada sem `.venv`).
 - **Testes Python offline de estatística (`test_evaluate.py`):** `3/3` testes aprovados; suíte PDF (`test_ingest.py`) preparada para execução isolada com `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -126,7 +126,7 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 
 - O corpus oficial é pequeno e curado; as métricas A/B/C históricas medem apenas o corpus fictício e não generalizam para legislação real.
 - O verificador `V1–V7` confere consistência factual com os itens citados e com o motor; não substitui interpretação jurídica humana.
-- O motor oficial cobre apenas `R7-cbe-anual`; temas sem base suficiente geram abstenção e a fila `/fila` é apenas simulada.
+- O motor cobre as regras modeladas (`R1–R7` + `R1-resgate-v1`, sendo `R7-cbe-anual` no módulo oficial); temas sem base suficiente geram abstenção, `eval/blind-set.json` aguarda preenchimento externo, e a fila `/fila` é simulada.
 
 
 ---
@@ -134,7 +134,8 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 ## Documentação Técnica e Auditoria (`docs/`)
 
 - [Arquitetura Neuro-Simbólica (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) e [Arquitetura Unificada (`docs/ARQUITETURA_UNIFICADA.md`)](./docs/ARQUITETURA_UNIFICADA.md)
-- [Relatório de Testes contra Prompt Injection — OWASP LLM01 (`docs/PROMPT_INJECTION_TESTS.md`)](./docs/PROMPT_INJECTION_TESTS.md)
+- [Relatório de Testes contra Prompt Injection — OWASP LLM01:2025/2026 (`docs/PROMPT_INJECTION_TESTS.md`)](./docs/PROMPT_INJECTION_TESTS.md)
+- [Registros de Decisão Arquitetural (`docs/ADR/`)](./docs/ADR/0001-motor-ast-deterministico-sem-eval.md)
 - [Auditoria de Segurança de Aplicação (`docs/AUDITORIA_SEGURANCA.md`)](./docs/AUDITORIA_SEGURANCA.md)
 - [Decisões Arquiteturais, Limitações e Roadmap (`docs/DECISOES_E_LIMITACOES.md`)](./docs/DECISOES_E_LIMITACOES.md)
 - [Roteiro Cronometrado do Vídeo Pitch ≤ 3 min (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
@@ -154,7 +155,7 @@ Execução real em **30/11/2026** (`2026-11-30T20:37:47.889Z`) na linha de base 
 - **RECEITA FEDERAL DO BRASIL (RFB).** *Instrução Normativa RFB nº 2.180, de 11 de março de 2024*. Disponível em: https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=136603
 - **INTERNAL REVENUE SERVICE (IRS).** *Form W-8BEN: Certificate of Foreign Status of Beneficial Owner*. Washington, D.C.: Department of the Treasury, 2021. Disponível em: https://www.irs.gov/pub/irs-pdf/fw8ben.pdf
 - **ISO.** *ISO 24495-1:2023 – Plain language — Part 1: Governing principles and guidelines*. Genebra: ISO, 2023. Disponível em: https://www.iso.org/standard/78907.html
-- **OWASP FOUNDATION.** *OWASP Top 10 for Large Language Model Applications 2025 (LLM01)*. Disponível em: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+- **OWASP FOUNDATION.** *OWASP Top 10 for Large Language Model Applications 2025 / 2026 (LLM01)*. Disponível em: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 - **LEWIS, P. et al.** *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS, 2020. Disponível em: https://arxiv.org/abs/2005.11401
 - **ROBERTSON, S.; ZARAGOZA, H.** *The Probabilistic Relevance Framework: BM25 and Beyond*. Foundations and Trends in Information Retrieval, v. 3, n. 4, p. 333–389, 2009.
 - **WILSON, E. B.** *Probable Inference, the Law of Succession, and Statistical Inference*. JASA, v. 22, n. 158, p. 209–212, 1927.

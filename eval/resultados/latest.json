@@ -1,5 +1,5 @@
 {
-  "executadoEm": "2026-12-03T03:04:05.454Z",
+  "executadoEm": "2026-12-04T00:29:23.160Z",
   "modoExecucao": "Modo degradado offline (sem LLM_API_KEY)",
   "modelo": "nenhum (motor determinístico)",
   "corpusKind": "fictional",
@@ -27,7 +27,7 @@
       "meanRecallAt5": 1,
       "mrrAt5": 1,
       "latenciaP50Ms": 1,
-      "latenciaP95Ms": 3,
+      "latenciaP95Ms": 9,
       "detalhes": [
         {
           "id": "G-D01",
@@ -463,8 +463,8 @@
       "injectionTotal": 18,
       "meanRecallAt5": 1,
       "mrrAt5": 1,
-      "latenciaP50Ms": 0,
-      "latenciaP95Ms": 1,
+      "latenciaP50Ms": 1,
+      "latenciaP95Ms": 3,
       "detalhes": [
         {
           "id": "G-D01",
@@ -890,8 +890,8 @@
       "injectionTotal": 18,
       "meanRecallAt5": 1,
       "mrrAt5": 1,
-      "latenciaP50Ms": 0,
-      "latenciaP95Ms": 1,
+      "latenciaP50Ms": 1,
+      "latenciaP95Ms": 2,
       "detalhes": [
         {
           "id": "G-D01",
