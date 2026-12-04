@@ -1,7 +1,7 @@
 # Transcrição Final do Pitch (2 min 45 s · Pronta para Dublagem com Clone de Voz) — Lexora Compliance
 
 **Evento:** HackLab Glina 2026 · **Desafio 07 (*Compliance que fala português*)**  
-**Apresentador:** **Lucas Alves Pereira** *(Direito FDR/UFPE + Engenharia de IA & Software Full-Stack)*  
+**Apresentador:** **Lucas Alves Pereira**  
 **Equipe:** **Equipe Lexora** — **Lucas Alves Pereira** & **Allyson Aires Pimentel da Silva**  
 **Duração:** **~2 min 45 s** *(formato de tela única com títulos no canto superior direito, legendas e cartela final)*
 
@@ -11,7 +11,7 @@
 
 Imagine perguntar se você já pode resgatar uma aplicação ou se precisa declarar seus ativos no exterior, e receber uma resposta elegante, porém baseada em uma norma revogada ou em um cálculo inventado. Em compliance, uma resposta clara só tem valor quando vem da regra certa e pode ser conferida.
 
-Olá. Eu sou Lucas Alves Pereira, com formação em Direito pela FDR/UFPE e engenharia de IA e software full-stack. Apresento o projeto da Equipe Lexora, formada por mim, Lucas Alves Pereira, e por Allyson Aires Pimentel da Silva, para o Desafio 07: Compliance que fala português. Este é o Lexora Compliance: conversa simples, com resposta que você pode verificar.
+Olá. Eu sou Lucas Alves Pereira e apresento o projeto da Equipe Lexora, formada por mim, Lucas Alves Pereira, e por Allyson Aires Pimentel da Silva, para o Desafio 07: Compliance que fala português. Este é o Lexora Compliance: conversa simples, com resposta que você pode verificar.
 
 Normas de câmbio, tributação e regulamentos internos misturam linguagem jurídica densa com versões antigas e atualizadas. Para quem investe, isso gera insegurança; para equipes de compliance, gera gargalos repetitivos. E usar chatbots comuns é o pior erro: quando não sabem, eles inventam artigos, erram prazos e cedem a prompt injection.
 
