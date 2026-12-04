@@ -136,6 +136,7 @@ Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha
 
 ## Documentação Técnica, Apresentação e Auditoria (`docs/`)
 
+- **[Documentação Técnica Consolidada (`docs/DOCUMENTACAO_TECNICA.md`)](./docs/DOCUMENTACAO_TECNICA.md)** *(o que faz, como testar, tecnologias, testes validados, limitações, dados fictícios e licenças de terceiros)*
 - [Resumo Executivo do Projeto (`docs/RESUMO_EXECUTIVO.md`)](./docs/RESUMO_EXECUTIVO.md)
 - [Transcrição da Demonstração ao Vivo (`docs/TRANSCRICAO_DEMO.md`)](./docs/TRANSCRICAO_DEMO.md)
 - [Transcrição Completa do Pitch (`docs/TRANSCRICAO_PITCH.md`)](./docs/TRANSCRICAO_PITCH.md) e [Roteiro Cronometrado do Vídeo (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
