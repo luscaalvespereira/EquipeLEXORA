@@ -121,3 +121,15 @@ Auditoria completa em [`LICENSES.md`](../LICENSES.md) (`npm run check:licenses`,
 | `vitest` | `5.1.2` | `MIT` | Suíte de testes automatizados |
 | `tsx` | `4.23.15` | `MIT` | Execução de scripts e avaliação |
 | `pypdf` *(offline)* | `7.2.0` | `BSD-3-Clause` | Ingestão local de PDFs normativos |
+
+---
+
+## 8. Matriz de Atendimento aos Critérios de Avaliação (Anexo III do Edital · 100 pts)
+
+| Critério (Peso) | Como o Lexora Compliance atende | Evidências Verificáveis no Repositório |
+| :--- | :--- | :--- |
+| **Impacto (20 pts)** | Reduz erro regulatório e dúvidas repetitivas com linguagem simples (ISO 24495-1), glossário inline da Lina, suporte trilíngue (`PT-BR`/`EN`/`ES`), GPS Regulatório `/gps` (CBE anual) e encaminhamento simulado `/fila`. | `src/app/page.tsx`, `src/app/gps/page.tsx`, `src/app/fila/page.tsx`, `src/lib/i18n.ts` |
+| **Criatividade (20 pts)** | Separação neuro-simbólica comprovada por ablação `A/B/C`, 6 *Compliance Skills* (*Progressive Disclosure*), painel *"Por que respondi isso?"*, motor AST sem `eval()` (`R1–R7`) e versionamento `v1.0` revogada vs. `v2.0` vigente. | `src/lib/skills/registry.ts`, `src/lib/rules/engine.ts`, `src/lib/verifier/verifier.ts` |
+| **Validação (20 pts · mín. 12)** | Ablação reproduzível (`30/30` no Pipeline C, IC Wilson 95%, `Recall@5`, `MRR@5`), `110` testes aprovados em `15` suítes, `18/18` *prompt injection*, falhas plantadas em `V1–V7` e teste ao vivo em produção (`gpt-4.1-mini`). | `eval/run-eval.ts`, `tests/`, `docs/VALIDACAO.md`, `docs/VALIDACAO_CONVERSACIONAL.md`, `docs/VALIDACAO_FINAL.md` |
+| **Relevância (20 pts · mín. 12)** | Aderência literal ao **Desafio 07**, tabela rastreável `Requisito → Arquivo`, segregação explícita entre `docs-fiction/` e `corpus/documents.json`, `0` copyleft e declaração completa de IA. | `README.md`, `docs/DADOS_FICTICIOS.md`, `LICENSES.md`, `AI_USE.md` |
+| **Apresentação (20 pts)** | Demo pública sem login (`HTTP 200` em todas as rotas), documentação consolidada, roteiro/transcrição de pitch (3 min), transcrição da demo, deck de slides e objeto `pitch-deck.json`. | `https://equipe-lexora.vercel.app/`, `docs/TRANSCRICAO_PITCH.md`, `docs/TRANSCRICAO_DEMO.md`, `docs/TRANSCRICAO_SLIDES.md`, `docs/pitch-deck.json` |
