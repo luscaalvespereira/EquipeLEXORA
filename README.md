@@ -138,6 +138,7 @@ Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha
 - [Transcrição Completa do Pitch (`docs/TRANSCRICAO_PITCH.md`)](./docs/TRANSCRICAO_PITCH.md) e [Roteiro Cronometrado do Vídeo (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
 - [Transcrição dos Slides (`docs/TRANSCRICAO_SLIDES.md`)](./docs/TRANSCRICAO_SLIDES.md)
 - [Declaração de Uso de Inteligência Artificial (`AI_USE.md`)](./AI_USE.md)
+- [Declaração Completa de Dados Fictícios (`docs/DADOS_FICTICIOS.md`)](./docs/DADOS_FICTICIOS.md)
 - [Arquitetura Neuro-Simbólica (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) e [Arquitetura Unificada (`docs/ARQUITETURA_UNIFICADA.md`)](./docs/ARQUITETURA_UNIFICADA.md)
 - [Relatório de Testes contra Prompt Injection — OWASP LLM01:2025/2026 (`docs/PROMPT_INJECTION_TESTS.md`)](./docs/PROMPT_INJECTION_TESTS.md)
 - [Registros de Decisão Arquitetural (`docs/ADR/`)](./docs/ADR/0001-motor-ast-deterministico-sem-eval.md)
