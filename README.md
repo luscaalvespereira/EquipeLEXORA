@@ -107,7 +107,7 @@ Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha
 | `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 | `C` (`B` + Motor de Regras) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Testes Node/Vitest (`npm test`):** `15/15` suítes ativas (`101/101` testes aprovados; `1` integração Python opcional ignorada sem `.venv`).
+- **Testes Node/Vitest (`npm test`):** `15/15` suítes ativas (`110/110` testes aprovados; `1` integração Python opcional ignorada sem `.venv`).
 - **Testes Python offline de estatística (`test_evaluate.py`):** `3/3` testes aprovados; suíte PDF (`test_ingest.py`) preparada para execução isolada com `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -131,15 +131,19 @@ Execução mais recente em **03/12/2026** (`eval/resultados/latest.md`) na linha
 
 ---
 
-## Documentação Técnica e Auditoria (`docs/`)
+## Documentação Técnica, Apresentação e Auditoria (`docs/`)
 
+- [Resumo Executivo do Projeto (`docs/RESUMO_EXECUTIVO.md`)](./docs/RESUMO_EXECUTIVO.md)
+- [Transcrição da Demonstração ao Vivo (`docs/TRANSCRICAO_DEMO.md`)](./docs/TRANSCRICAO_DEMO.md)
+- [Transcrição Completa do Pitch (`docs/TRANSCRICAO_PITCH.md`)](./docs/TRANSCRICAO_PITCH.md) e [Roteiro Cronometrado do Vídeo (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
+- [Transcrição dos Slides (`docs/TRANSCRICAO_SLIDES.md`)](./docs/TRANSCRICAO_SLIDES.md)
+- [Declaração de Uso de Inteligência Artificial (`AI_USE.md`)](./AI_USE.md)
 - [Arquitetura Neuro-Simbólica (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) e [Arquitetura Unificada (`docs/ARQUITETURA_UNIFICADA.md`)](./docs/ARQUITETURA_UNIFICADA.md)
 - [Relatório de Testes contra Prompt Injection — OWASP LLM01:2025/2026 (`docs/PROMPT_INJECTION_TESTS.md`)](./docs/PROMPT_INJECTION_TESTS.md)
 - [Registros de Decisão Arquitetural (`docs/ADR/`)](./docs/ADR/0001-motor-ast-deterministico-sem-eval.md)
 - [Auditoria de Segurança de Aplicação (`docs/AUDITORIA_SEGURANCA.md`)](./docs/AUDITORIA_SEGURANCA.md)
 - [Decisões Arquiteturais, Limitações e Roadmap (`docs/DECISOES_E_LIMITACOES.md`)](./docs/DECISOES_E_LIMITACOES.md)
-- [Roteiro Cronometrado do Vídeo Pitch ≤ 3 min (`docs/ROTEIRO_VIDEO.md`)](./docs/ROTEIRO_VIDEO.md)
-- [Fontes Oficiais (`docs/FONTES_OFICIAIS.md`)](./docs/FONTES_OFICIAIS.md) e [Validação (`docs/VALIDACAO.md`)](./docs/VALIDACAO.md)
+- [Fontes Oficiais (`docs/FONTES_OFICIAIS.md`)](./docs/FONTES_OFICIAIS.md), [Validação (`docs/VALIDACAO.md`)](./docs/VALIDACAO.md), [Validação Conversacional (`docs/VALIDACAO_CONVERSACIONAL.md`)](./docs/VALIDACAO_CONVERSACIONAL.md) e [Validação Final (`docs/VALIDACAO_FINAL.md`)](./docs/VALIDACAO_FINAL.md)
 
 ---
 
