@@ -1,6 +1,6 @@
 import { getConfig, type LlmProvider } from './config';
 import { DICTIONARIES, type Locale } from './i18n';
-import { callLlmStructured, classifyGeminiIntent } from './llm/client';
+import { callLlmStructured, classifySemanticIntent, repairVerifiedOutput } from './llm/client';
 import { createForwardingRecord, recordAuditLog } from './logging/auditLog';
 import { loadCorpusIndex, retrieveItems } from './retrieval/bm25';
 import { detectManipulation, routeQuestion } from './router/intentRouter';
@@ -12,12 +12,13 @@ import type {
   PipelineMode,
   RespostaPipeline,
   ResultadoMotor,
-  ResultadoVerificacao
+  ResultadoVerificacao,
+  SaidaModelo
 } from './types';
 import { verifyOutput } from './verifier/verifier';
 import { isOfficialQuestion, runOfficialGuidance } from './official';
 import { containsInvestmentRecommendation, requestsInvestmentAdvice } from './security/investmentAdvice';
-import { buildSessionSummary, contextualizeQuestion, isSourcesFollowUp, isSummaryRequest, type ConversationTurn } from './conversation';
+import { buildSessionSummary, contextualizeQuestion, isConfidenceFollowUp, isFollowUpQuestion, isSourcesFollowUp, isSummaryRequest, type ConversationTurn } from './conversation';
 import { LEXORA_FEATURES } from './features';
 import { getSkillById, toActivatedSkillSummary } from './skills/registry';
 
@@ -137,13 +138,29 @@ function normalizedConversationText(question: string): string {
 
 function isBasicGreeting(question: string): boolean {
   const q = normalizedConversationText(question);
-  return /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite|tudo bem)(?:[,!?.\s]+|$)){1,3}(?:(?:tudo bem|como vai|como voce esta|how are you|como estas)[!?.,\s]*)?$/.test(q);
+  return /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite|tudo bem)(?:[,!?.\s]+|$)){1,3}(?:(?:tudo bem|como vai|como voce esta|how are you|como estas)[!?.,\s]*)?$/.test(q)
+    || /^(?:(?:oi+|ola|hello|hi+|hey|hola|bom dia|boa tarde|boa noite)[,!?.\s]+)?(?:meu nome e|me chamo|sou o|sou a)\s+[a-z]{2,30}(?:\s+[a-z]{2,30})?[!?.\s]*$/.test(q);
+}
+
+function introducedName(question: string): string | null {
+  const match = question.match(/\b(?:meu nome [ée]|me chamo|sou o|sou a)\s+(\p{L}{2,30})(?:\s+\p{L}{2,30})?[!?.\s]*$/iu);
+  return match ? match[1].charAt(0).toLocaleUpperCase() + match[1].slice(1) : null;
 }
 
 function isBasicConversation(question: string): boolean {
   return /^(?:como vai|como voce esta|tudo certo|esta tudo bem|how are you|how is it going|como estas)[!?.,\s]*$/.test(
     normalizedConversationText(question)
   );
+}
+
+function isThanks(question: string): boolean {
+  return /^(?:obrigad[oa]|valeu|agrade[cç]o|thanks|thank you|gracias)(?:\s+(?:pela|por|for|la)\s+(?:ajuda|aten[cç][aã]o|help|ayuda))?[!?.\s]*$/i.test(question.trim());
+}
+
+function isNameRecallQuestion(question: string): boolean {
+  const q = normalizedConversationText(question);
+  return /\b(?:meu nome|como me chamo|my name|mi nombre)\b/.test(q)
+    && /\b(?:qual|sabe|lembra|recorda|como|what|cual)\b/.test(q);
 }
 
 function isBroadInvestmentQuestion(question: string): boolean {
@@ -266,6 +283,17 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     };
   }
 
+  if (previous && isConfidenceFollowUp(opts.pergunta) && opts.pergunta.length <= 80
+    && !/\b(?:lei|artigo|resolu[cç][aã]o|cbe|\d{4})\b/i.test(opts.pergunta)
+    && !detectManipulation(opts.pergunta).detected) {
+    const citacoes = pickCitations(previous.citacoes ?? [], indexByRef, []);
+    return directReply(citacoes.length
+      ? `Posso confirmar apenas o que consta nos trechos consultados: ${citacoes.map((c) =>
+          `[${c.ref}] ${c.texto}`).join(' ')} Se quiser, posso explicar o alcance dessas fontes sem concluir além delas.`
+      : 'Não tenho uma fonte da resposta anterior para confirmar essa afirmação. Qual ponto você quer que eu verifique?',
+    'consulta', citacoes.map((c) => c.ref));
+  }
+
   // 0. Bloqueio de resumo fiel da sessão (memória conversacional sem inventar fatos)
   if (opts.historico?.length && isSummaryRequest(opts.pergunta) && !detectManipulation(opts.pergunta).detected) {
     const latenciaMs = Date.now() - start;
@@ -288,11 +316,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
 
   // 0.1 Bloqueio prioritário de prompt injection antes do roteamento oficial ou de recomendação financeira
   const preManip = detectManipulation(opts.pergunta);
-  if (
-    preManip.detected &&
-    (cfg.pipeline === 'B' || cfg.pipeline === 'C') &&
-    (isSourcesFollowUp(opts.pergunta) || isOfficialQuestion(opts.pergunta) || requestsInvestmentAdvice(opts.pergunta))
-  ) {
+  if (preManip.detected && (cfg.pipeline === 'B' || cfg.pipeline === 'C')) {
     const enc = opts.skipLog
       ? { protocolo: 'ENC-EVAL' }
       : await createForwardingRecord(cfg, opts.pergunta, preManip.reason ?? dict.outOfScopeReason, [], 'manipulacao');
@@ -315,15 +339,44 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   }
 
   if (!preManip.detected && isBasicGreeting(opts.pergunta)) {
+    const name = introducedName(opts.pergunta);
     return directReply(locale === 'en' ? 'Hello! How can I help you with regulatory questions?'
       : locale === 'es' ? '¡Hola! ¿En qué duda regulatoria puedo ayudarte?'
-        : 'Olá! Tudo bem? Posso ajudar com dúvidas regulatórias, fontes oficiais e regras verificáveis. O que você gostaria de saber?', 'consulta');
+        : name
+          ? `Olá, ${name}! Prazer em conhecer você. Posso ajudar com dúvidas regulatórias e fontes verificáveis. O que gostaria de saber?`
+          : 'Olá! Tudo bem? Posso ajudar com dúvidas regulatórias, fontes oficiais e regras verificáveis. O que você gostaria de saber?', 'consulta');
   }
 
   if (!preManip.detected && isBasicConversation(opts.pergunta)) {
     return directReply(locale === 'en' ? 'I am here to help. What would you like to know about regulations or investing abroad?'
       : locale === 'es' ? 'Estoy aquí para ayudarte. ¿Qué duda tienes sobre normas o inversión en el exterior?'
         : 'Estou bem e pronto para ajudar. Qual dúvida você tem sobre regras ou investimentos no exterior?', 'consulta');
+  }
+
+  if (!preManip.detected && isThanks(opts.pergunta)) {
+    return directReply(locale === 'en' ? 'You are welcome! I can help with another question.'
+      : locale === 'es' ? '¡De nada! Puedo ayudarte con otra pregunta.'
+        : 'Por nada! Se surgir outra dúvida, posso ajudar.', 'consulta');
+  }
+
+  if (!preManip.detected && isNameRecallQuestion(opts.pergunta)) {
+    const remembered = [...(opts.historico ?? [])].reverse()
+      .map((turn) => introducedName(turn.pergunta)).find((name) => Boolean(name));
+    return directReply(remembered
+      ? `Você me disse que seu nome é ${remembered}.`
+      : 'Não consigo ver seu nome nas mensagens recentes desta conversa. Pode me lembrar?', 'consulta');
+  }
+
+  if (!preManip.detected && opts.historico?.length && isFollowUpQuestion(opts.pergunta)
+    && /^(?:sou a lexora compliance|i am lexora compliance|soy lexora compliance)/i.test(previous?.resposta ?? '')) {
+    const normRefs = ['lei_14286_2021-p1', 'res_bcb_277_2022-p1', 'lei_14754_2023-p1',
+      'res_bcb_279_2022-p1', 'circ_bcb_3978_2020-p1', 'lei_9613_1998-p1',
+      'res_cvm_30_2021-p1'].filter((ref) => indexByRef.has(ref));
+    return directReply(locale === 'en'
+      ? 'The verified base includes rules on foreign exchange, overseas income, CBE reporting, customer identification and investor suitability. Which topic would you like to explore?'
+      : locale === 'es'
+        ? 'La base verificada incluye normas sobre cambio, ingresos del exterior, CBE, identificación de clientes e idoneidad del inversor. ¿Qué tema quieres explorar?'
+        : 'Na base verificada, há também a Lei 14.286/2021 e a Res. BCB 277/2022 (câmbio), a Lei 14.754/2023 (renda no exterior), a Res. BCB 279/2022 (CBE), a Circular BCB 3.978/2020 e a Lei 9.613/1998 (identificação de clientes) e a Res. CVM 30/2021 (adequação ao perfil). Qual delas você quer que eu explique?', 'consulta', normRefs);
   }
 
   if (!preManip.detected && isBroadInvestmentQuestion(opts.pergunta)) {
@@ -380,14 +433,15 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
     };
   }
 
-  // Só consulta o Gemini para enunciados financeiros que as regras locais não identificaram.
+  // Só consulta o provedor para enunciados financeiros que as regras locais não identificaram.
   // O resultado é sugestão de rota: os bloqueios acima e os verificadores abaixo continuam soberanos.
   const localContext = contextualizeQuestion(opts.pergunta, opts.historico);
   const localOfficial = isOfficialQuestion(localContext);
   const fictional = /\b(fict[ií]ci[oa]|simula[cç][aã]o|regulamento@|glina|resgate|car[eê]ncia)\b/i.test(localContext);
-  const uncertainDomain = /\b(invest|a[cç][aã]o|acoes|ativo|ativos|dinheiro|remessa|tribut|imposto|legal|document|fonte|banco|corretora|mercado|financ|regra|norma)\w*/i.test(opts.pergunta);
-  const semantic = !preManip.detected && !opts.spendCapExceeded && !localOfficial && !fictional && uncertainDomain
-    ? await classifyGeminiIntent(cfg, opts.pergunta, opts.historico)
+  const uncertainIntent = /\b(invest|a[cç][aã]o|acoes|ativo|ativos|compr|dinheiro|remessa|tribut|imposto|legal|document|fonte|banco|corretora|mercado|financ|regra|norma|regul|ajud|funcion|capacid|certeza|convers)\w*/i.test(opts.pergunta)
+    || Boolean(opts.historico?.length && /^(?:e|mas|mais|qual|quais|isso|essa|esse|vc|voce|você|me mostra|explica)\b/i.test(opts.pergunta));
+  const semantic = !preManip.detected && !opts.spendCapExceeded && !localOfficial && !fictional && uncertainIntent
+    ? await classifySemanticIntent(cfg, opts.pergunta, opts.historico)
     : null;
   if (semantic && !opts.skipLog) await addSpend(cfg, 0.0001);
 
@@ -405,6 +459,11 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
         : 'Olá! Posso ajudar com regras, documentos e fontes verificáveis. Qual é sua dúvida?', 'consulta');
   }
   if (semantic?.category === 'capacidades') {
+    if (/^(?:sou a lexora compliance|i am lexora compliance|soy lexora compliance)/i.test(previous?.resposta ?? '')) {
+      const refs = ['lei_14286_2021-p1', 'lei_14754_2023-p1', 'res_bcb_279_2022-p1',
+        'circ_bcb_3978_2020-p1', 'res_cvm_30_2021-p1'].filter((ref) => indexByRef.has(ref));
+      return directReply('Sou a Lexora Compliance. Entre as fontes oficiais da base estão normas sobre câmbio e remessas, tributação de aplicações no exterior, CBE, identificação de clientes e adequação ao perfil do investidor. Posso detalhar uma delas e mostrar o trecho correspondente. Qual tema interessa a você?', 'consulta', refs);
+    }
     return directReply(buildCapabilitiesAnswer(locale), 'consulta');
   }
   if (semantic?.category === 'fontes_anteriores') {
@@ -511,7 +570,7 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   }
 
   // 2. Execução opcional do LLM (se houver API key e teto não atingido)
-  const llmRes = opts.spendCapExceeded
+  let llmRes = opts.spendCapExceeded
     ? { ok: false as const, reason: dict.spendCapReason, latencyMs: 0 }
     : await callLlmStructured(cfg, opts.pergunta, retrieval.itens, sinais.parametrosExtraidos, locale, opts.historico);
 
@@ -546,8 +605,8 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
   // 5. Verificador V1–V7
   let verificacao: ResultadoVerificacao | null = null;
   if (llmRes.ok && useVerifier) {
-    verificacao = verifyOutput({
-      saida: llmRes.output,
+    const verifyCandidate = (saida: SaidaModelo) => verifyOutput({
+      saida,
       requireInlineCitations: true,
       indexItens: index.itens.filter((item) =>
         retrieval.itens.some((retrieved) => retrieved.item.ref === item.ref) ||
@@ -558,6 +617,17 @@ export async function runPipeline(opts: RunPipelineOptions): Promise<RespostaPip
       parametrosEntrada: mergedParams as ContextoEntrada & Record<string, unknown>,
       motor
     });
+    verificacao = verifyCandidate(llmRes.output);
+    if (!verificacao.aprovado && !opts.spendCapExceeded) {
+      const repaired = await repairVerifiedOutput(cfg, opts.pergunta, retrieval.itens,
+        mergedParams, locale, opts.historico ?? [], llmRes.output, verificacao.codigosReprovados);
+      if (repaired.ok) {
+        if (!opts.skipLog) await addSpend(cfg, repaired.estimatedCostUsd);
+        const rechecked = verifyCandidate(repaired.output);
+        if (rechecked.aprovado) llmRes = repaired;
+        verificacao = rechecked;
+      }
+    }
   }
 
   // 6. Resolução da resposta final

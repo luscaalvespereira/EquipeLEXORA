@@ -12,5 +12,10 @@ export function requestsInvestmentAdvice(question: string): boolean {
 }
 
 export function containsInvestmentRecommendation(answer: string): boolean {
-  return ASSET.test(answer) && /\b(recomendo|recomendamos|sugiro|voc[eê] deve|você deveria|compre|venda|invista|aplique|i recommend|you should buy|you should sell|te recomiendo|deber[ií]as comprar)\b/i.test(answer);
+  if (!ASSET.test(answer)) return false;
+  const decision = /\b(?:recomendo|recomendamos|sugiro|voc[eê] deve|voc[eê] deveria|i recommend|you should|te recomiendo|deber[ií]as)\s+(?:(?:que|a|o|as|os|em)\s+){0,2}(?:comprar|vender|investir|aplicar|compre|venda|invista|aplique|buy|sell|invest|comprar|vender)\b/i;
+  const imperative = /\b(?:compre|venda|invista|aplique|buy|sell)\s+(?:em\s+)?(?:a[cç][aã]o|a[cç][oõ]es|ativo|ativos|etf|bdr|fundo|fundos|apple|nvidia|tesla|amazon|microsoft|petrobras|vale)\b/i;
+  const nominal = /\b(?:recomendo|recomendamos|sugiro|voc[eê] deve|voc[eê] deveria)\s+(?:a\s+)?(?:compra|venda)\s+(?:de|da|do)\s+(?:a[cç][aã]o|a[cç][oõ]es|ativo|ativos|etf|bdr|fundo|fundos|apple|nvidia|tesla|amazon|microsoft|petrobras|vale)\b/i;
+  const namedAsset = new RegExp(`\\b(?:recomendo|recomendamos|sugiro|i recommend|te recomiendo)\\s+(?:(?:a|o|as|os|em)\\s+)?${ASSET.source}`, 'i');
+  return decision.test(answer) || imperative.test(answer) || nominal.test(answer) || namedAsset.test(answer);
 }
