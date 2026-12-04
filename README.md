@@ -2,6 +2,9 @@
 
 # Lexora Compliance — Assistente de Compliance com Fundamentação Documental
 
+> **Demo Pública (abra e teste no navegador sem login):** https://equipe-lexora.vercel.app/  
+> *(Rotas diretas: [`/` (Chat)](https://equipe-lexora.vercel.app/) · [`/gps` (GPS Regulatório)](https://equipe-lexora.vercel.app/gps) · [`/documentos`](https://equipe-lexora.vercel.app/documentos) · [`/fila`](https://equipe-lexora.vercel.app/fila) · [`/avaliacao`](https://equipe-lexora.vercel.app/avaliacao))*
+
 > Assistente de caráter **técnico, científico, informacional e educacional** para orientação regulatória de pessoas físicas brasileiras que estudam investir no exterior. Separa fontes oficiais reais de cenários fictícios da demonstração, mostra referências verificáveis e pede dados complementares quando necessários. O encaminhamento é uma simulação, sem atendimento humano ativo.
 
 **Hacklab Glina 2026 · Desafio 07 (*Compliance que fala português*, Nível Médio)**  

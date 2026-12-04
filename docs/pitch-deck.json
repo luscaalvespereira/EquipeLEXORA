@@ -1,6 +1,11 @@
 {
   "projeto": "Lexora Compliance",
   "versao": "0.3.0",
+  "demo_publica": {
+    "url": "https://equipe-lexora.vercel.app/",
+    "login_necessario": false,
+    "rotas": ["/", "/gps", "/documentos", "/fila", "/avaliacao", "/api/health"]
+  },
   "evento": "HackLab Glina 2026",
   "desafio": {
     "numero": 7,
