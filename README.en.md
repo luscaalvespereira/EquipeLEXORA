@@ -6,9 +6,9 @@
 
 **Hacklab Glina 2026 · Challenge 07 (*Compliance que fala português*, Medium Level)**  
 **Team:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
-**Unified release (`v0.3.0`):** full integration between `EquipeLEXORA` (Full-Stack Next.js neuro-symbolic core, `R1–R6` rule engine, `V1–V7` verifier, `/fila` human queue, `A/B/C` ablation) and `Lexora-AI` (`/gps` Regulatory GPS wired to live rules, searchable `/documentos` library, Wilson 95% / `Recall@5` / `MRR@5` statistics, 8 KB payload limit, and offline Python `pypdf` ingestion). See [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
+**Unified release (`v0.3.0`):** full integration between `EquipeLEXORA` (Full-Stack Next.js neuro-symbolic core, `R1–R7` rule engine, `V1–V7` verifier, `/fila` human queue, `A/B/C` ablation) and `Lexora-AI` (`/gps` Regulatory GPS wired to live rules, searchable `/documentos` library, Wilson 95% / `Recall@5` / `MRR@5` statistics, 8 KB payload limit, and offline Python `pypdf` ingestion). See [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
 **Supported Application Languages:** `Português (BR)` (default) · `English` · `Español` (header switcher + `LEXORA_LOCALE` cookie + cross-lingual BM25 expansion + multilingual messages in `rules/regras.yaml`)  
-**Disclaimer:** All scenarios, regulations, fees, and KYC records in this repository are **100% FICTITIOUS**, created solely for Hacklab Glina 2026. This is not legal advice, financial consulting, or an investment recommendation.
+**Notice:** `docs-fiction/` contains only **fictitious** rules and fees. `corpus/documents.json` contains short original excerpts from **real official sources** (with article, URL, and consultation date). This is a technical, scientific, informational, and educational assistant — not legal advice, transaction authorization, or investment recommendation.
 
 ---
 
@@ -96,7 +96,7 @@ Latest run on **2026-12-03** (`eval/resultados/latest.md`) for the **offline det
 | `B` (`A` + Verifier) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 | `C` (`B` + Rule Engine) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Node/Vitest tests (`npm test`):** `14/14` active suites (`98/98` tests passing; `1` optional Python integration skipped without `.venv`).
+- **Node/Vitest tests (`npm test`):** `15/15` active suites (`110/110` tests passing; `1` optional Python integration skipped without `.venv`).
 - **Offline Python statistics tests (`test_evaluate.py`):** `3/3` tests passing; PDF fixture tests (`test_ingest.py`) ready via `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -116,3 +116,13 @@ Latest run on **2026-12-03** (`eval/resultados/latest.md`) for the **offline det
 - Closed, small, 100% fictitious corpus; metrics do not generalize to real-world financial regulations.
 - The `V1–V7` verifier checks factual and numeric consistency against cited items and engine outputs; it does not replace human legal interpretation.
 - Deterministic verdicts cover modeled rules (`R1–R7` + `R1-resgate-v1`); unmodeled topics escalate to `/fila`.
+
+---
+
+## Technical Documentation, Presentation & Audit (`docs/`)
+
+- **[Consolidated Technical Documentation (`docs/DOCUMENTACAO_TECNICA.md`)](./docs/DOCUMENTACAO_TECNICA.md)**
+- [Executive Summary (`docs/RESUMO_EXECUTIVO.md`)](./docs/RESUMO_EXECUTIVO.md)
+- [Live Demo Transcript (`docs/TRANSCRICAO_DEMO.md`)](./docs/TRANSCRICAO_DEMO.md) · [3-Minute Pitch Transcript (`docs/TRANSCRICAO_PITCH.md`)](./docs/TRANSCRICAO_PITCH.md) · [Slides Transcript (`docs/TRANSCRICAO_SLIDES.md`)](./docs/TRANSCRICAO_SLIDES.md)
+- [AI Usage Disclosure (`AI_USE.md`)](./AI_USE.md) · [Fictional Data Disclosure (`docs/DADOS_FICTICIOS.md`)](./docs/DADOS_FICTICIOS.md)
+- [Architecture (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) · [Security Audit (`docs/AUDITORIA_SEGURANCA.md`)](./docs/AUDITORIA_SEGURANCA.md) · [Conversational Validation (`docs/VALIDACAO_CONVERSACIONAL.md`)](./docs/VALIDACAO_CONVERSACIONAL.md) · [Final Validation (`docs/VALIDACAO_FINAL.md`)](./docs/VALIDACAO_FINAL.md)

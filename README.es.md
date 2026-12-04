@@ -6,9 +6,9 @@
 
 **Hacklab Glina 2026 · Desafío 07 (*Compliance que fala português*, Nivel Medio)**  
 **Equipo:** Time Lexora (Lucas Alves Pereira & Allyson Aires Pimentel da Silva)  
-**Versión unificada (`v0.3.0`):** fusión integral entre `EquipeLEXORA` (arquitectura neuro-simbólica Full-Stack Next.js, motor `R1–R6`, verificador `V1–V7`, cola humana `/fila`, ablación `A/B/C`) y `Lexora-AI` (GPS Regulatorio `/gps` conectado al motor real, buscador en `/documentos`, estadística Wilson 95% / `Recall@5` / `MRR@5`, límite de payload de 8 KB e ingesta offline en Python con `pypdf`). Ver [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
+**Versión unificada (`v0.3.0`):** fusión integral entre `EquipeLEXORA` (arquitectura neuro-simbólica Full-Stack Next.js, motor `R1–R7`, verificador `V1–V7`, cola humana `/fila`, ablación `A/B/C`) y `Lexora-AI` (GPS Regulatorio `/gps` conectado al motor real, buscador en `/documentos`, estadística Wilson 95% / `Recall@5` / `MRR@5`, límite de payload de 8 KB e ingesta offline en Python con `pypdf`). Ver [docs/ARQUITETURA_UNIFICADA.md](./docs/ARQUITETURA_UNIFICADA.md).  
 **Idiomas soportados en la aplicación:** `Português (BR)` (predeterminado) · `English` · `Español` (selector en el encabezado + cookie `LEXORA_LOCALE` + expansión cross-lingüe en BM25 + mensajes en `rules/regras.yaml`)  
-**Aviso:** Todo el escenario, normas, tarifas y registros de este repositorio son **100% FICTICIOS**, creados exclusivamente para el Hacklab Glina 2026. No constituye asesoramiento jurídico, consultoría financiera ni recomendación de inversión.
+**Aviso:** `docs-fiction/` contiene solo normas y tarifas **ficticias**. `corpus/documents.json` contiene extractos originales cortos de fuentes **oficiales reales** (con artículo, URL y fecha de consulta). Asistente de carácter técnico, científico, informativo y educativo — no constituye asesoramiento jurídico ni recomendación de inversión.
 
 ---
 
@@ -96,7 +96,7 @@ npm run dev
 | `B` (`A` + Verificador) | 21/30 (70.0%) `[52.1%, 83.3%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 | `C` (`B` + Motor de Reglas) | 30/30 (100.0%) `[88.6%, 100.0%]` | 23/23 (100.0%) `[85.7%, 100.0%]` | 7/7 (100.0%) | 0/23 (0.0%) | 100.0% | 1.000 | 18/18 (100.0%) | 1ms / 2ms |
 
-- **Pruebas Node/Vitest (`npm test`):** `14/14` suites activas (`98/98` pruebas aprobadas; `1` integración Python opcional omitida sin `.venv`).
+- **Pruebas Node/Vitest (`npm test`):** `15/15` suites activas (`110/110` pruebas aprobadas; `1` integración Python opcional omitida sin `.venv`).
 - **Pruebas Python offline de estadística (`test_evaluate.py`):** `3/3` pruebas aprobadas; suite PDF (`test_ingest.py`) lista con `uv sync` (`pypdf==7.2.0`).
 
 ---
@@ -116,3 +116,13 @@ npm run dev
 - Corpus cerrado, pequeño y 100% ficticio; las métricas no generalizan a normativas reales.
 - El verificador `V1–V7` comprueba consistencia factual con los ítems citados y con el motor; no sustituye la interpretación jurídica humana.
 - El motor cubre solo las reglas modeladas (`R1–R7` + `R1-resgate-v1`); otros temas se derivan a `/fila`.
+
+---
+
+## Documentación Técnica, Presentación y Auditoría (`docs/`)
+
+- **[Documentación Técnica Consolidada (`docs/DOCUMENTACAO_TECNICA.md`)](./docs/DOCUMENTACAO_TECNICA.md)**
+- [Resumen Ejecutivo (`docs/RESUMO_EXECUTIVO.md`)](./docs/RESUMO_EXECUTIVO.md)
+- [Transcripción de la Demo (`docs/TRANSCRICAO_DEMO.md`)](./docs/TRANSCRICAO_DEMO.md) · [Transcripción del Pitch (`docs/TRANSCRICAO_PITCH.md`)](./docs/TRANSCRICAO_PITCH.md) · [Transcripción de Slides (`docs/TRANSCRICAO_SLIDES.md`)](./docs/TRANSCRICAO_SLIDES.md)
+- [Declaración de Uso de IA (`AI_USE.md`)](./AI_USE.md) · [Declaración de Datos Ficticios (`docs/DADOS_FICTICIOS.md`)](./docs/DADOS_FICTICIOS.md)
+- [Arquitectura (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md) · [Auditoría de Seguridad (`docs/AUDITORIA_SEGURANCA.md`)](./docs/AUDITORIA_SEGURANCA.md) · [Validación Conversacional (`docs/VALIDACAO_CONVERSACIONAL.md`)](./docs/VALIDACAO_CONVERSACIONAL.md) · [Validación Final (`docs/VALIDACAO_FINAL.md`)](./docs/VALIDACAO_FINAL.md)
