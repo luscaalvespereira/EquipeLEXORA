@@ -102,7 +102,7 @@ Auditoria completa em [`LICENSES.md`](../LICENSES.md) (`npm run check:licenses`,
 ### Resumo por Licença (63 pacotes diretos e transitivos)
 - `MIT`: 50 pacotes
 - `Apache-2.0`: 5 pacotes
-- `MPL-2.0`: 2 pacotes
+- `MPL-2.0`: 2 pacotes *(exclusivamente ferramentas de desenvolvimento/compilação local `dev: true`: `lightningcss` e `lightningcss-win32-x64-msvc`; não integram o runtime da aplicação entregue nem têm código copiado/distribuído)*
 - `ISC`: 2 pacotes
 - `Python-2.0`: 1 pacote
 - `CC-BY-4.0`: 1 pacote
